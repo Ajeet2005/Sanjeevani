@@ -8,9 +8,9 @@
  */
 import { Link } from 'react-router-dom';
 
-export default function EquipmentCard({ item }) {
+export default function EquipmentCard({ item, className = '' }) {
   return (
-    <div className="w-[280px] sm:w-[300px] flex-shrink-0 bg-white border border-gray-100 rounded-3xl p-4 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group select-none">
+    <div className={`${className || 'w-[280px] sm:w-[300px]'} flex-shrink-0 bg-white border border-gray-100 rounded-3xl p-4 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group select-none`}>
       
       {/* Category & Condition Badge */}
       <div className="flex items-center justify-between mb-2">

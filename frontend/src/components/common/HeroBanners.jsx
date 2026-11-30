@@ -174,12 +174,12 @@ export default function HeroBanners() {
 
   return (
     <section
-      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-2"
+      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-5 pb-2"
       aria-label="Sanjeevani Featured Highlights"
     >
-      {/* Outer Banner Card Container with Rounded Edges & Shadow */}
+      {/* Outer Banner Card Container — exact 2048x746 aspect ratio prevents edge clipping on any screen */}
       <div
-        className="relative w-full rounded-2xl sm:rounded-3xl lg:rounded-[32px] overflow-hidden shadow-lg border border-slate-100 bg-slate-50 select-none group"
+        className="relative w-full aspect-[2048/746] rounded-2xl sm:rounded-3xl overflow-hidden shadow-md border border-slate-200/70 bg-slate-50 select-none group"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => {
           setIsPaused(false);
@@ -199,7 +199,7 @@ export default function HeroBanners() {
       >
         {/* Banner Track */}
         <div
-          className={`flex w-full h-[260px] sm:h-[360px] md:h-[440px] lg:h-[500px] xl:h-[530px] cursor-grab active:cursor-grabbing ${
+          className={`flex w-full h-full cursor-grab active:cursor-grabbing ${
             isTransitioning ? 'transition-transform duration-500 ease-out' : 'transition-none'
           }`}
           style={{
@@ -222,7 +222,7 @@ export default function HeroBanners() {
                 <img
                   src={banner.image}
                   alt={banner.alt || banner.headline}
-                  className="w-full h-full object-cover object-center pointer-events-none transition-transform duration-700 ease-out group-hover:scale-[1.01]"
+                  className="w-full h-full object-contain object-center pointer-events-none block"
                   loading={idx === 1 ? 'eager' : 'lazy'}
                   draggable={false}
                 />
@@ -231,39 +231,39 @@ export default function HeroBanners() {
           ))}
         </div>
 
-        {/* Circular Left Navigation Arrow */}
+        {/* Circular Left Navigation Arrow — reveals cleanly on hover so text stays unobstructed */}
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
             handlePrev();
           }}
-          className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-10 sm:w-12 h-10 sm:h-12 rounded-full bg-white/90 hover:bg-white text-gray-800 hover:text-blue-600 shadow-xl backdrop-blur-sm border border-white/80 flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="absolute left-2.5 sm:left-3.5 top-1/2 -translate-y-1/2 z-20 w-8 sm:w-10 h-8 sm:h-10 rounded-full bg-white/90 hover:bg-white text-gray-800 hover:text-[var(--color-primary)] shadow-lg backdrop-blur-sm border border-slate-200/70 flex items-center justify-center opacity-0 group-hover:opacity-100 focus:opacity-100 transition-all duration-200 hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] cursor-pointer"
           aria-label="Previous banner slide"
         >
-          <svg className="w-5 sm:w-6 h-5 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-4 sm:w-5 h-4 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
           </svg>
         </button>
 
-        {/* Circular Right Navigation Arrow */}
+        {/* Circular Right Navigation Arrow — reveals cleanly on hover so headline edges stay clear */}
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
             handleNext();
           }}
-          className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-10 sm:w-12 h-10 sm:h-12 rounded-full bg-white/90 hover:bg-white text-gray-800 hover:text-blue-600 shadow-xl backdrop-blur-sm border border-white/80 flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="absolute right-2.5 sm:right-3.5 top-1/2 -translate-y-1/2 z-20 w-8 sm:w-10 h-8 sm:h-10 rounded-full bg-white/90 hover:bg-white text-gray-800 hover:text-[var(--color-primary)] shadow-lg backdrop-blur-sm border border-slate-200/70 flex items-center justify-center opacity-0 group-hover:opacity-100 focus:opacity-100 transition-all duration-200 hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] cursor-pointer"
           aria-label="Next banner slide"
         >
-          <svg className="w-5 sm:w-6 h-5 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-4 sm:w-5 h-4 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
           </svg>
         </button>
 
-        {/* Custom Pill + Dots Pagination Indicator (Matching user reference image) */}
+        {/* Custom Pill + Dots Pagination Indicator */}
         <div
-          className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-white/80 backdrop-blur-md px-3.5 py-1.5 rounded-full shadow-md border border-white/60"
+          className="absolute bottom-2.5 sm:bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 sm:gap-2 bg-white/85 backdrop-blur-md px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full shadow-sm border border-slate-200/60"
           role="tablist"
           aria-label="Slides pagination"
         >
@@ -280,10 +280,10 @@ export default function HeroBanners() {
                   e.stopPropagation();
                   goToSlide(idx);
                 }}
-                className={`transition-all duration-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                className={`transition-all duration-300 rounded-full focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] cursor-pointer ${
                   isActive
-                    ? 'w-7 sm:w-8 h-2 sm:h-2.5 bg-blue-600 shadow-xs'
-                    : 'w-2 sm:w-2.5 h-2 sm:h-2.5 bg-gray-300 hover:bg-gray-400'
+                    ? 'w-6 sm:w-8 h-1.5 sm:h-2 bg-[var(--color-primary)] shadow-xs'
+                    : 'w-1.5 sm:w-2 h-1.5 sm:h-2 bg-gray-300 hover:bg-gray-400'
                 }`}
               />
             );

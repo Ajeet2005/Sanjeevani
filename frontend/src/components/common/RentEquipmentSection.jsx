@@ -1,51 +1,44 @@
 /*
- * RentEquipmentSection.jsx — Medical equipment rental carousel
- * Features cards showing daily rates, refundable security deposit, and date picker CTA.
+ * RentEquipmentSection.jsx — Medical equipment rental showcase (02 / 04)
+ * Features interactive category pills, daily rates, refundable deposit, and date picker CTA.
  */
-import Carousel from '../ui/Carousel.jsx';
+import CategoryShowcase from './CategoryShowcase.jsx';
 import EquipmentCard from './EquipmentCard.jsx';
 import { RENTAL_EQUIPMENT } from '../../data/equipment.js';
-import { Link } from 'react-router-dom';
+
+const EQUIPMENT_FILTERS = [
+  { id: 'all', label: 'All Equipment' },
+  { id: 'mobility', label: 'Mobility Care', predicate: (e) => e.category === 'Mobility Care' },
+  { id: 'respiratory', label: 'Respiratory Care', predicate: (e) => e.category === 'Respiratory Care' },
+  { id: 'room', label: 'Patient Room Care', predicate: (e) => e.category === 'Patient Room Care' },
+];
 
 export default function RentEquipmentSection() {
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" aria-label="Rent Medical Equipment">
-      <div className="flex items-center justify-between mb-5">
-        <div>
-          <div className="inline-flex items-center gap-1.5 bg-teal-100 text-teal-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1">
-            <span>🛡️</span>
-            <span>100% Refundable Deposit</span>
-          </div>
-          <h2 className="text-xl sm:text-2xl font-bold text-gray-900 font-[var(--font-heading)]">
-            Rent Medical Equipment
-          </h2>
-          <p className="text-xs sm:text-sm text-gray-500">
-            Wheelchairs, hospital beds & oxygen concentrators on flexible rental dates
-          </p>
-        </div>
-
-        <Link
-          to="/equipment"
-          className="text-xs sm:text-sm font-bold text-teal-700 hover:underline flex items-center gap-1"
-        >
-          <span>View All Equipment</span>
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-          </svg>
-        </Link>
-      </div>
-
-      <Carousel
-        showArrows={true}
-        showDots={false}
-        totalItems={RENTAL_EQUIPMENT.length}
-        itemWidth={310}
-        ariaLabel="Rentable Medical Equipment"
-      >
-        {RENTAL_EQUIPMENT.map((item) => (
-          <EquipmentCard key={item.id} item={item} />
-        ))}
-      </Carousel>
-    </section>
+    <CategoryShowcase
+      indexLabel="02 / 04"
+      categoryTitle="Equipment Rental"
+      sectionTitle="Rent Medical Equipment"
+      sectionSubtitle="100% refundable security deposit · Flexible daily & monthly rental dates"
+      ctaLabel="Explore Equipment"
+      ctaLink="/equipment"
+      seeAllLink="/equipment"
+      theme="teal"
+      ariaLabel="Rent Medical Equipment"
+      filters={EQUIPMENT_FILTERS}
+      items={RENTAL_EQUIPMENT}
+      icon={
+        <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.149-.504 1.149-1.125v-5.432c0-.396-.216-.764-.564-.95l-4.333-2.167a1.5 1.5 0 00-.67-.158H7.5M15.75 18.75h-6M2.25 14.25h18.75" />
+        </svg>
+      }
+      renderItem={(item) => (
+        <EquipmentCard
+          key={item.id}
+          item={item}
+          className="!w-full h-full"
+        />
+      )}
+    />
   );
 }

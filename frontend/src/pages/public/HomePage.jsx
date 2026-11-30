@@ -39,6 +39,7 @@ import FeaturedBrands from '../../components/common/FeaturedBrands.jsx';
 import RentEquipmentPromoBanner from '../../components/common/RentEquipmentPromoBanner.jsx';
 import SpotlightProducts from '../../components/common/SpotlightProducts.jsx';
 import CategoryHealthBanners from '../../components/common/CategoryHealthBanners.jsx';
+import PersonalCareShowcase from '../../components/common/PersonalCareShowcase.jsx';
 import WellnessEssentials from '../../components/common/WellnessEssentials.jsx';
 import MembershipBanner from '../../components/common/MembershipBanner.jsx';
 import HowItWorks from '../../components/common/HowItWorks.jsx';
@@ -99,6 +100,9 @@ export default function HomePage() {
 
       {/* 12. Health Category Spotlight Banners (Skin, Stomach, Heart, First Aid) */}
       <CategoryHealthBanners />
+
+      {/* 12.5 Personal & Women's Care Showcase */}
+      <PersonalCareShowcase />
 
       {/* 13. Wellness Essentials of the Week */}
       <WellnessEssentials />

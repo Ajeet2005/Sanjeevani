@@ -138,6 +138,10 @@ export default function Navbar() {
           {/* ─── Logo ─── */}
           <Link
             to="/"
+            onClick={() => {
+              window.dispatchEvent(new CustomEvent('sanjeevani:home-preload'));
+              window.scrollTo({ top: 0, behavior: 'instant' });
+            }}
             className="flex-shrink-0 flex items-center group py-1"
             aria-label="Sanjeevani — Home"
           >
@@ -172,23 +176,44 @@ export default function Navbar() {
               </button>
 
               {accountOpen && (
-                <div className="absolute right-0 mt-2 w-52 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-50 animate-fade-in-up">
-                  <div className="px-4 py-2 border-b border-gray-50 mb-1">
-                    <p className="text-xs font-bold text-gray-900">Welcome to Sanjeevani</p>
-                    <p className="text-[11px] text-gray-400">Access your healthcare orders</p>
+                <div
+                  className="absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-2xl border border-gray-200 z-50 animate-fade-in-up overflow-hidden"
+                  role="dialog"
+                  aria-label="Account menu"
+                >
+                  {/* Blue Header Bar matching Language & Accessibility Toolbar */}
+                  <div className="bg-[var(--color-primary)] text-white px-4 py-3 flex items-center justify-between">
+                    <div>
+                      <h3 className="font-extrabold text-sm flex items-center gap-2">
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                        </svg>
+                        Welcome to Sanjeevani
+                      </h3>
+                      <p className="text-[11px] text-blue-100 mt-0.5">Sign in or register an account</p>
+                    </div>
+                    <button
+                      onClick={() => setAccountOpen(false)}
+                      className="text-white/80 hover:text-white p-1 rounded-md cursor-pointer"
+                      aria-label="Close account menu"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
                   </div>
-                  <Link to="/login" className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-[var(--color-primary)] transition-colors" onClick={() => setAccountOpen(false)}>
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" /></svg>
-                    Sign In
-                  </Link>
-                  <Link to="/register" className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-[var(--color-primary)] transition-colors" onClick={() => setAccountOpen(false)}>
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" /></svg>
-                    Register New Account
-                  </Link>
-                  <hr className="my-1 border-gray-100" />
-                  <Link to="/cart" className="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-[var(--color-primary)] transition-colors" onClick={() => setAccountOpen(false)}>
-                    <span>📦</span> My Orders & Rentals
-                  </Link>
+
+                  <div className="py-1.5">
+                    <Link to="/login" className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-[var(--color-primary)] transition-colors" onClick={() => setAccountOpen(false)}>
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" /></svg>
+                      Sign In
+                    </Link>
+                    <Link to="/register" className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-[var(--color-primary)] transition-colors" onClick={() => setAccountOpen(false)}>
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" /></svg>
+                      Register New Account
+                    </Link>
+                  </div>
+                  {/* TODO: Add My Orders & Rentals inside the dedicated User Profile page later */}
                 </div>
               )}
             </div>
@@ -209,7 +234,7 @@ export default function Navbar() {
               )}
             </Link>
 
-            {/* Language Dropdown with Active Flag Only */}
+            {/* Language Dropdown with Toolbar Header & Flags */}
             <div className="relative hidden sm:block" ref={langRef}>
               <button
                 onClick={() => setLangOpen(!langOpen)}
@@ -224,25 +249,53 @@ export default function Navbar() {
               </button>
 
               {langOpen && (
-                <div className="absolute right-0 mt-2 w-40 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-50 animate-fade-in-up">
-                  <button
-                    onClick={() => { setCurrentLang('EN'); setLangOpen(false); }}
-                    className={`w-full text-left px-4 py-2.5 text-xs font-semibold flex items-center gap-2.5 ${
-                      currentLang === 'EN' ? 'text-[var(--color-primary)] bg-blue-50' : 'text-gray-700 hover:bg-gray-50'
-                    }`}
-                  >
-                    <LanguageFlag lang="EN" />
-                    <span>English</span>
-                  </button>
-                  <button
-                    onClick={() => { setCurrentLang('ने'); setLangOpen(false); }}
-                    className={`w-full text-left px-4 py-2.5 text-xs font-semibold flex items-center gap-2.5 ${
-                      currentLang === 'ने' ? 'text-[var(--color-primary)] bg-blue-50' : 'text-gray-700 hover:bg-gray-50'
-                    }`}
-                  >
-                    <LanguageFlag lang="ने" />
-                    <span>नेपाली</span>
-                  </button>
+                <div
+                  className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-2xl border border-gray-200 z-50 animate-fade-in-up overflow-hidden"
+                  role="dialog"
+                  aria-label="Language"
+                >
+                  {/* Blue Header Bar matching Accessibility Toolbar */}
+                  <div className="bg-[var(--color-primary)] text-white px-4 py-3 flex items-center justify-between">
+                    <div>
+                      <h3 className="font-extrabold text-sm flex items-center gap-2">
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.5 21l5.25-11.25L21 21m-9-3h7.5M3 5.621a48.474 48.474 0 016-.371m0 0c1.12 0 2.233.038 3.334.114M9 5.25V3m3.334 2.364C11.176 10.658 7.69 15.08 3 17.502m9.334-12.138c.896.061 1.785.147 2.666.257m-4.589 8.495a18.023 18.023 0 01-3.827-5.802" />
+                        </svg>
+                        Language
+                      </h3>
+                      <p className="text-[11px] text-blue-100 mt-0.5">Select display language</p>
+                    </div>
+                    <button
+                      onClick={() => setLangOpen(false)}
+                      className="text-white/80 hover:text-white p-1 rounded-md cursor-pointer"
+                      aria-label="Close language selector"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div className="py-1.5">
+                    <button
+                      onClick={() => { setCurrentLang('EN'); setLangOpen(false); }}
+                      className={`w-full text-left px-4 py-2.5 text-xs font-semibold flex items-center gap-2.5 cursor-pointer ${
+                        currentLang === 'EN' ? 'text-[var(--color-primary)] bg-blue-50' : 'text-gray-700 hover:bg-gray-50'
+                      }`}
+                    >
+                      <LanguageFlag lang="EN" />
+                      <span>English</span>
+                    </button>
+                    <button
+                      onClick={() => { setCurrentLang('ने'); setLangOpen(false); }}
+                      className={`w-full text-left px-4 py-2.5 text-xs font-semibold flex items-center gap-2.5 cursor-pointer ${
+                        currentLang === 'ने' ? 'text-[var(--color-primary)] bg-blue-50' : 'text-gray-700 hover:bg-gray-50'
+                      }`}
+                    >
+                      <LanguageFlag lang="ने" />
+                      <span>नेपाली</span>
+                    </button>
+                  </div>
                 </div>
               )}
             </div>

@@ -1,17 +1,16 @@
 /*
  * DealsOfTheDay.jsx — Deals of the day with live countdown timer
- * Shows:
- * - Real-time countdown timer (e.g., "21:36:00 MINS LEFT, HURRY!")
- * - High discount cards with progress bar of claimed stock
+ * Matches SpotlightProducts 4-column desktop sizing (`calc((100%-3.75rem)/4)`)
+ * so all 4 deal cards sit cleanly inside one row with zero right-edge clipping.
  */
-import { useState, useEffect } from 'react';
-import Carousel from '../ui/Carousel.jsx';
+import { useState, useEffect, useRef } from 'react';
 import { DEALS_OF_THE_DAY } from '../../data/deals.js';
 import { useCart } from '../../context/CartContext.jsx';
 
 export default function DealsOfTheDay() {
   const { addToCart } = useCart();
-  
+  const trackRef = useRef(null);
+
   // Countdown timer state initialized to 21 hours 36 mins
   const [timeLeft, setTimeLeft] = useState({
     hours: 21,
@@ -24,12 +23,14 @@ export default function DealsOfTheDay() {
       setTimeLeft((prev) => {
         if (prev.seconds > 0) {
           return { ...prev, seconds: prev.seconds - 1 };
-        } else if (prev.minutes > 0) {
+        }
+        if (prev.minutes > 0) {
           return { ...prev, minutes: prev.minutes - 1, seconds: 59 };
-        } else if (prev.hours > 0) {
+        }
+        if (prev.hours > 0) {
           return { hours: prev.hours - 1, minutes: 59, seconds: 59 };
         }
-        return { hours: 23, minutes: 59, seconds: 59 }; // reset daily
+        return { hours: 23, minutes: 59, seconds: 59 };
       });
     }, 1000);
 
@@ -38,10 +39,17 @@ export default function DealsOfTheDay() {
 
   const formatDigits = (n) => String(n).padStart(2, '0');
 
+  const scrollByStep = (direction) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const card = el.querySelector('.deal-card-item');
+    const step = card ? card.offsetWidth + 20 : 280;
+    el.scrollBy({ left: direction * step, behavior: 'smooth' });
+  };
+
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" aria-label="Deals of the Day">
-      <div className="bg-gradient-to-r from-[#0C2D7F] via-[var(--color-primary)] to-[#1548BE] rounded-3xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
-        
+      <div className="bg-gradient-to-r from-[#0C2D7F] via-[var(--color-primary)] to-[#1548BE] rounded-3xl p-6 sm:p-8 text-white shadow-lg relative">
         {/* Header with Countdown Clock */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-white/20">
           <div>
@@ -60,7 +68,7 @@ export default function DealsOfTheDay() {
           {/* Clock Timer Widget */}
           <div className="flex items-center gap-3 bg-black/25 backdrop-blur-md px-4 py-3 rounded-2xl border border-white/20">
             <div className="flex items-center gap-1 text-yellow-300 font-extrabold text-xs">
-              <svg className="w-5 h-5 animate-spin-slow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               <span>HURRY!</span>
@@ -76,34 +84,47 @@ export default function DealsOfTheDay() {
           </div>
         </div>
 
-        {/* Product Cards Row */}
-        <div className="mt-6">
-          <Carousel
-            showArrows={true}
-            showDots={false}
-            totalItems={DEALS_OF_THE_DAY.length}
-            itemWidth={280}
-            ariaLabel="Daily Deals Products"
+        {/* 4 Equal Columns Row (matches SpotlightProducts layout) */}
+        <div className="mt-6 relative group">
+          {/* Left Navigation Arrow */}
+          <button
+            type="button"
+            onClick={() => scrollByStep(-1)}
+            className="hidden sm:flex lg:hidden absolute -left-3 sm:-left-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white shadow-xl border border-gray-100 items-center justify-center text-gray-700 hover:text-[var(--color-primary)] hover:scale-105 active:scale-95 transition-all cursor-pointer"
+            aria-label="Previous deals"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+
+          <div
+            ref={trackRef}
+            className="flex gap-4 sm:gap-5 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory py-1"
           >
             {DEALS_OF_THE_DAY.map((deal) => (
               <div
                 key={deal.id}
-                className="w-[260px] sm:w-[280px] flex-shrink-0 bg-white text-gray-900 rounded-2xl p-4 shadow-md flex flex-col justify-between"
+                className="deal-card-item w-full sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-3.75rem)/4)] flex-shrink-0 snap-start bg-white text-gray-900 rounded-2xl p-4 shadow-md flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="bg-blue-50 text-[var(--color-primary)] border border-blue-200 text-xs font-black px-2 py-0.5 rounded-md">
+                    <span className="bg-blue-50 text-[var(--color-primary)] border border-blue-200 text-[11px] font-black px-2 py-0.5 rounded-md">
                       {deal.discountPercent}% OFF
                     </span>
-                    <span className="text-[11px] text-gray-400 font-medium">{deal.brand}</span>
+                    <span className="text-[11px] text-gray-400 font-medium truncate ml-2">{deal.brand}</span>
                   </div>
 
-                  <div className="w-full h-32 flex items-center justify-center p-2 bg-gray-50 rounded-xl my-2">
+                  <div className="w-full h-32 flex items-center justify-center p-2 bg-gray-50 rounded-xl my-2 overflow-hidden">
                     <img
                       src={deal.image}
                       alt={deal.name}
-                      className="max-h-full max-w-full object-contain"
+                      className="max-h-full max-w-full object-contain rounded-lg"
                       loading="lazy"
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=300&auto=format&fit=crop&q=80';
+                      }}
                     />
                   </div>
 
@@ -138,15 +159,28 @@ export default function DealsOfTheDay() {
                   </div>
 
                   <button
+                    type="button"
                     onClick={() => addToCart({ id: deal.id, name: deal.name, price: deal.dealPrice })}
-                    className="px-3 py-1.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-600)] text-white font-bold text-xs rounded-xl shadow-xs transition-colors"
+                    className="px-3 py-1.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-600)] text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
                   >
-                    Add
+                    + Add
                   </button>
                 </div>
               </div>
             ))}
-          </Carousel>
+          </div>
+
+          {/* Right Navigation Arrow */}
+          <button
+            type="button"
+            onClick={() => scrollByStep(1)}
+            className="hidden sm:flex lg:hidden absolute -right-3 sm:-right-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white shadow-xl border border-gray-100 items-center justify-center text-gray-700 hover:text-[var(--color-primary)] hover:scale-105 active:scale-95 transition-all cursor-pointer"
+            aria-label="Next deals"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
         </div>
       </div>
     </section>
