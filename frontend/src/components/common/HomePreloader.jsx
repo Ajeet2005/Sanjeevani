@@ -1,15 +1,18 @@
 /*
- * HomePreloader.jsx — 1-second Stethoscope Progress Preloader for Home Page
+ * HomePreloader.jsx — 1.5-second Crossed-Bandage Border Preloader for Home Page
  * Shown exclusively when clicking the Sanjeevani logo on / to return/refresh home.
- * Keeps the live landing page faintly visible behind a light blur backdrop.
+ * Starts with plain white bandage borders, smoothly traces #1A56DB blue borders
+ * evenly over 1.05s (total 1.5s cycle), and fades in pads & perforation dots (no box, no text).
  */
 import { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { CrossedBandagesMark } from './SanjeevaniLogo.jsx';
 
 export default function HomePreloader() {
   const { pathname } = useLocation();
   const [visible, setVisible] = useState(false);
   const [fadingOut, setFadingOut] = useState(false);
+  const [runKey, setRunKey] = useState(0);
 
   useEffect(() => {
     let fadeTimer;
@@ -19,14 +22,15 @@ export default function HomePreloader() {
       clearTimeout(fadeTimer);
       clearTimeout(hideTimer);
       setFadingOut(false);
+      setRunKey((prev) => prev + 1);
       setVisible(true);
 
-      // Fade smoothly near the end of 1 second, remove at 1000ms
-      fadeTimer = setTimeout(() => setFadingOut(true), 820);
+      // Fade smoothly near the end of 1.5 seconds, remove at 1500ms
+      fadeTimer = setTimeout(() => setFadingOut(true), 1300);
       hideTimer = setTimeout(() => {
         setVisible(false);
         setFadingOut(false);
-      }, 1000);
+      }, 1500);
     };
 
     window.addEventListener('sanjeevani:home-preload', triggerPreloader);
@@ -49,81 +53,58 @@ export default function HomePreloader() {
       aria-label="Loading Sanjeevani Home"
     >
       <style>{`
-        @keyframes steth-draw {
-          0% { stroke-dashoffset: 180; opacity: 0.35; }
-          65% { stroke-dashoffset: 0; opacity: 1; }
-          100% { stroke-dashoffset: 0; opacity: 1; }
+        @keyframes bandage-trace {
+          0% {
+            stroke-dashoffset: 101;
+            opacity: 0;
+          }
+          4% {
+            opacity: 1;
+          }
+          100% {
+            stroke-dashoffset: 0;
+            opacity: 1;
+          }
         }
-        @keyframes steth-pulse {
-          0%, 100% { transform: scale(1); }
-          50% { transform: scale(1.1); }
+        @keyframes bandage-fill-in {
+          0%, 48% {
+            opacity: 0;
+          }
+          100% {
+            opacity: 1;
+          }
         }
-        @keyframes preload-progress {
-          0% { width: 0%; }
-          100% { width: 100%; }
+        .bandage-border-draw {
+          stroke-dasharray: 101;
+          stroke-dashoffset: 101;
+          opacity: 0;
+          animation: bandage-trace 1.05s ease-in-out 0.14s forwards;
+        }
+        .bandage-details-fade {
+          opacity: 0;
+          animation: bandage-fill-in 1.2s ease-out forwards;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .bandage-border-draw,
+          .bandage-details-fade {
+            animation: none !important;
+            stroke-dashoffset: 0 !important;
+            opacity: 1 !important;
+          }
         }
       `}</style>
 
-      <div className="bg-white/95 backdrop-blur-md border border-blue-100 shadow-[0_18px_50px_rgba(26,86,219,0.16)] rounded-3xl px-8 py-7 flex flex-col items-center gap-4 min-w-[240px]">
-        {/* Animated Stethoscope Icon */}
-        <div className="relative w-16 h-16 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[var(--color-primary)]">
-          <svg
-            className="w-10 h-10"
-            viewBox="0 0 64 64"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            aria-hidden="true"
-          >
-            {/* Ear tubes */}
-            <path
-              d="M18 10V22C18 30 23 35 30 35C37 35 42 30 42 22V10"
-              stroke="currentColor"
-              strokeWidth="4"
-              strokeLinecap="round"
-              strokeDasharray="180"
-              style={{ animation: 'steth-draw 0.85s ease-out forwards' }}
-            />
-            <circle cx="18" cy="10" r="2.8" fill="currentColor" />
-            <circle cx="42" cy="10" r="2.8" fill="currentColor" />
-            {/* Tube to chestpiece */}
-            <path
-              d="M30 35V45C30 51 35 55 41 55C47 55 51 50 51 44V37"
-              stroke="currentColor"
-              strokeWidth="4"
-              strokeLinecap="round"
-              strokeDasharray="180"
-              style={{ animation: 'steth-draw 0.9s ease-out forwards' }}
-            />
-            {/* Pulsing chestpiece */}
-            <circle
-              cx="51"
-              cy="32"
-              r="5.5"
-              fill="#DBEAFE"
-              stroke="currentColor"
-              strokeWidth="3.5"
-              style={{ transformOrigin: '51px 32px', animation: 'steth-pulse 0.65s ease-in-out infinite' }}
-            />
-          </svg>
-        </div>
-
-        <div className="text-center">
-          <p className="text-sm font-extrabold text-gray-900 font-[var(--font-heading)] tracking-tight">
-            Sanjeevani Healthcare
-          </p>
-          <p className="text-[11px] font-medium text-gray-500 mt-0.5">
-            Preparing genuine care...
-          </p>
-        </div>
-
-        {/* 1-Second Progress Track */}
-        <div className="w-44 h-1.5 bg-blue-100 rounded-full overflow-hidden">
-          <div
-            className="h-full bg-gradient-to-r from-[#1A56DB] to-[#4B83ED] rounded-full"
-            style={{ animation: 'preload-progress 1s cubic-bezier(0.22, 1, 0.36, 1) forwards' }}
-          />
-        </div>
-      </div>
+      {/* Floating Crossed Bandages Emblem Only (plain white border -> smooth blue border trace) */}
+      <svg
+        key={runKey}
+        viewBox="0 0 124 115"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="w-28 h-28 sm:w-32 sm:h-32 text-[var(--color-primary)] drop-shadow-[0_4px_14px_rgba(15,23,42,0.18)] select-none pointer-events-none"
+        aria-hidden="true"
+      >
+        <CrossedBandagesMark animated={true} maskId="sanjeevani-preloader-bandage-mask" width={124} />
+      </svg>
     </div>
   );
 }

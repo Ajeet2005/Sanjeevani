@@ -177,24 +177,21 @@ export default function Navbar() {
 
               {accountOpen && (
                 <div
-                  className="absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-2xl border border-gray-200 z-50 animate-fade-in-up overflow-hidden"
+                  className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-gray-200 z-50 animate-fade-in-up overflow-hidden"
                   role="dialog"
                   aria-label="Account menu"
                 >
-                  {/* Blue Header Bar matching Language & Accessibility Toolbar */}
-                  <div className="bg-[var(--color-primary)] text-white px-4 py-3 flex items-center justify-between">
-                    <div>
-                      <h3 className="font-extrabold text-sm flex items-center gap-2">
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-                        </svg>
-                        Welcome to Sanjeevani
-                      </h3>
-                      <p className="text-[11px] text-blue-100 mt-0.5">Sign in or register an account</p>
-                    </div>
+                  {/* Slim single-row Blue Header Bar matching Language & Accessibility Toolbar */}
+                  <div className="bg-[var(--color-primary)] text-white px-4 py-2.5 flex items-center justify-between gap-2">
+                    <h3 className="font-extrabold text-sm flex items-center gap-2 whitespace-nowrap">
+                      <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                      </svg>
+                      <span>Welcome to Sanjeevani</span>
+                    </h3>
                     <button
                       onClick={() => setAccountOpen(false)}
-                      className="text-white/80 hover:text-white p-1 rounded-md cursor-pointer"
+                      className="text-white/80 hover:text-white p-1 rounded-md cursor-pointer flex-shrink-0"
                       aria-label="Close account menu"
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -254,20 +251,17 @@ export default function Navbar() {
                   role="dialog"
                   aria-label="Language"
                 >
-                  {/* Blue Header Bar matching Accessibility Toolbar */}
-                  <div className="bg-[var(--color-primary)] text-white px-4 py-3 flex items-center justify-between">
-                    <div>
-                      <h3 className="font-extrabold text-sm flex items-center gap-2">
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.5 21l5.25-11.25L21 21m-9-3h7.5M3 5.621a48.474 48.474 0 016-.371m0 0c1.12 0 2.233.038 3.334.114M9 5.25V3m3.334 2.364C11.176 10.658 7.69 15.08 3 17.502m9.334-12.138c.896.061 1.785.147 2.666.257m-4.589 8.495a18.023 18.023 0 01-3.827-5.802" />
-                        </svg>
-                        Language
-                      </h3>
-                      <p className="text-[11px] text-blue-100 mt-0.5">Select display language</p>
-                    </div>
+                  {/* Slim single-row Blue Header Bar matching Account & Accessibility Toolbar */}
+                  <div className="bg-[var(--color-primary)] text-white px-4 py-2.5 flex items-center justify-between gap-2">
+                    <h3 className="font-extrabold text-sm flex items-center gap-2 whitespace-nowrap">
+                      <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.5 21l5.25-11.25L21 21m-9-3h7.5M3 5.621a48.474 48.474 0 016-.371m0 0c1.12 0 2.233.038 3.334.114M9 5.25V3m3.334 2.364C11.176 10.658 7.69 15.08 3 17.502m9.334-12.138c.896.061 1.785.147 2.666.257m-4.589 8.495a18.023 18.023 0 01-3.827-5.802" />
+                      </svg>
+                      <span>Language</span>
+                    </h3>
                     <button
                       onClick={() => setLangOpen(false)}
-                      className="text-white/80 hover:text-white p-1 rounded-md cursor-pointer"
+                      className="text-white/80 hover:text-white p-1 rounded-md cursor-pointer flex-shrink-0"
                       aria-label="Close language selector"
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -328,19 +322,17 @@ export default function Navbar() {
                   role="dialog"
                   aria-label="Accessibility Toolbar"
                 >
-                  <div className="bg-[var(--color-primary)] text-white px-5 py-3.5 flex items-center justify-between">
-                    <div>
-                      <h3 className="font-extrabold text-sm flex items-center gap-2">
-                        <span>♿</span> Accessibility Toolbar
-                      </h3>
-                      <p className="text-[11px] text-blue-100 mt-0.5">Custom assistive viewing modes</p>
-                    </div>
+                  <div className="bg-[var(--color-primary)] text-white px-4 py-2.5 flex items-center justify-between gap-2">
+                    <h3 className="font-extrabold text-sm flex items-center gap-2 whitespace-nowrap">
+                      <span>♿</span>
+                      <span>Accessibility Toolbar</span>
+                    </h3>
                     <button
                       onClick={() => setAriaOpen(false)}
-                      className="text-white/80 hover:text-white p-1 rounded-md"
+                      className="text-white/80 hover:text-white p-1 rounded-md cursor-pointer flex-shrink-0"
                       aria-label="Close accessibility options"
                     >
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
                     </button>
                   </div>
 

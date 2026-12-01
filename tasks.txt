@@ -171,4 +171,10 @@
         - Converted from horizontal scroller to static 2 rows × 4 items grid (8 products total)
         - Preserved Sanjeevani ProductCard design (Rx badges, pricing in Rs., Add to Cart / Upload Rx)
  [x] 12.4 Verified Vite production build (✓ built in 557ms, 0 errors)
+
+[ ] FINAL CLEANUP REMINDERS (BEFORE SUBMISSION / VIVA)
+─────────────────────────────────────────────────────
+ [ ] Delete backup Option 1 stethoscope preloader:
+     - `frontend/src/components/common/HomePreloaderStethoscopeBackup.jsx`
+     - `frontend/src/assets/images/preloader_stethoscope.png`
 ================================================================================
