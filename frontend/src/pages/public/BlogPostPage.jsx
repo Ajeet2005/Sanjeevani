@@ -27,39 +27,51 @@ export default function BlogPostPage() {
   const [post, setPost] = useState(null);
   const [relatedPosts, setRelatedPosts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState('');
   const [copied, setCopied] = useState(false);
   const [activeId, setActiveId] = useState('');
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
 
-    getPostBySlug(slug)
-      .then((data) => {
+    async function loadArticle() {
+      setLoading(true);
+      setFetchError('');
+      try {
+        const data = await getPostBySlug(slug);
         if (!active) return;
         setPost(data || null);
+
         if (data?.title) {
           document.title = `${data.title} — Sanjeevani Health Journal`;
-          const ogImg = data.openGraphImage || data.featuredImage;
-          const ogUrl = ogImg ? urlFor(ogImg)?.width(1200).height(630).url() : null;
-          if (ogUrl) {
-            let meta = document.querySelector('meta[property="og:image"]');
-            if (!meta) {
-              meta = document.createElement('meta');
-              meta.setAttribute('property', 'og:image');
-              document.head.appendChild(meta);
+          try {
+            const ogImg = data.openGraphImage || data.featuredImage;
+            const ogUrl = ogImg ? urlFor(ogImg)?.width(1200).height(630).url() : null;
+            if (ogUrl) {
+              let meta = document.querySelector('meta[property="og:image"]');
+              if (!meta) {
+                meta = document.createElement('meta');
+                meta.setAttribute('property', 'og:image');
+                document.head.appendChild(meta);
+              }
+              meta.setAttribute('content', ogUrl);
             }
-            meta.setAttribute('content', ogUrl);
+          } catch {
+            // Ignore malformed OG image metadata without hiding the article
           }
         }
-      })
-      .catch((err) => {
+      } catch (err) {
         console.error('Error fetching post:', err);
-        if (active) setPost(null);
-      })
-      .finally(() => {
+        if (active) {
+          setPost(null);
+          setFetchError(err?.message || 'Unable to load article from Sanity.');
+        }
+      } finally {
         if (active) setLoading(false);
-      });
+      }
+    }
+
+    loadArticle();
 
     // Fetch related articles (excluding current slug)
     getRelatedPosts(slug, 3)
@@ -76,19 +88,20 @@ export default function BlogPostPage() {
   }, [slug]);
 
   // Extract H2 headings from PortableText body for dynamic Table of Contents
+  const bodyBlocks = post?.body;
   const headings = useMemo(() => {
-    if (!post?.body || !Array.isArray(post.body)) return [];
-    return post.body
-      .filter((block) => block._type === 'block' && block.style === 'h2')
+    if (!bodyBlocks || !Array.isArray(bodyBlocks)) return [];
+    return bodyBlocks
+      .filter((block) => block?._type === 'block' && block.style === 'h2')
       .map((block) => {
-        const text = (block.children || []).map((child) => child.text).join('');
+        const text = (block.children || []).map((child) => child?.text || '').join('');
         return {
           id: slugify(text),
           text,
         };
       })
       .filter((h) => Boolean(h.text));
-  }, [post?.body]);
+  }, [bodyBlocks]);
 
   // Active heading observer for dynamic highlighting in Table of Contents
   useEffect(() => {
@@ -143,7 +156,7 @@ export default function BlogPostPage() {
       block: {
         h2: ({ value, children }) => {
           const rawText =
-            (value?.children || []).map((c) => c.text).join('') ||
+            (value?.children || []).map((c) => c?.text || '').join('') ||
             (typeof children === 'string' ? children : '');
           const id = slugify(rawText);
           return (
@@ -157,7 +170,7 @@ export default function BlogPostPage() {
         },
         h3: ({ value, children }) => {
           const rawText =
-            (value?.children || []).map((c) => c.text).join('') ||
+            (value?.children || []).map((c) => c?.text || '').join('') ||
             (typeof children === 'string' ? children : '');
           const id = slugify(rawText);
           return (
@@ -241,10 +254,37 @@ export default function BlogPostPage() {
   if (!post) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-24 text-center">
-        <h1 className="text-2xl font-bold text-gray-900">Article not found</h1>
+        <h1 className="text-2xl font-bold text-gray-900">
+          {fetchError ? 'Unable to load article' : 'Article not found'}
+        </h1>
         <p className="text-sm text-gray-500 mt-2">
-          This article may have been moved or has unpublished changes in Sanity Studio.
+          {fetchError ||
+            'No published post in Sanity matched this URL slug. Verify the post is published (not Draft) and its Slug field matches.'}
         </p>
+        <p className="text-xs text-gray-400 mt-2 font-mono">
+          Requested slug: {slug}
+        </p>
+
+        {relatedPosts.length > 0 && (
+          <div className="mt-8 text-left max-w-md mx-auto bg-gray-50 border border-gray-200/80 rounded-2xl p-4">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-2.5">
+              Published articles currently in Sanity
+            </p>
+            <ul className="space-y-2">
+              {relatedPosts.map((item) => (
+                <li key={item._id}>
+                  <Link
+                    to={`/blog/${encodeURIComponent((item.slug || '').trim())}`}
+                    className="block text-xs font-semibold text-[var(--color-primary)] hover:underline"
+                  >
+                    {item.title} <span className="text-gray-400 font-mono font-normal">({item.slug})</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         <Link
           to="/blog"
           className="inline-block mt-6 px-5 py-2.5 bg-[var(--color-primary)] text-white text-xs font-bold rounded-xl hover:bg-[var(--color-primary-600)] shadow-xs"
@@ -257,12 +297,19 @@ export default function BlogPostPage() {
 
   const featuredUrl = post.featuredImage ? urlFor(post.featuredImage)?.width(1400).url() : null;
   const avatarUrl = post.author?.image ? urlFor(post.author.image)?.width(120).height(120).url() : null;
+  const validCategories = (post.categories || []).filter((cat) => cat && cat.title);
+  const validTags = (post.tags || []).filter(Boolean);
+  const authorDisplayName = post.author?.name?.trim() || 'Ajeet Kumar Thapa';
+  const authorBioText =
+    typeof post.authorBio === 'string' && post.authorBio.trim()
+      ? post.authorBio
+      : 'Blogger at Sanjeevani, sharing practical insights on healthcare accessibility, medical equipment rentals, healthcare products, and digital healthcare solutions.';
   const publishedLabel = post.publishedAt
     ? new Date(post.publishedAt).toLocaleDateString('en-US', {
-        month: 'long',
-        day: 'numeric',
-        year: 'numeric',
-      })
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+    })
     : '';
 
   return (
@@ -279,9 +326,9 @@ export default function BlogPostPage() {
         </nav>
 
         {/* Categories */}
-        {(post.categories || []).length > 0 && (
+        {validCategories.length > 0 && (
           <div className="flex flex-wrap gap-2 mb-4">
-            {post.categories.map((cat) => (
+            {validCategories.map((cat) => (
               <span
                 key={cat._id || cat.title}
                 className="px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-[var(--color-primary)] border border-blue-100"
@@ -293,39 +340,61 @@ export default function BlogPostPage() {
         )}
 
         {/* Article Title */}
-        <h1 className="text-3xl sm:text-5xl font-extrabold text-gray-900 font-[var(--font-heading)] leading-tight tracking-tight">
+        <h1 className="text-3xl sm:text-[42px] font-extrabold text-gray-900 font-[var(--font-heading)] leading-[1.15] tracking-tight">
           {post.title}
         </h1>
 
         {/* Excerpt */}
         {post.excerpt && (
-          <p className="text-base sm:text-lg text-gray-600 mt-4 leading-relaxed text-justify [text-justify:inter-word]">
+          <p className="text-sm sm:text-[15px] text-gray-500 mt-3.5 leading-relaxed max-w-4xl">
             {post.excerpt}
           </p>
         )}
 
-        {/* Author & Published Info Row (Matching Reference) */}
-        <div className="flex items-center gap-3.5 mt-6 pb-8 border-b border-gray-100">
-          {avatarUrl ? (
-            <img
-              src={avatarUrl}
-              alt={post.author?.name || 'Author'}
-              className="w-11 h-11 rounded-full object-cover border border-gray-200"
-            />
-          ) : (
-            <div className="w-11 h-11 rounded-full bg-blue-100 text-[var(--color-primary)] font-bold text-base flex items-center justify-center">
-              {(post.author?.name || 'A')[0].toUpperCase()}
+        {/* Author + Bio (left) & Published Date / Read Time (right), matching reference header */}
+        <div className="mt-6 pt-5 pb-6 border-t border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5 min-w-0">
+            {avatarUrl ? (
+              <img
+                src={avatarUrl}
+                alt={authorDisplayName}
+                className="w-11 h-11 rounded-full object-cover border border-gray-200 flex-shrink-0"
+              />
+            ) : (
+              <div className="w-11 h-11 rounded-full bg-blue-100 text-[var(--color-primary)] font-bold text-base flex items-center justify-center flex-shrink-0">
+                {authorDisplayName[0].toUpperCase()}
+              </div>
+            )}
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-gray-900">
+                {authorDisplayName}
+              </p>
+              <p className="text-xs text-gray-500 mt-0.5 line-clamp-1">
+                {authorBioText}
+              </p>
+            </div>
+          </div>
+
+          {(publishedLabel || post.readingTime) && (
+            <div className="flex items-center gap-4 text-xs text-gray-500 flex-shrink-0">
+              {publishedLabel && (
+                <span className="inline-flex items-center gap-1.5">
+                  <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                  <span>{publishedLabel}</span>
+                </span>
+              )}
+              {post.readingTime && (
+                <span className="inline-flex items-center gap-1.5">
+                  <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span>{post.readingTime} min read</span>
+                </span>
+              )}
             </div>
           )}
-          <div>
-            <p className="text-sm font-bold text-gray-900">
-              {post.author?.name || 'Ajeet Kumar Thapa'}
-            </p>
-            <p className="text-xs text-gray-500 flex items-center gap-2 mt-0.5">
-              {publishedLabel && <span>{publishedLabel}</span>}
-              {post.readingTime && <span>• {post.readingTime} min read</span>}
-            </p>
-          </div>
         </div>
 
         {/* Featured Image */}
@@ -343,7 +412,7 @@ export default function BlogPostPage() {
       {/* ─── 2-Column Article Body & Sticky Sidebar ─── */}
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          
+
           {/* Main Content Column (Open canvas, no outer box) */}
           <main className="lg:col-span-8">
             {/* Article PortableText Content */}
@@ -354,15 +423,15 @@ export default function BlogPostPage() {
             </div>
 
             {/* Topics Section (Tags with #) */}
-            {(post.tags || []).length > 0 && (
+            {validTags.length > 0 && (
               <div className="mt-12 pt-8 border-t border-gray-100">
                 <span className="text-xs font-bold uppercase tracking-wider text-gray-400 block mb-3">
                   Topics
                 </span>
                 <div className="flex flex-wrap gap-2">
-                  {post.tags.map((tag) => (
+                  {validTags.map((tag, i) => (
                     <span
-                      key={tag}
+                      key={`${tag}-${i}`}
                       className="px-3 py-1 rounded-full text-xs font-medium bg-gray-50 text-gray-700 border border-gray-200/80 hover:bg-gray-100 transition-colors"
                     >
                       #{tag}
@@ -378,11 +447,11 @@ export default function BlogPostPage() {
                 {avatarUrl ? (
                   <img
                     src={avatarUrl}
-                    alt={post.author?.name || 'Author'}
+                    alt={authorDisplayName}
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <span>{(post.author?.name || 'A')[0].toUpperCase()}</span>
+                  <span>{authorDisplayName[0].toUpperCase()}</span>
                 )}
               </div>
               <div className="flex-1">
@@ -390,11 +459,10 @@ export default function BlogPostPage() {
                   ABOUT THE AUTHOR
                 </span>
                 <h4 className="text-lg font-bold text-gray-900 font-[var(--font-heading)]">
-                  {post.author?.name || 'Ajeet Kumar Thapa'}
+                  {authorDisplayName}
                 </h4>
                 <p className="text-xs sm:text-sm text-gray-600 mt-1.5 leading-relaxed italic">
-                  {post.authorBio ||
-                    'Blogger at Sanjeevani, sharing practical insights on healthcare accessibility, medical equipment rentals, healthcare products, and digital healthcare solutions.'}
+                  {authorBioText}
                 </p>
               </div>
             </div>
@@ -417,11 +485,10 @@ export default function BlogPostPage() {
                         key={h.id || i}
                         href={`#${h.id}`}
                         onClick={() => setActiveId(h.id)}
-                        className={`block text-xs sm:text-[13px] leading-snug transition-colors no-underline ${
-                          isActive
-                            ? 'text-gray-900 font-bold'
-                            : 'text-gray-500 font-normal hover:text-gray-900 hover:font-bold'
-                        }`}
+                        className={`block text-xs sm:text-[13px] leading-snug transition-colors no-underline ${isActive
+                          ? 'text-gray-900 font-bold'
+                          : 'text-gray-500 font-normal hover:text-gray-900 hover:font-bold'
+                          }`}
                       >
                         {h.text}
                       </a>
@@ -502,10 +569,10 @@ export default function BlogPostPage() {
                 const rImg = rPost.featuredImage ? urlFor(rPost.featuredImage)?.width(600).url() : null;
                 const rDate = rPost.publishedAt
                   ? new Date(rPost.publishedAt).toLocaleDateString('en-US', {
-                      month: 'short',
-                      day: 'numeric',
-                      year: 'numeric',
-                    })
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                  })
                   : '';
                 const rCat = (rPost.categories || [])[0]?.title || 'Health Guide';
 

@@ -117,11 +117,10 @@ export default function BlogPage() {
             <button
               type="button"
               onClick={() => setSelectedCategory('All')}
-              className={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                selectedCategory === 'All'
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${selectedCategory === 'All'
                   ? 'bg-[var(--color-primary)] text-white shadow-xs'
                   : 'bg-white border border-gray-200 text-gray-700 hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]'
-              }`}
+                }`}
             >
               All articles
             </button>
@@ -130,11 +129,10 @@ export default function BlogPage() {
                 key={cat.title}
                 type="button"
                 onClick={() => setSelectedCategory(cat.title)}
-                className={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                  selectedCategory === cat.title
+                className={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${selectedCategory === cat.title
                     ? 'bg-[var(--color-primary)] text-white shadow-xs'
                     : 'bg-white border border-gray-200 text-gray-700 hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]'
-                }`}
+                  }`}
               >
                 {cat.title}
               </button>
@@ -171,7 +169,7 @@ export default function BlogPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search articles..."
-                className="w-full text-xs bg-gray-50 border border-gray-200 rounded-xl pl-8 pr-3 py-2 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/30 focus:border-[var(--color-primary)]"
+                className="w-full text-xs bg-gray-50 border border-gray-200 rounded-xl pl-8 pr-3 py-2 focus:outline-none focus:border-gray-400 focus:bg-white transition-colors"
               />
               <svg className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -204,11 +202,10 @@ export default function BlogPage() {
                             key={cat.title}
                             type="button"
                             onClick={() => setSelectedCategory(active ? 'All' : cat.title)}
-                            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
-                              active
+                            className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer ${active
                                 ? 'bg-blue-50 text-[var(--color-primary)] font-bold'
                                 : 'text-gray-600 hover:bg-gray-50'
-                            }`}
+                              }`}
                           >
                             <span className="truncate">{cat.title}</span>
                             <span className="text-[11px] text-gray-400">{cat.count}</span>
@@ -255,11 +252,10 @@ export default function BlogPage() {
                           key={tag}
                           type="button"
                           onClick={() => setSelectedTag(active ? '' : tag)}
-                          className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors cursor-pointer ${
-                            active
+                          className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors cursor-pointer ${active
                               ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]'
                               : 'bg-gray-50 text-gray-600 border-gray-200 hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]'
-                          }`}
+                            }`}
                         >
                           #{tag}
                         </button>
@@ -334,7 +330,7 @@ export default function BlogPage() {
                   return (
                     <Link
                       key={post._id}
-                      to={`/blog/${post.slug}`}
+                      to={`/blog/${encodeURIComponent((post.slug || '').trim())}`}
                       className="group bg-white rounded-2xl border border-gray-200/80 overflow-hidden shadow-xs hover:shadow-md hover:border-blue-200 transition-all duration-300 flex flex-col justify-between"
                     >
                       <div>

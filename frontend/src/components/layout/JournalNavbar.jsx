@@ -47,7 +47,7 @@ export default function JournalNavbar() {
               placeholder="Search articles, guides, and news..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="w-full pl-10 pr-24 py-2 rounded-full border border-gray-200 text-xs focus:outline-hidden focus:border-gray-900 focus:ring-1 focus:ring-gray-900 transition-all bg-gray-50/60"
+              className="w-full pl-10 pr-24 py-2 rounded-full border border-gray-200 text-xs focus:outline-none focus:border-gray-400 focus:bg-white transition-colors bg-gray-50/60"
             />
             <button
               type="submit"

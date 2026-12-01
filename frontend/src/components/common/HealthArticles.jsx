@@ -77,7 +77,7 @@ export default function HealthArticles() {
             return (
               <Link
                 key={art._id}
-                to={`/blog/${art.slug}`}
+                to={`/blog/${encodeURIComponent((art.slug || '').trim())}`}
                 className="group bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-xs hover:shadow-md transition-all duration-300 flex flex-col justify-between"
               >
                 <div>
@@ -94,7 +94,7 @@ export default function HealthArticles() {
                         Sanjeevani Journal
                       </div>
                     )}
-                    <span className="absolute bottom-2 left-2 bg-black/60 text-white backdrop-blur-md text-[10px] font-bold px-2 py-0.5 rounded">
+                    <span className="absolute bottom-2.5 left-2.5 bg-[var(--color-primary)] text-white text-[10px] font-bold px-2.5 py-1 rounded-md shadow-xs">
                       {categoryLabel}
                     </span>
                   </div>

@@ -17,7 +17,7 @@ function SearchBar() {
 
   return (
     <form onSubmit={handleSearch} className="w-full" role="search" aria-label="Search products">
-      <div className="flex items-center bg-[var(--color-gray-50)] rounded-xl border border-[var(--color-gray-200)] focus-within:border-[var(--color-primary)] focus-within:ring-2 focus-within:ring-[var(--color-primary-100)] transition-all duration-200">
+      <div className="flex items-center bg-[var(--color-gray-50)] rounded-xl border border-[var(--color-gray-200)] focus-within:border-gray-400 focus-within:bg-white transition-colors duration-200">
         {/* Mode toggle tabs */}
         <div className="flex-shrink-0 flex border-r border-[var(--color-gray-200)]">
           <button
