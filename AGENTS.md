@@ -17,7 +17,7 @@ Before writing code, creating/editing UI, changing schemas, refactoring, or addi
    - **Acceptance Criteria**: How we will verify "done" together.
 3. **Present 2–3 clear options** whenever there is more than one valid approach — list trade-offs concisely and mark a **(Recommended)** choice so the team can decide quickly before any file is mutated.
 4. **Mentor mindset**: Explain *why* a choice is safer, cleaner, or easier to defend during code review / project viva. Flag any scope creep, domain violations, or brittle shortcuts upfront.
-5. **When NOT to block unnecessarily**: Purely read-only/informational questions ("where is X?") or direct execution immediately after the user selects an option you just proposed.
+5. **Explicit Direct-Execution Override (Skip Probing)**: If the user explicitly instructs not to ask questions (e.g., `"no need to ask further question"`, `"no more question"`, `"don't ask"`, or `"just follow the command"`), **NEVER** ask probing or additional questions — inspect the relevant files, execute the request directly using sensible defaults aligned with `docs/PROJECT_CONTEXT.md`, and run the required validators. Also skip probing for purely read-only/informational questions (`"where is X?"`) or direct execution immediately after the user selects an option you just proposed.
 
 ---
 
