@@ -30,7 +30,10 @@ function App() {
     <CartProvider>
       <Suspense fallback={<LoadingSpinner />}>
         <Routes>
-          {/* All pages use the main layout (header + footer) */}
+          {/* Standalone Customer Registration Page (clean auth shell, no store header/footer) */}
+          <Route path="/register" element={<RegisterPage />} />
+
+          {/* All other pages use the main layout (header + footer) */}
           <Route element={<MainLayout />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/medicines" element={<MedicinesPage />} />
@@ -46,7 +49,6 @@ function App() {
             <Route path="/plus" element={<SanjeevaniPlusPage />} />
             <Route path="/cart" element={<CartPage />} />
             <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>
