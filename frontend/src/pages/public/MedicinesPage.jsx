@@ -356,7 +356,7 @@ export default function MedicinesPage() {
             value={brandSearchQuery}
             onChange={(e) => setBrandSearchQuery(e.target.value)}
             placeholder="Search brands"
-            className="w-full text-xs pl-8 pr-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)] transition-all bg-slate-50/50"
+            className="w-full text-xs pl-8 pr-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:border-gray-400 focus:bg-white transition-colors bg-slate-50/50"
           />
           {brandSearchQuery && (
             <button
