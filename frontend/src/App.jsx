@@ -11,9 +11,13 @@ import LoadingSpinner from './components/ui/LoadingSpinner.jsx';
 // ─── Eager-loaded (home page — always needed) ───
 import HomePage from './pages/public/HomePage.jsx';
 
-// ─── Lazy-loaded placeholder pages (code-split for performance) ───
+// ─── Lazy-loaded pages (code-split for performance) ───
 const LoginPage = lazy(() => import('./pages/auth/LoginPage.jsx'));
 const RegisterPage = lazy(() => import('./pages/auth/RegisterPage.jsx'));
+const VendorLoginPage = lazy(() => import('./pages/auth/VendorLoginPage.jsx'));
+const VendorRegisterPage = lazy(() => import('./pages/auth/VendorRegisterPage.jsx'));
+const AdminLoginPage = lazy(() => import('./pages/auth/AdminLoginPage.jsx'));
+const AdminRegisterPage = lazy(() => import('./pages/auth/AdminRegisterPage.jsx'));
 const CartPage = lazy(() => import('./pages/customer/CartPage.jsx'));
 const MedicinesPage = lazy(() => import('./pages/public/MedicinesPage.jsx'));
 const NutritionSupplementsPage = lazy(() => import('./pages/public/NutritionSupplementsPage.jsx'));
@@ -30,10 +34,17 @@ function App() {
     <CartProvider>
       <Suspense fallback={<LoadingSpinner />}>
         <Routes>
-          {/* Standalone Customer Registration Page (clean auth shell, no store header/footer) */}
+          {/* Standalone Customer, Vendor, and Admin Authentication Routes */}
+          <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/vendor" element={<VendorLoginPage />} />
+          <Route path="/vendor/login" element={<VendorLoginPage />} />
+          <Route path="/vendor/register" element={<VendorRegisterPage />} />
+          <Route path="/admin" element={<AdminLoginPage />} />
+          <Route path="/admin/login" element={<AdminLoginPage />} />
+          <Route path="/admin/register" element={<AdminRegisterPage />} />
 
-          {/* All other pages use the main layout (header + footer) */}
+          {/* All marketplace pages use the main layout (header + footer) */}
           <Route element={<MainLayout />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/medicines" element={<MedicinesPage />} />
@@ -48,7 +59,6 @@ function App() {
             <Route path="/blog/:slug" element={<BlogPostPage />} />
             <Route path="/plus" element={<SanjeevaniPlusPage />} />
             <Route path="/cart" element={<CartPage />} />
-            <Route path="/login" element={<LoginPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>
