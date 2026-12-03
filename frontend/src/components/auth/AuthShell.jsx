@@ -19,15 +19,15 @@ export default function AuthShell({
 }) {
   return (
     <div className="min-h-screen relative flex items-center justify-center p-4 sm:p-6 lg:p-10 overflow-hidden bg-slate-100">
-      {/* ─── Ambient Full-Bleed Blurred Backdrop Matching Screen Photo & Color Tone ─── */}
+      {/* ─── Subtle Depth-of-Field Backdrop Matching Screen Photo & Color Tone ─── */}
       <img
         src={image}
         alt=""
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-85 pointer-events-none select-none"
+        className="absolute inset-0 w-full h-full object-cover scale-105 blur-[6px] opacity-90 pointer-events-none select-none"
       />
       <div
-        className="absolute inset-0 bg-white/25 backdrop-blur-md pointer-events-none"
+        className="absolute inset-0 bg-slate-900/15 pointer-events-none"
         aria-hidden="true"
       />
 
@@ -46,18 +46,18 @@ export default function AuthShell({
             className="absolute inset-0 pointer-events-none"
             style={{
               background:
-                'linear-gradient(180deg, rgba(8,31,95,0.18) 0%, rgba(8,31,95,0.06) 45%, rgba(8,31,95,0.82) 100%)',
+                'linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(8,31,95,0.04) 38%, rgba(8,31,95,0.82) 100%)',
             }}
           />
 
-          {/* Top: Official Sanjeevani Blue Logo */}
+          {/* Top: Official Sanjeevani Blue Logo (no box/border) */}
           <div className="relative z-10">
             <Link
               to="/"
               aria-label="Sanjeevani — Home"
-              className="inline-flex items-center bg-white/92 backdrop-blur-md px-3.5 py-1.5 rounded-xl shadow-sm"
+              className="inline-flex items-center"
             >
-              <SanjeevaniLogo className="h-9 sm:h-11 w-auto" />
+              <SanjeevaniLogo className="h-10 sm:h-12 w-auto drop-shadow-[0_2px_10px_rgba(255,255,255,0.85)]" />
             </Link>
           </div>
 
@@ -82,11 +82,10 @@ export default function AuthShell({
                   to={tab.to}
                   role="tab"
                   aria-selected={tab.active}
-                  className={`pb-3 text-center text-sm font-bold transition-colors border-b-2 -mb-px ${
-                    tab.active
-                      ? 'text-[var(--color-primary)] border-[var(--color-primary)]'
-                      : 'text-gray-400 border-transparent hover:text-gray-700'
-                  }`}
+                  className={`pb-3 text-center text-sm font-bold transition-colors border-b-2 -mb-px ${tab.active
+                    ? 'text-[var(--color-primary)] border-[var(--color-primary)]'
+                    : 'text-gray-400 border-transparent hover:text-gray-700'
+                    }`}
                 >
                   {tab.label}
                 </Link>
