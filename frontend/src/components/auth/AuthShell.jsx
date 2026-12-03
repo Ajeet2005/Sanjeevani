@@ -31,10 +31,10 @@ export default function AuthShell({
         aria-hidden="true"
       />
 
-      {/* ─── Centered Split Authentication Card ─── */}
-      <div className="relative z-10 w-full max-w-[1060px] bg-white rounded-3xl shadow-[0_28px_80px_rgba(8,31,95,0.22)] border border-white/60 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+      {/* ─── Centered Split Authentication Card (seamless borderless edges) ─── */}
+      <div className="relative z-10 w-full max-w-[1060px] bg-white rounded-3xl shadow-[0_28px_80px_rgba(8,31,95,0.22)] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
         {/* ─── Left Photographic Branding Panel ─── */}
-        <div className="lg:col-span-6 relative min-h-[260px] sm:min-h-[320px] lg:min-h-[620px] flex flex-col justify-between p-6 sm:p-8 lg:p-10 overflow-hidden bg-[#081F5F]">
+        <div className="lg:col-span-6 relative min-h-[250px] sm:min-h-[300px] lg:min-h-[580px] flex flex-col justify-between p-6 sm:p-8 lg:p-10 overflow-hidden bg-[#081F5F]">
           <img
             src={image}
             alt={imageAlt}
@@ -46,18 +46,18 @@ export default function AuthShell({
             className="absolute inset-0 pointer-events-none"
             style={{
               background:
-                'linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(8,31,95,0.04) 38%, rgba(8,31,95,0.82) 100%)',
+                'linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(8,31,95,0.04) 38%, rgba(8,31,95,0.82) 100%)',
             }}
           />
 
-          {/* Top: Official Sanjeevani Blue Logo (no box/border) */}
+          {/* Top: Clean Official Sanjeevani Blue Logo (no box, no brushy effect) */}
           <div className="relative z-10">
             <Link
               to="/"
               aria-label="Sanjeevani — Home"
               className="inline-flex items-center"
             >
-              <SanjeevaniLogo className="h-10 sm:h-12 w-auto drop-shadow-[0_2px_10px_rgba(255,255,255,0.85)]" />
+              <SanjeevaniLogo className="h-10 sm:h-12 w-auto" />
             </Link>
           </div>
 
@@ -72,10 +72,10 @@ export default function AuthShell({
           </div>
         </div>
 
-        {/* ─── Right Authentication Form Panel ─── */}
-        <div className="lg:col-span-6 bg-white p-6 sm:p-9 lg:p-11 flex flex-col justify-center">
+        {/* ─── Right Authentication Form Panel (tabs aligned on same top line) ─── */}
+        <div className="lg:col-span-6 bg-white p-6 sm:p-9 lg:p-10 flex flex-col">
           {tabs.length > 0 && (
-            <div className="grid grid-cols-2 border-b border-gray-200 mb-6" role="tablist">
+            <div className="grid grid-cols-2 border-b border-gray-200 mb-6 flex-shrink-0" role="tablist">
               {tabs.map((tab) => (
                 <Link
                   key={tab.label}
@@ -93,7 +93,9 @@ export default function AuthShell({
             </div>
           )}
 
-          {children}
+          <div className="flex-1 flex flex-col justify-center">
+            {children}
+          </div>
         </div>
       </div>
     </div>
