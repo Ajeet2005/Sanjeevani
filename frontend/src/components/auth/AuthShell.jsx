@@ -1,9 +1,10 @@
 /*
  * AuthShell.jsx — Shared Split-Screen Authentication Container
- * Preserves the approved Sanjeevani auth layout:
- * - Left: Full-bleed role-specific realistic photograph with subtle readability scrim,
- *   official transparent SanjeevaniLogo (in white), bold headline, and italic subtitle.
- * - Right: Well-proportioned form panel with optional Login/Register tabs and clean Sanjeevani blue (#1A56DB) controls.
+ * Renders across all 6 role screens:
+ * - Full-bleed softly blurred ambient backdrop derived from each page's photograph & color tone
+ * - Centered, well-proportioned split card (max-w-[1060px])
+ * - Left: Crisp unblurred photograph, official #1A56DB blue SanjeevaniLogo, bold headline, italic subtitle
+ * - Right: Clean form panel with optional Login/Register tabs and Sanjeevani blue controls
  */
 import { Link } from 'react-router-dom';
 import SanjeevaniLogo from '../common/SanjeevaniLogo.jsx';
@@ -17,29 +18,46 @@ export default function AuthShell({
   children,
 }) {
   return (
-    <div className="min-h-screen bg-[#F3F7FE] flex items-center justify-center p-4 sm:p-6 lg:p-10">
-      <div className="w-full max-w-[1060px] bg-white rounded-3xl shadow-[0_24px_64px_rgba(8,31,95,0.10)] border border-blue-100/70 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+    <div className="min-h-screen relative flex items-center justify-center p-4 sm:p-6 lg:p-10 overflow-hidden bg-slate-100">
+      {/* ─── Ambient Full-Bleed Blurred Backdrop Matching Screen Photo & Color Tone ─── */}
+      <img
+        src={image}
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-85 pointer-events-none select-none"
+      />
+      <div
+        className="absolute inset-0 bg-white/25 backdrop-blur-md pointer-events-none"
+        aria-hidden="true"
+      />
+
+      {/* ─── Centered Split Authentication Card ─── */}
+      <div className="relative z-10 w-full max-w-[1060px] bg-white rounded-3xl shadow-[0_28px_80px_rgba(8,31,95,0.22)] border border-white/60 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
         {/* ─── Left Photographic Branding Panel ─── */}
-        <div className="lg:col-span-6 relative min-h-[250px] sm:min-h-[300px] lg:min-h-[620px] flex flex-col justify-between p-6 sm:p-8 lg:p-10 overflow-hidden bg-[#081F5F]">
+        <div className="lg:col-span-6 relative min-h-[260px] sm:min-h-[320px] lg:min-h-[620px] flex flex-col justify-between p-6 sm:p-8 lg:p-10 overflow-hidden bg-[#081F5F]">
           <img
             src={image}
             alt={imageAlt}
             className="absolute inset-0 w-full h-full object-cover object-center"
           />
 
-          {/* Subtle gradient scrims at top and bottom for crisp white text contrast without muting the photo */}
+          {/* Subtle bottom readability scrim while preserving natural photo clarity */}
           <div
             className="absolute inset-0 pointer-events-none"
             style={{
               background:
-                'linear-gradient(180deg, rgba(8,31,95,0.62) 0%, rgba(8,31,95,0.10) 42%, rgba(8,31,95,0.82) 100%)',
+                'linear-gradient(180deg, rgba(8,31,95,0.18) 0%, rgba(8,31,95,0.06) 45%, rgba(8,31,95,0.82) 100%)',
             }}
           />
 
-          {/* Top: Official Sanjeevani Logo */}
+          {/* Top: Official Sanjeevani Blue Logo */}
           <div className="relative z-10">
-            <Link to="/" aria-label="Sanjeevani — Home" className="inline-flex items-center">
-              <SanjeevaniLogo className="!text-white h-9 sm:h-11 w-auto drop-shadow-sm" />
+            <Link
+              to="/"
+              aria-label="Sanjeevani — Home"
+              className="inline-flex items-center bg-white/92 backdrop-blur-md px-3.5 py-1.5 rounded-xl shadow-sm"
+            >
+              <SanjeevaniLogo className="h-9 sm:h-11 w-auto" />
             </Link>
           </div>
 
