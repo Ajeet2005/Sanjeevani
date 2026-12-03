@@ -66,6 +66,7 @@ export default function VendorRegisterPage() {
       imageAlt="Medical equipment showroom featuring a wheelchair"
       headline="Grow Your Healthcare Business."
       subtitle="Become a verified vendor on Sanjeevani."
+      brightTopLeft={true}
       tabs={[
         { label: 'Login', to: '/vendor', active: false },
         { label: 'Register', to: '/vendor/register', active: true },

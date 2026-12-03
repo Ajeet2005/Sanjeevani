@@ -33,6 +33,7 @@ export default function VendorLoginPage() {
       imageAlt="Professional Asian pharmacist in a modern pharmacy"
       headline="Partner for Better Healthcare."
       subtitle="Grow your business with us."
+      brightTopLeft={true}
       tabs={[
         { label: 'Login', to: '/vendor', active: true },
         { label: 'Register', to: '/vendor/register', active: false },

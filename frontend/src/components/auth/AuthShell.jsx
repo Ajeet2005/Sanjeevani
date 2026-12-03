@@ -15,6 +15,7 @@ export default function AuthShell({
   headline,
   subtitle,
   tabs = [],
+  brightTopLeft = false,
   children,
 }) {
   return (
@@ -24,7 +25,9 @@ export default function AuthShell({
         src={image}
         alt=""
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover scale-105 blur-[6px] opacity-90 pointer-events-none select-none"
+        className={`absolute inset-0 w-full h-full object-cover scale-105 blur-[6px] opacity-90 pointer-events-none select-none ${
+          brightTopLeft ? '-scale-x-105' : ''
+        }`}
       />
       <div
         className="absolute inset-0 bg-slate-900/15 pointer-events-none"
@@ -38,15 +41,18 @@ export default function AuthShell({
           <img
             src={image}
             alt={imageAlt}
-            className="absolute inset-0 w-full h-full object-cover object-center"
+            className={`absolute inset-0 w-full h-full object-cover object-center ${
+              brightTopLeft ? '-scale-x-100' : ''
+            }`}
           />
 
-          {/* Subtle bottom readability scrim while preserving natural photo clarity */}
+          {/* Subtle top-left daylight lift (for Vendor/Admin) + bottom readability scrim */}
           <div
             className="absolute inset-0 pointer-events-none"
             style={{
-              background:
-                'linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(8,31,95,0.04) 38%, rgba(8,31,95,0.82) 100%)',
+              background: brightTopLeft
+                ? 'radial-gradient(ellipse 65% 42% at 18% 12%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.35) 55%, transparent 100%), linear-gradient(180deg, transparent 42%, rgba(8,31,95,0.82) 100%)'
+                : 'linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(8,31,95,0.04) 38%, rgba(8,31,95,0.82) 100%)',
             }}
           />
 

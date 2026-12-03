@@ -64,6 +64,7 @@ export default function AdminRegisterPage() {
       imageAlt="Refined modern executive office with computer and indoor greenery"
       headline="Building Trust Through Better Management."
       subtitle="Create your administrative account and help maintain a reliable healthcare platform."
+      brightTopLeft={true}
     >
       {!isAuthorized ? (
         <div>

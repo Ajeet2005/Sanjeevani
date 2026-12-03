@@ -33,6 +33,7 @@ export default function AdminLoginPage() {
       imageAlt="Healthcare administration workspace with laptop"
       headline="Manage. Monitor. Improve."
       subtitle="Admin access for a healthier community."
+      brightTopLeft={true}
     >
       <div className="mb-6">
         <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--color-primary)] bg-blue-50 px-3 py-1 rounded-full border border-blue-100 mb-3">
