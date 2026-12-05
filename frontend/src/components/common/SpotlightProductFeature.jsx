@@ -14,9 +14,11 @@
  */
 
 import { useState } from 'react';
+import { useCurrency } from '../../context/currencyStore.js';
 import bottleImg from '../../assets/images/products/featured_pain_relief_bottle.png';
 
 export default function SpotlightProductFeature() {
+  const { formatPrice } = useCurrency();
   const [selectedSize, setSelectedSize] = useState('100');
   const [added, setAdded] = useState(false);
 
@@ -120,8 +122,8 @@ export default function SpotlightProductFeature() {
                   className="w-full bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-medium text-gray-800 appearance-none focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer transition-colors"
                 >
                   <option value="50">50 tablets (Standard)</option>
-                  <option value="100">100 tablets (+ Rs. 150)</option>
-                  <option value="200">200 tablets (Value Pack + Rs. 380)</option>
+                  <option value="100">{`100 tablets (+ ${formatPrice(150)})`}</option>
+                  <option value="200">{`200 tablets (Value Pack + ${formatPrice(380)})`}</option>
                 </select>
                 <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-500">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -154,7 +156,7 @@ export default function SpotlightProductFeature() {
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                     </svg>
-                    <span>Add to Cart — Rs. {currentPrice}</span>
+                    <span>Add to Cart — {formatPrice(currentPrice)}</span>
                   </>
                 )}
               </button>

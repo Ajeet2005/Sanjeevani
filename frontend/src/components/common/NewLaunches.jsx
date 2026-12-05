@@ -5,6 +5,7 @@
 import CategoryShowcase from './CategoryShowcase.jsx';
 import ProductCard from './ProductCard.jsx';
 import { MEDICINES } from '../../data/medicines.js';
+import { useTranslation } from 'react-i18next';
 
 const MEDICINE_FILTERS = [
   { id: 'all', label: 'All Medicines' },
@@ -15,18 +16,20 @@ const MEDICINE_FILTERS = [
   { id: 'ortho', label: 'Bone & Joints', predicate: (m) => m.category === 'ortho' },
 ];
 
-export default function NewLaunches({ title = 'Trending Medicines Near You' }) {
+export default function NewLaunches({ title }) {
+  const { t } = useTranslation();
+  const resolvedTitle = title || t('sections.trendingTitle');
   return (
     <CategoryShowcase
       indexLabel="01 / 04"
-      categoryTitle="Medicines"
-      sectionTitle={title}
-      sectionSubtitle="Frequently dispensed genuine medicines and chronic care refills"
+      categoryTitle={t('categories.medicines')}
+      sectionTitle={resolvedTitle}
+      sectionSubtitle={t('sections.trendingSubtitle')}
       ctaLabel="Explore Medicines"
       ctaLink="/medicines"
       seeAllLink="/medicines"
       theme="blue"
-      ariaLabel={title}
+      ariaLabel={resolvedTitle}
       filters={MEDICINE_FILTERS}
       items={MEDICINES}
       icon={

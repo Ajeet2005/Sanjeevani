@@ -14,6 +14,7 @@ import JournalNavbar from './JournalNavbar.jsx';
 import Footer from './Footer.jsx';
 import HomePreloader from '../common/HomePreloader.jsx';
 import PageSkeletonLoader from '../ui/PageSkeletonLoader.jsx';
+import BackToTopButton from '../common/BackToTopButton.jsx';
 
 function MainLayout() {
   const location = useLocation();
@@ -67,6 +68,7 @@ function MainLayout() {
       </main>
 
       <Footer />
+      <BackToTopButton />
     </div>
   );
 }

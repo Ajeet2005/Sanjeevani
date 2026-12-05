@@ -7,8 +7,12 @@
  * - Action: "Select Rental Dates" button in Sanjeevani Brand Blue (#1A56DB)
  */
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { useCurrency } from '../../context/currencyStore.js';
 
 export default function EquipmentCard({ item, className = '' }) {
+  const { formatPrice } = useCurrency();
+  const { t } = useTranslation();
   return (
     <div className={`${className || 'w-[280px] sm:w-[300px]'} flex-shrink-0 bg-white border border-gray-100 rounded-3xl p-4 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group select-none`}>
       
@@ -50,20 +54,20 @@ export default function EquipmentCard({ item, className = '' }) {
         {/* Pricing block: Daily rent + Refundable deposit */}
         <div className="mt-4 pt-3 border-t border-gray-100 bg-gray-50/80 p-3 rounded-2xl space-y-1">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-gray-500 font-medium">Rental Rate:</span>
+            <span className="text-xs text-gray-500 font-medium">{t('actions.rentalRate')}</span>
             <span className="text-sm font-black text-[var(--color-primary)] font-[var(--font-heading)]">
-              Rs. {item.ratePerDay} <span className="text-[11px] font-normal text-gray-500">/ day</span>
+              {formatPrice(item.ratePerDay)} <span className="text-[11px] font-normal text-gray-500">{t('actions.perDay')}</span>
             </span>
           </div>
 
           <div className="flex items-center justify-between text-xs">
-            <span className="text-gray-500">Refundable Deposit:</span>
+            <span className="text-gray-500">{t('actions.refundableDeposit')}</span>
             <span className="font-extrabold text-gray-800">
-              Rs. {item.refundableDeposit}
+              {formatPrice(item.refundableDeposit)}
             </span>
           </div>
           <p className="text-[10px] text-gray-400 italic">
-            *100% deposit returned upon undamaged pickup
+            {t('actions.depositNote')}
           </p>
         </div>
 
@@ -73,7 +77,7 @@ export default function EquipmentCard({ item, className = '' }) {
             to="/equipment"
             className="w-full py-2.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-600)] text-white font-extrabold text-xs rounded-xl shadow-xs transition-colors text-center block"
           >
-            Select Rental Dates
+            {t('actions.selectRentalDates')}
           </Link>
         </div>
       </div>

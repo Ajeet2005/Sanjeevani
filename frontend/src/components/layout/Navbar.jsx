@@ -8,13 +8,16 @@
  */
 import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useCart } from '../../context/CartContext.jsx';
+import { useTheme } from '../../context/themeStore.js';
+import { useCurrency } from '../../context/currencyStore.js';
 import SearchBar from '../common/SearchBar.jsx';
 import LocationSelector from '../common/LocationSelector.jsx';
 import SanjeevaniLogo from '../common/SanjeevaniLogo.jsx';
 
 function LanguageFlag({ lang }) {
-  if (lang === 'ने') {
+  if (lang === 'ne') {
     return (
       <span className="w-5 h-4 flex items-center justify-center flex-shrink-0 inline-flex" aria-hidden="true">
         <svg className="w-3.5 h-4 drop-shadow-xs" viewBox="0 0 24 30">
@@ -44,11 +47,19 @@ function LanguageFlag({ lang }) {
 
 export default function Navbar() {
   const { cartCount } = useCart();
+  const { t, i18n } = useTranslation();
+  const { theme, setTheme } = useTheme();
+  const { currency, setCurrency, rates, rateStatus, supportedCurrencies } = useCurrency();
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
-  const [langOpen, setLangOpen] = useState(false);
+  const [prefsOpen, setPrefsOpen] = useState(false);
+  const [prefsView, setPrefsView] = useState('main'); // 'main' | 'currency' | 'language'
   const [ariaOpen, setAriaOpen] = useState(false);
-  const [currentLang, setCurrentLang] = useState('EN');
+
+  const activeLang = i18n.language === 'ne' ? 'ne' : 'en';
+  const activeLangCode = activeLang === 'ne' ? 'ने' : 'EN';
+  const activeCurrencyObj = supportedCurrencies.find((c) => c.code === currency) || supportedCurrencies[0];
 
   // Accessibility Functional States
   const [a11yState, setA11yState] = useState({
@@ -67,7 +78,10 @@ export default function Navbar() {
   useEffect(() => {
     function handleClickOutside(e) {
       if (accountRef.current && !accountRef.current.contains(e.target)) setAccountOpen(false);
-      if (langRef.current && !langRef.current.contains(e.target)) setLangOpen(false);
+      if (langRef.current && !langRef.current.contains(e.target)) {
+        setPrefsOpen(false);
+        setPrefsView('main');
+      }
       if (ariaRef.current && !ariaRef.current.contains(e.target)) setAriaOpen(false);
     }
     document.addEventListener('mousedown', handleClickOutside);
@@ -79,7 +93,8 @@ export default function Navbar() {
     function handleEscape(e) {
       if (e.key === 'Escape') {
         setAccountOpen(false);
-        setLangOpen(false);
+        setPrefsOpen(false);
+        setPrefsView('main');
         setAriaOpen(false);
         setMobileMenuOpen(false);
       }
@@ -187,7 +202,7 @@ export default function Navbar() {
                       <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
                       </svg>
-                      <span>Welcome to Sanjeevani</span>
+                      <span>{t('nav.account')}</span>
                     </h3>
                     <button
                       onClick={() => setAccountOpen(false)}
@@ -203,11 +218,11 @@ export default function Navbar() {
                   <div className="py-1.5">
                     <Link to="/login" className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-[var(--color-primary)] transition-colors" onClick={() => setAccountOpen(false)}>
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" /></svg>
-                      Sign In
+                      {t('nav.signIn')}
                     </Link>
                     <Link to="/register" className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-[var(--color-primary)] transition-colors" onClick={() => setAccountOpen(false)}>
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" /></svg>
-                      Register New Account
+                      {t('nav.register')}
                     </Link>
                   </div>
                   {/* TODO: Add My Orders & Rentals inside the dedicated User Profile page later */}
@@ -231,65 +246,234 @@ export default function Navbar() {
               )}
             </Link>
 
-            {/* Language Dropdown with Toolbar Header & Flags */}
+            {/* ─── Light / Dark Mode Toggle (matching reference pill) ─── */}
+            <div
+              className="hidden sm:inline-flex items-center gap-0.5 p-1 rounded-xl bg-gray-100/80 border border-gray-200/70"
+              role="group"
+              aria-label="Theme switcher"
+            >
+              <button
+                type="button"
+                onClick={() => setTheme('light')}
+                aria-label={t('nav.lightMode')}
+                aria-pressed={theme === 'light'}
+                className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                  theme === 'light'
+                    ? 'bg-white text-gray-900 shadow-xs'
+                    : 'text-gray-500 hover:text-gray-800'
+                }`}
+                title={t('nav.lightMode')}
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                onClick={() => setTheme('dark')}
+                aria-label={t('nav.darkMode')}
+                aria-pressed={theme === 'dark'}
+                className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                  theme === 'dark'
+                    ? 'bg-slate-800 text-amber-300 shadow-xs'
+                    : 'text-gray-500 hover:text-gray-800'
+                }`}
+                title={t('nav.darkMode')}
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+              </button>
+            </div>
+
+            {/* ─── Combined Currency & Language Selector (matching reference images 2, 3, 4, 6) ─── */}
             <div className="relative hidden sm:block" ref={langRef}>
               <button
-                onClick={() => setLangOpen(!langOpen)}
-                className="p-2 rounded-xl hover:bg-gray-50 transition-colors duration-200 flex items-center gap-1.5 text-gray-700"
-                aria-expanded={langOpen}
-                aria-label={`Select language (current: ${currentLang === 'ने' ? 'Nepali' : 'English'})`}
+                type="button"
+                onClick={() => {
+                  setPrefsOpen((prev) => !prev);
+                  setPrefsView('main');
+                }}
+                className="px-2.5 py-2 rounded-xl hover:bg-gray-50 transition-colors duration-200 flex items-center gap-2 text-gray-800 cursor-pointer"
+                aria-expanded={prefsOpen}
+                aria-label={`Currency ${currency} and Language ${activeLangCode}`}
               >
-                <LanguageFlag lang={currentLang} />
-                <svg className="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                <LanguageFlag lang={activeLang} />
+                <span className="text-xs font-bold tracking-tight whitespace-nowrap">
+                  {currency} / {activeLangCode}
+                </span>
+                {/* Up/Down Chevron matching reference */}
+                <svg className="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 9l4-4 4 4m0 6l-4 4-4-4" />
                 </svg>
               </button>
 
-              {langOpen && (
+              {prefsOpen && (
                 <div
-                  className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-2xl border border-gray-200 z-50 animate-fade-in-up overflow-hidden"
+                  className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-gray-200 z-50 animate-fade-in-up overflow-hidden"
                   role="dialog"
-                  aria-label="Language"
+                  aria-label="Currency and Language Preferences"
                 >
-                  {/* Slim single-row Blue Header Bar matching Account & Accessibility Toolbar */}
-                  <div className="bg-[var(--color-primary)] text-white px-4 py-2.5 flex items-center justify-between gap-2">
-                    <h3 className="font-extrabold text-sm flex items-center gap-2 whitespace-nowrap">
-                      <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.5 21l5.25-11.25L21 21m-9-3h7.5M3 5.621a48.474 48.474 0 016-.371m0 0c1.12 0 2.233.038 3.334.114M9 5.25V3m3.334 2.364C11.176 10.658 7.69 15.08 3 17.502m9.334-12.138c.896.061 1.785.147 2.666.257m-4.589 8.495a18.023 18.023 0 01-3.827-5.802" />
-                      </svg>
-                      <span>Language</span>
-                    </h3>
-                    <button
-                      onClick={() => setLangOpen(false)}
-                      className="text-white/80 hover:text-white p-1 rounded-md cursor-pointer flex-shrink-0"
-                      aria-label="Close language selector"
-                    >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                      </svg>
-                    </button>
-                  </div>
+                  {prefsView === 'main' && (
+                    <div className="p-2.5 space-y-2">
+                      <button
+                        type="button"
+                        onClick={() => setPrefsView('currency')}
+                        className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-colors text-left cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <span className="w-5 text-center text-xs font-extrabold text-gray-700">
+                            {activeCurrencyObj.symbol}
+                          </span>
+                          <span className="text-xs font-semibold text-gray-800">
+                            {t('nav.changeCurrency')}
+                          </span>
+                        </div>
+                        <span className="text-[11px] font-bold text-[var(--color-primary)]">
+                          {currency}
+                        </span>
+                      </button>
 
-                  <div className="py-1.5">
-                    <button
-                      onClick={() => { setCurrentLang('EN'); setLangOpen(false); }}
-                      className={`w-full text-left px-4 py-2.5 text-xs font-semibold flex items-center gap-2.5 cursor-pointer ${
-                        currentLang === 'EN' ? 'text-[var(--color-primary)] bg-blue-50' : 'text-gray-700 hover:bg-gray-50'
-                      }`}
-                    >
-                      <LanguageFlag lang="EN" />
-                      <span>English</span>
-                    </button>
-                    <button
-                      onClick={() => { setCurrentLang('ने'); setLangOpen(false); }}
-                      className={`w-full text-left px-4 py-2.5 text-xs font-semibold flex items-center gap-2.5 cursor-pointer ${
-                        currentLang === 'ने' ? 'text-[var(--color-primary)] bg-blue-50' : 'text-gray-700 hover:bg-gray-50'
-                      }`}
-                    >
-                      <LanguageFlag lang="ने" />
-                      <span>नेपाली</span>
-                    </button>
-                  </div>
+                      <button
+                        type="button"
+                        onClick={() => setPrefsView('language')}
+                        className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-colors text-left cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <span className="w-5 text-center text-xs font-extrabold text-gray-700">
+                            {activeLangCode}
+                          </span>
+                          <span className="text-xs font-semibold text-gray-800">
+                            {t('nav.changeLanguage')}
+                          </span>
+                        </div>
+                        <LanguageFlag lang={activeLang} />
+                      </button>
+                    </div>
+                  )}
+
+                  {prefsView === 'currency' && (
+                    <div className="p-3">
+                      <div className="flex items-center justify-between pb-2.5 mb-2 border-b border-gray-100">
+                        <h3 className="text-xs font-extrabold text-gray-900">
+                          {t('nav.selectCurrency')}
+                        </h3>
+                        <button
+                          type="button"
+                          onClick={() => setPrefsView('main')}
+                          className="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-[11px] font-bold text-gray-700 cursor-pointer"
+                        >
+                          {t('nav.back')}
+                        </button>
+                      </div>
+
+                      <div className="space-y-1">
+                        {supportedCurrencies.map((item) => {
+                          const selected = currency === item.code;
+                          return (
+                            <button
+                              key={item.code}
+                              type="button"
+                              onClick={() => {
+                                setCurrency(item.code);
+                                setPrefsOpen(false);
+                                setPrefsView('main');
+                              }}
+                              className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                                selected
+                                  ? 'bg-blue-50 text-[var(--color-primary)]'
+                                  : 'text-gray-700 hover:bg-gray-50'
+                              }`}
+                            >
+                              <span className="flex items-center gap-2.5">
+                                <span className="w-5 text-center font-bold">{item.symbol}</span>
+                                <span>{item.name} ({item.code})</span>
+                              </span>
+                              {selected && (
+                                <svg className="w-4 h-4 text-[var(--color-primary)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                                </svg>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="mt-2.5 pt-2 border-t border-gray-100 flex items-center justify-between text-[10px] text-gray-400">
+                        <span>{t('nav.liveRate')} ({rateStatus})</span>
+                        <span className="font-semibold">
+                          1 USD ≈ Rs. {Math.round(1 / (rates.USD || 0.0074))}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+
+                  {prefsView === 'language' && (
+                    <div className="p-3">
+                      <div className="flex items-center justify-between pb-2.5 mb-2 border-b border-gray-100">
+                        <h3 className="text-xs font-extrabold text-gray-900">
+                          {t('nav.selectLanguage')}
+                        </h3>
+                        <button
+                          type="button"
+                          onClick={() => setPrefsView('main')}
+                          className="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-[11px] font-bold text-gray-700 cursor-pointer"
+                        >
+                          {t('nav.back')}
+                        </button>
+                      </div>
+
+                      <div className="space-y-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            i18n.changeLanguage('en');
+                            setPrefsOpen(false);
+                            setPrefsView('main');
+                          }}
+                          className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                            activeLang === 'en'
+                              ? 'bg-blue-50 text-[var(--color-primary)]'
+                              : 'text-gray-700 hover:bg-gray-50'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <LanguageFlag lang="en" />
+                            <span>English (EN)</span>
+                          </span>
+                          {activeLang === 'en' && (
+                            <svg className="w-4 h-4 text-[var(--color-primary)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                            </svg>
+                          )}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            i18n.changeLanguage('ne');
+                            setPrefsOpen(false);
+                            setPrefsView('main');
+                          }}
+                          className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                            activeLang === 'ne'
+                              ? 'bg-blue-50 text-[var(--color-primary)]'
+                              : 'text-gray-700 hover:bg-gray-50'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <LanguageFlag lang="ne" />
+                            <span>नेपाली (NE)</span>
+                          </span>
+                          {activeLang === 'ne' && (
+                            <svg className="w-4 h-4 text-[var(--color-primary)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                            </svg>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </div>

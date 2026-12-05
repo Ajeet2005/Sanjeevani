@@ -7,12 +7,14 @@
  * - Genuine Inter 400 italic (~10deg natural slant vs ~14deg faux skew, ~75% intensity)
  */
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import '@fontsource/inter/400-italic.css';
 import { TESTIMONIALS } from '../../data/articles.js';
 
 const SPEED_PX_PER_SEC = 38;
 
 export default function CustomerReviews() {
+  const { t } = useTranslation();
   const trackRef = useRef(null);
   const floatScrollRef = useRef(0);
   const isPausedRef = useRef(false);
@@ -152,10 +154,10 @@ export default function CustomerReviews() {
           </span>
           <div>
             <h2 className="text-xl sm:text-2xl font-black text-gray-900 font-[var(--font-heading)]">
-              What our customers have to say
+              {t('sections.reviewsTitle')}
             </h2>
             <p className="text-xs sm:text-sm text-gray-500">
-              Verified stories from patients and caregivers across Nepal · Click arrows or drag with mouse to browse
+              {t('sections.reviewsSubtitle')}
             </p>
           </div>
         </div>

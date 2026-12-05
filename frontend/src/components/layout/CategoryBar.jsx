@@ -5,6 +5,7 @@
  */
 import { useRef, useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 /* Category data with inline SVG icon descriptions */
 const CATEGORIES = [
@@ -82,6 +83,7 @@ const CATEGORIES = [
 ];
 
 function CategoryBar() {
+  const { t } = useTranslation();
   const location = useLocation();
   const scrollRef = useRef(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -147,7 +149,7 @@ function CategoryBar() {
                 <span className={`transition-colors duration-200 ${isActive ? 'text-[var(--color-primary)]' : 'text-[var(--color-gray-400)] group-hover:text-[var(--color-primary)]'}`}>
                   {cat.icon}
                 </span>
-                {cat.label}
+                {t(`categories.${cat.id}`)}
               </Link>
             );
           })}

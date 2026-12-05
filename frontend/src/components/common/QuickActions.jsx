@@ -7,14 +7,15 @@
  * 4. Find Nearby Pharmacies (Discovery)
  */
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 const ACTIONS = [
   {
     id: 'medicines',
-    title: 'Order Medicines',
-    desc: '100% genuine OTC & prescription medicines',
+    titleKey: 'quickActions.medicinesTitle',
+    descKey: 'quickActions.medicinesDesc',
     link: '/medicines',
-    tag: 'Flat savings',
+    tagKey: 'quickActions.medicinesTag',
     iconBg: 'bg-blue-50 text-[var(--color-primary)]',
     hoverBorder: 'hover:border-blue-300',
     icon: (
@@ -25,10 +26,10 @@ const ACTIONS = [
   },
   {
     id: 'rent-equipment',
-    title: 'Rent Equipment',
-    desc: 'Wheelchairs, hospital beds & concentrators with refundable deposit',
+    titleKey: 'quickActions.rentTitle',
+    descKey: 'quickActions.rentDesc',
     link: '/equipment',
-    tag: 'Flexible dates',
+    tagKey: 'quickActions.rentTag',
     iconBg: 'bg-emerald-50 text-emerald-600',
     hoverBorder: 'hover:border-emerald-300',
     icon: (
@@ -39,10 +40,10 @@ const ACTIONS = [
   },
   {
     id: 'upload-rx',
-    title: 'Upload Prescription',
-    desc: 'Quick snap & verified pharmacists dispense your medicines',
+    titleKey: 'quickActions.rxTitle',
+    descKey: 'quickActions.rxDesc',
     link: '/upload-prescription',
-    tag: 'Quick Rx check',
+    tagKey: 'quickActions.rxTag',
     iconBg: 'bg-amber-50 text-amber-600',
     hoverBorder: 'hover:border-amber-300',
     icon: (
@@ -53,10 +54,10 @@ const ACTIONS = [
   },
   {
     id: 'nearby-vendors',
-    title: 'Nearby Pharmacies',
-    desc: 'Discover licensed medical stores & equipment suppliers near you',
+    titleKey: 'quickActions.vendorsTitle',
+    descKey: 'quickActions.vendorsDesc',
     link: '/vendors',
-    tag: 'Fast delivery',
+    tagKey: 'quickActions.vendorsTag',
     iconBg: 'bg-purple-50 text-purple-600',
     hoverBorder: 'hover:border-purple-300',
     icon: (
@@ -69,6 +70,7 @@ const ACTIONS = [
 ];
 
 export default function QuickActions() {
+  const { t } = useTranslation();
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6" aria-label="Quick Actions">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
@@ -84,19 +86,19 @@ export default function QuickActions() {
                   {action.icon}
                 </div>
                 <span className="text-[11px] font-semibold text-gray-500 bg-gray-50 px-2.5 py-1 rounded-full border border-gray-100">
-                  {action.tag}
+                  {t(action.tagKey)}
                 </span>
               </div>
               <h3 className="text-base sm:text-lg font-bold text-gray-900 font-[var(--font-heading)] group-hover:text-[var(--color-primary)] transition-colors duration-200">
-                {action.title}
+                {t(action.titleKey)}
               </h3>
               <p className="text-xs sm:text-sm text-gray-500 mt-1.5 leading-relaxed">
-                {action.desc}
+                {t(action.descKey)}
               </p>
             </div>
 
             <div className="mt-4 pt-3 border-t border-gray-50 flex items-center text-xs font-semibold text-[var(--color-primary)] gap-1 group-hover:gap-2 transition-all">
-              <span>Explore now</span>
+              <span>{t('quickActions.exploreNow')}</span>
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
               </svg>

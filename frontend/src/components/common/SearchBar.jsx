@@ -4,8 +4,10 @@
  * Currently mock — will connect to backend search API later.
  */
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 function SearchBar() {
+  const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const [mode, setMode] = useState('medicines'); // 'medicines' | 'equipment'
 
@@ -30,7 +32,7 @@ function SearchBar() {
             }`}
             aria-pressed={mode === 'medicines'}
           >
-            Medicines
+            {t('nav.medicines')}
           </button>
           <button
             type="button"
@@ -42,7 +44,7 @@ function SearchBar() {
             }`}
             aria-pressed={mode === 'equipment'}
           >
-            Equipment
+            {t('nav.equipment')}
           </button>
         </div>
 
@@ -51,7 +53,7 @@ function SearchBar() {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={mode === 'medicines' ? 'Search medicines, brands...' : 'Search equipment, devices...'}
+          placeholder={mode === 'medicines' ? t('nav.searchMedicines') : t('nav.searchEquipment')}
           className="flex-1 px-4 py-2.5 bg-transparent text-sm text-[var(--color-gray-800)] placeholder:text-[var(--color-gray-400)] focus:outline-none min-w-0"
           aria-label={`Search ${mode}`}
         />

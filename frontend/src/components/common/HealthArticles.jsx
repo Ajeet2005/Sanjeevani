@@ -3,9 +3,11 @@
  */
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { getLatestPosts, urlFor } from '../../lib/sanity.js';
 
 export default function HealthArticles() {
+  const { t } = useTranslation();
   const [articles, setArticles] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -31,10 +33,10 @@ export default function HealthArticles() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h2 className="text-xl sm:text-2xl font-bold text-gray-900 font-[var(--font-heading)]">
-            Health Articles &amp; Guides
+            {t('sections.articlesTitle')}
           </h2>
           <p className="text-xs sm:text-sm text-gray-500">
-            Verified medicine storage guides and equipment rental tips
+            {t('sections.articlesSubtitle')}
           </p>
         </div>
 
@@ -42,7 +44,7 @@ export default function HealthArticles() {
           to="/blog"
           className="text-xs sm:text-sm font-bold text-[var(--color-primary)] hover:underline flex items-center gap-1"
         >
-          <span>View All</span>
+          <span>{t('sections.viewAll')}</span>
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
           </svg>

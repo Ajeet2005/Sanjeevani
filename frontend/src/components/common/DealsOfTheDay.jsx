@@ -4,11 +4,15 @@
  * so all 4 deal cards sit cleanly inside one row with zero right-edge clipping.
  */
 import { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { DEALS_OF_THE_DAY } from '../../data/deals.js';
 import { useCart } from '../../context/CartContext.jsx';
+import { useCurrency } from '../../context/currencyStore.js';
 
 export default function DealsOfTheDay() {
   const { addToCart } = useCart();
+  const { formatPrice } = useCurrency();
+  const { t } = useTranslation();
   const trackRef = useRef(null);
 
   // Countdown timer state initialized to 21 hours 36 mins
@@ -55,13 +59,13 @@ export default function DealsOfTheDay() {
           <div>
             <div className="inline-flex items-center gap-1.5 bg-white/15 text-yellow-300 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2 border border-white/10">
               <span>⚡</span>
-              <span>LIMITED TIME FLASH DEALS</span>
+              <span>{t('sections.dealsBadge')}</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold font-[var(--font-heading)]">
-              Deals of the Day
+              {t('sections.dealsTitle')}
             </h2>
             <p className="text-xs sm:text-sm text-blue-100 mt-1">
-              Save big on essential health monitors and daily wellness kits
+              {t('sections.dealsSubtitle')}
             </p>
           </div>
 
@@ -71,7 +75,7 @@ export default function DealsOfTheDay() {
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              <span>HURRY!</span>
+              <span>{t('sections.hurry')}</span>
             </div>
 
             <div className="flex items-center gap-1 font-mono text-base sm:text-lg font-black tracking-wider text-white">
@@ -151,10 +155,10 @@ export default function DealsOfTheDay() {
                 <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between">
                   <div>
                     <span className="text-base font-extrabold text-gray-900">
-                      Rs. {deal.dealPrice}
+                      {formatPrice(deal.dealPrice)}
                     </span>
                     <span className="text-xs text-gray-400 line-through ml-1.5">
-                      Rs. {deal.originalPrice}
+                      {formatPrice(deal.originalPrice)}
                     </span>
                   </div>
 
@@ -163,7 +167,7 @@ export default function DealsOfTheDay() {
                     onClick={() => addToCart({ id: deal.id, name: deal.name, price: deal.dealPrice })}
                     className="px-3 py-1.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-600)] text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
                   >
-                    + Add
+                    + {t('actions.add')}
                   </button>
                 </div>
               </div>

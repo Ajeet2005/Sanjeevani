@@ -3,8 +3,10 @@
  * 4-column layout with links, contact info, Khalti badge, disclaimer.
  */
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 function Footer() {
+  const { t } = useTranslation();
   return (
     <footer className="bg-[var(--color-gray-900)] text-[var(--color-gray-300)]" role="contentinfo">
       {/* Main footer content */}
@@ -20,8 +22,7 @@ function Footer() {
               <span className="text-lg font-bold text-white font-[var(--font-heading)]">Sanjeevani</span>
             </div>
             <p className="text-sm leading-relaxed mb-4">
-              Your trusted online marketplace for medicines and medical equipment rental.
-              Connecting you with verified pharmacies across Nepal.
+              {t('footer.tagline')}
             </p>
             {/* QR Code placeholder — static for now */}
             <div className="mt-4 p-3 bg-white rounded-lg inline-block">
@@ -31,12 +32,12 @@ function Footer() {
                 </span>
               </div>
             </div>
-            <p className="text-[11px] text-[var(--color-gray-500)] mt-2">Scan to visit Sanjeevani</p>
+            <p className="text-[11px] text-[var(--color-gray-500)] mt-2">{t('footer.scanVisit')}</p>
           </div>
 
           {/* Column 2: Quick Links */}
           <div>
-            <h3 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Quick Links</h3>
+            <h3 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">{t('footer.quickLinks')}</h3>
             <ul className="space-y-2.5">
               {[
                 { label: 'Medicines', href: '/medicines' },
@@ -61,7 +62,7 @@ function Footer() {
 
           {/* Column 3: Customer Service */}
           <div>
-            <h3 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Customer Service</h3>
+            <h3 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">{t('footer.customerService')}</h3>
             <ul className="space-y-2.5">
               {[
                 'About Us',
@@ -83,7 +84,7 @@ function Footer() {
 
           {/* Column 4: Contact */}
           <div>
-            <h3 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Contact Us</h3>
+            <h3 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">{t('footer.contactUs')}</h3>
             <ul className="space-y-3">
               <li className="flex items-start gap-2.5">
                 <svg className="w-4 h-4 mt-0.5 flex-shrink-0 text-[var(--color-primary-300)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
@@ -125,12 +126,12 @@ function Footer() {
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             {/* Copyright */}
             <p className="text-xs text-[var(--color-gray-500)]">
-              © {new Date().getFullYear()} Sanjeevani. All rights reserved.
+              © {new Date().getFullYear()} Sanjeevani. {t('footer.rights')}
             </p>
 
             {/* Payment badge */}
             <div className="flex items-center gap-2">
-              <span className="text-xs text-[var(--color-gray-500)]">Secure payment via</span>
+              <span className="text-xs text-[var(--color-gray-500)]">{t('footer.securePayment')}</span>
               <div className="bg-[#5C2D91] text-white text-xs font-bold px-3 py-1 rounded">
                 Khalti
               </div>

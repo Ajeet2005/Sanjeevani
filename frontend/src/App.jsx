@@ -5,6 +5,8 @@
 import { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { CartProvider } from './context/CartContext.jsx';
+import { ThemeProvider } from './context/ThemeContext.jsx';
+import { CurrencyProvider } from './context/CurrencyContext.jsx';
 import MainLayout from './components/layout/MainLayout.jsx';
 import LoadingSpinner from './components/ui/LoadingSpinner.jsx';
 
@@ -31,39 +33,43 @@ const NotFoundPage = lazy(() => import('./pages/public/NotFoundPage.jsx'));
 
 function App() {
   return (
-    <CartProvider>
-      <Suspense fallback={<LoadingSpinner />}>
-        <Routes>
-          {/* Standalone Customer, Vendor, and Admin Authentication Routes */}
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-          <Route path="/vendor" element={<VendorLoginPage />} />
-          <Route path="/vendor/login" element={<VendorLoginPage />} />
-          <Route path="/vendor/register" element={<VendorRegisterPage />} />
-          <Route path="/admin" element={<AdminLoginPage />} />
-          <Route path="/admin/login" element={<AdminLoginPage />} />
-          <Route path="/admin/register" element={<AdminRegisterPage />} />
+    <ThemeProvider>
+      <CurrencyProvider>
+        <CartProvider>
+          <Suspense fallback={<LoadingSpinner />}>
+            <Routes>
+              {/* Standalone Customer, Vendor, and Admin Authentication Routes */}
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route path="/vendor" element={<VendorLoginPage />} />
+              <Route path="/vendor/login" element={<VendorLoginPage />} />
+              <Route path="/vendor/register" element={<VendorRegisterPage />} />
+              <Route path="/admin" element={<AdminLoginPage />} />
+              <Route path="/admin/login" element={<AdminLoginPage />} />
+              <Route path="/admin/register" element={<AdminRegisterPage />} />
 
-          {/* All marketplace pages use the main layout (header + footer) */}
-          <Route element={<MainLayout />}>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/medicines" element={<MedicinesPage />} />
-            <Route path="/nutrition" element={<NutritionSupplementsPage />} />
-            <Route path="/health-devices" element={<MedicinesPage />} />
-            <Route path="/healthcare" element={<MedicinesPage />} />
-            <Route path="/offers" element={<MedicinesPage />} />
-            <Route path="/equipment" element={<EquipmentPage />} />
-            <Route path="/vendors" element={<VendorsPage />} />
-            <Route path="/upload-prescription" element={<UploadPrescriptionPage />} />
-            <Route path="/blog" element={<BlogPage />} />
-            <Route path="/blog/:slug" element={<BlogPostPage />} />
-            <Route path="/plus" element={<SanjeevaniPlusPage />} />
-            <Route path="/cart" element={<CartPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Route>
-        </Routes>
-      </Suspense>
-    </CartProvider>
+              {/* All marketplace pages use the main layout (header + footer) */}
+              <Route element={<MainLayout />}>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/medicines" element={<MedicinesPage />} />
+                <Route path="/nutrition" element={<NutritionSupplementsPage />} />
+                <Route path="/health-devices" element={<MedicinesPage />} />
+                <Route path="/healthcare" element={<MedicinesPage />} />
+                <Route path="/offers" element={<MedicinesPage />} />
+                <Route path="/equipment" element={<EquipmentPage />} />
+                <Route path="/vendors" element={<VendorsPage />} />
+                <Route path="/upload-prescription" element={<UploadPrescriptionPage />} />
+                <Route path="/blog" element={<BlogPage />} />
+                <Route path="/blog/:slug" element={<BlogPostPage />} />
+                <Route path="/plus" element={<SanjeevaniPlusPage />} />
+                <Route path="/cart" element={<CartPage />} />
+                <Route path="*" element={<NotFoundPage />} />
+              </Route>
+            </Routes>
+          </Suspense>
+        </CartProvider>
+      </CurrencyProvider>
+    </ThemeProvider>
   );
 }
 

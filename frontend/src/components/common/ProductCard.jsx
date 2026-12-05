@@ -4,10 +4,14 @@
  * Enforces Rx validation badge and Khalti payment integration readiness.
  */
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useCart } from '../../context/CartContext.jsx';
+import { useCurrency } from '../../context/currencyStore.js';
 
 export default function ProductCard({ product, className = '' }) {
   const { addToCart } = useCart();
+  const { formatPrice } = useCurrency();
+  const { t } = useTranslation();
 
   const handleAdd = (e) => {
     e.preventDefault();
@@ -18,12 +22,12 @@ export default function ProductCard({ product, className = '' }) {
 
   return (
     <div className={`bg-white border border-gray-100 rounded-3xl p-4 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group relative select-none ${className || 'w-[240px] sm:w-[260px] flex-shrink-0'}`}>
-      
+
       {/* Top badges: Discount & Rx badge */}
       <div className="flex items-center justify-between mb-2">
         {product.discountPercent > 0 ? (
           <span className="bg-emerald-50 text-emerald-700 text-[10px] font-black px-2 py-0.5 rounded-lg border border-emerald-200">
-            {product.discountPercent}% OFF
+            {product.discountPercent}% {t('actions.off')}
           </span>
         ) : <span />}
 
@@ -33,7 +37,7 @@ export default function ProductCard({ product, className = '' }) {
             title="Prescription Required"
           >
             <span>℞</span>
-            <span>Rx Only</span>
+            <span>{t('actions.rxOnly')}</span>
           </span>
         )}
       </div>
@@ -81,11 +85,11 @@ export default function ProductCard({ product, className = '' }) {
           <div>
             <div className="flex items-baseline gap-1.5">
               <span className="text-base font-black text-gray-900 font-[var(--font-heading)]">
-                Rs. {product.price}
+                {formatPrice(product.price)}
               </span>
               {product.mrp && product.mrp > product.price && (
                 <span className="text-[11px] text-gray-400 line-through">
-                  Rs. {product.mrp}
+                  {formatPrice(product.mrp)}
                 </span>
               )}
             </div>
@@ -96,7 +100,7 @@ export default function ProductCard({ product, className = '' }) {
               to="/upload-prescription"
               className="px-3 py-1.5 bg-amber-400 hover:bg-amber-500 text-gray-950 font-extrabold text-[11px] rounded-xl shadow-xs transition-colors flex items-center gap-1"
             >
-              <span>Upload Rx</span>
+              <span>{t('actions.uploadRx')}</span>
             </Link>
           ) : (
             <button
@@ -106,7 +110,7 @@ export default function ProductCard({ product, className = '' }) {
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
               </svg>
-              <span>Add</span>
+              <span>{t('actions.add')}</span>
             </button>
           )}
         </div>

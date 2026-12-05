@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import AuthShell from '../../components/auth/AuthShell.jsx';
 import { IconInput, PasswordField, AUTH_ICONS } from '../../components/auth/AuthFields.jsx';
+import PasswordStrengthIndicator from '../../components/auth/PasswordStrengthIndicator.jsx';
 import customerRegisterImg from '../../assets/images/auth/customer-register.jpg';
 
 export default function RegisterPage() {
@@ -192,6 +193,8 @@ export default function RegisterPage() {
               placeholder="Password (8+ characters)"
               autoComplete="new-password"
             />
+
+            <PasswordStrengthIndicator password={form.password} minLength={8} />
 
             <PasswordField
               id="customer-reg-confirm"

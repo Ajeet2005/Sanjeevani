@@ -5,6 +5,7 @@
 import CategoryShowcase from './CategoryShowcase.jsx';
 import EquipmentCard from './EquipmentCard.jsx';
 import { RENTAL_EQUIPMENT } from '../../data/equipment.js';
+import { useTranslation } from 'react-i18next';
 
 const EQUIPMENT_FILTERS = [
   { id: 'all', label: 'All Equipment' },
@@ -14,12 +15,13 @@ const EQUIPMENT_FILTERS = [
 ];
 
 export default function RentEquipmentSection() {
+  const { t } = useTranslation();
   return (
     <CategoryShowcase
       indexLabel="02 / 04"
-      categoryTitle="Equipment Rental"
-      sectionTitle="Rent Medical Equipment"
-      sectionSubtitle="100% refundable security deposit · Flexible daily & monthly rental dates"
+      categoryTitle={t('categories.rental')}
+      sectionTitle={t('sections.rentTitle')}
+      sectionSubtitle={t('sections.rentSubtitle')}
       ctaLabel="Explore Equipment"
       ctaLink="/equipment"
       seeAllLink="/equipment"

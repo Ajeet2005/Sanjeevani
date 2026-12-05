@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import AuthShell from '../../components/auth/AuthShell.jsx';
 import { IconInput, PasswordField, AUTH_ICONS } from '../../components/auth/AuthFields.jsx';
+import PasswordStrengthIndicator from '../../components/auth/PasswordStrengthIndicator.jsx';
 import adminRegisterImg from '../../assets/images/auth/admin-register.jpg';
 
 export default function AdminRegisterPage() {
@@ -177,6 +178,8 @@ export default function AdminRegisterPage() {
               placeholder="Password (10+ characters)"
               autoComplete="new-password"
             />
+
+            <PasswordStrengthIndicator password={form.password} minLength={10} />
 
             <PasswordField
               id="admin-reg-confirm"

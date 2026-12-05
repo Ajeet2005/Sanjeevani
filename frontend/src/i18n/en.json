@@ -1,0 +1,80 @@
+{
+  "nav": {
+    "account": "Welcome to Sanjeevani",
+    "signIn": "Sign In",
+    "register": "Register New Account",
+    "medicines": "Medicines",
+    "equipment": "Equipment",
+    "searchMedicines": "Search medicines, brands...",
+    "searchEquipment": "Search equipment, devices...",
+    "changeCurrency": "Change Currency",
+    "changeLanguage": "Change Language",
+    "selectCurrency": "Select Currency",
+    "selectLanguage": "Select Language",
+    "back": "Back",
+    "liveRate": "Live NPR rate",
+    "accessibilityToolbar": "Accessibility Toolbar",
+    "lightMode": "Light mode",
+    "darkMode": "Dark mode"
+  },
+  "categories": {
+    "medicines": "Medicines",
+    "nutrition": "Nutrition & Supplements",
+    "health-devices": "Health Devices",
+    "rental": "Equipment Rental",
+    "healthcare": "Healthcare Essentials",
+    "plus": "Plus",
+    "offers": "Offers"
+  },
+  "quickActions": {
+    "exploreNow": "Explore now",
+    "medicinesTitle": "Order Medicines",
+    "medicinesDesc": "100% genuine OTC & prescription medicines",
+    "medicinesTag": "Flat savings",
+    "rentTitle": "Rent Equipment",
+    "rentDesc": "Wheelchairs, hospital beds & concentrators with refundable deposit",
+    "rentTag": "Flexible dates",
+    "rxTitle": "Upload Prescription",
+    "rxDesc": "Quick snap & verified pharmacists dispense your medicines",
+    "rxTag": "Quick Rx check",
+    "vendorsTitle": "Nearby Pharmacies",
+    "vendorsDesc": "Discover licensed medical stores & equipment suppliers near you",
+    "vendorsTag": "Fast delivery"
+  },
+  "sections": {
+    "trendingTitle": "Trending Medicines Near You",
+    "trendingSubtitle": "Verified genuine medicines and OTC essentials from nearby pharmacies",
+    "rentTitle": "Rent Medical Equipment at Home",
+    "rentSubtitle": "Hospital beds, wheelchairs & oxygen concentrators with 100% refundable deposit",
+    "dealsBadge": "LIMITED TIME FLASH DEALS",
+    "dealsTitle": "Deals of the Day",
+    "dealsSubtitle": "Save big on essential health monitors and daily wellness kits",
+    "hurry": "HURRY!",
+    "viewAll": "View All",
+    "articlesTitle": "Health Articles & Guides",
+    "articlesSubtitle": "Verified medicine storage guides and equipment rental tips",
+    "reviewsTitle": "What our customers have to say",
+    "reviewsSubtitle": "Verified stories from patients and caregivers across Nepal · Click arrows or drag with mouse to browse"
+  },
+  "actions": {
+    "add": "Add",
+    "uploadRx": "Upload Rx",
+    "rxOnly": "Rx Only",
+    "selectRentalDates": "Select Rental Dates",
+    "rentalRate": "Rental Rate:",
+    "perDay": "/ day",
+    "refundableDeposit": "Refundable Deposit:",
+    "depositNote": "*100% deposit returned upon undamaged pickup",
+    "readGuide": "Read guide",
+    "off": "OFF"
+  },
+  "footer": {
+    "tagline": "Your trusted online marketplace for medicines and medical equipment rental. Connecting you with verified pharmacies across Nepal.",
+    "scanVisit": "Scan to visit Sanjeevani",
+    "quickLinks": "Quick Links",
+    "customerService": "Customer Service",
+    "contactUs": "Contact Us",
+    "securePayment": "Secure payment via",
+    "rights": "All rights reserved."
+  }
+}

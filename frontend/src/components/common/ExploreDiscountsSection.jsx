@@ -11,11 +11,13 @@
  */
 
 import { Link } from 'react-router-dom';
+import { useCurrency } from '../../context/currencyStore.js';
 import cluster1 from '../../assets/images/products/discount_product_cluster_1.png';
 import cluster2 from '../../assets/images/products/discount_product_cluster_2.png';
 import cluster3 from '../../assets/images/products/discount_product_cluster_3.png';
 
 export default function ExploreDiscountsSection() {
+  const { formatPrice } = useCurrency();
   return (
     <section
       className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5"
@@ -46,7 +48,7 @@ export default function ExploreDiscountsSection() {
             </h3>
             <div className="mt-2 flex items-baseline gap-1.5">
               <span className="text-lg sm:text-xl font-extrabold text-gray-900">
-                Rs. 750
+                {formatPrice(750)}
               </span>
               <span className="text-xs text-gray-600 font-medium">
                 Including tax
@@ -91,7 +93,7 @@ export default function ExploreDiscountsSection() {
               </h3>
               <div className="mt-1 flex items-baseline gap-1.5">
                 <span className="text-base sm:text-lg font-extrabold text-gray-900">
-                  Rs. 220
+                  {formatPrice(220)}
                 </span>
                 <span className="text-xs text-gray-600 font-medium">
                   Including tax
@@ -133,7 +135,7 @@ export default function ExploreDiscountsSection() {
               </h3>
               <div className="mt-1 flex items-baseline gap-1.5">
                 <span className="text-base sm:text-lg font-extrabold text-gray-900">
-                  Rs. 290
+                  {formatPrice(290)}
                 </span>
                 <span className="text-xs text-gray-600 font-medium">
                   Including tax

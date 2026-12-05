@@ -239,3 +239,84 @@ body.a11y-highlight-links button {
 .animate-fade-in-up {
   animation: fadeInUp 0.25s ease-out forwards;
 }
+
+/* ─── Site-Wide Dark Mode Theme ─── */
+html.dark {
+  color-scheme: dark;
+}
+
+html.dark body {
+  background-color: #0b1120;
+  color: #e2e8f0;
+}
+
+html.dark header,
+html.dark .bg-white,
+html.dark .bg-white\/95 {
+  background-color: #111827;
+  color: #e2e8f0;
+}
+
+html.dark .bg-gray-50,
+html.dark .bg-gray-50\/60,
+html.dark .bg-gray-50\/80,
+html.dark .bg-\[\#F8FAFC\],
+html.dark .bg-slate-50\/50,
+html.dark .bg-\[var\(--color-gray-50\)\] {
+  background-color: #1e293b;
+}
+
+html.dark .bg-gray-100 {
+  background-color: #1f2937;
+}
+
+html.dark .text-gray-900,
+html.dark .text-\[var\(--color-gray-900\)\],
+html.dark .text-gray-800,
+html.dark .text-\[var\(--color-gray-800\)\] {
+  color: #f1f5f9;
+}
+
+html.dark .text-gray-700,
+html.dark .text-gray-600 {
+  color: #cbd5e1;
+}
+
+html.dark .text-gray-500,
+html.dark .text-gray-400,
+html.dark .text-\[var\(--color-gray-500\)\] {
+  color: #94a3b8;
+}
+
+html.dark .border-gray-100,
+html.dark .border-gray-200,
+html.dark .border-gray-200\/80,
+html.dark .border-gray-50,
+html.dark .border-slate-200,
+html.dark .border-\[var\(--color-gray-200\)\] {
+  border-color: #334155;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  color: #f1f5f9;
+}
+
+html.dark .hover\:bg-gray-50:hover {
+  background-color: #1f2937;
+}
+
+html.dark .hover\:bg-blue-50:hover {
+  background-color: rgba(26, 86, 219, 0.22);
+}
+
+/* Preserve dark text inside bright pastel promotional cards so contrast stays crisp */
+html.dark .bg-\[\#BAE6FD\] .text-gray-900,
+html.dark .bg-\[\#FEF08A\] .text-gray-900,
+html.dark .bg-\[\#FBCFE8\] .text-gray-900,
+html.dark .bg-\[\#BAE6FD\] .text-gray-600,
+html.dark .bg-\[\#FEF08A\] .text-gray-600,
+html.dark .bg-\[\#FBCFE8\] .text-gray-600 {
+  color: #111827;
+}
