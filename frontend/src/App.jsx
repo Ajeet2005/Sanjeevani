@@ -10,6 +10,7 @@ import { CurrencyProvider } from './context/CurrencyContext.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import MainLayout from './components/layout/MainLayout.jsx';
 import LoadingSpinner from './components/ui/LoadingSpinner.jsx';
+import LoginModal from './components/auth/LoginModal.jsx';
 
 // ─── Eager-loaded (home page — always needed) ───
 import HomePage from './pages/public/HomePage.jsx';
@@ -40,6 +41,7 @@ function App() {
       <CurrencyProvider>
         <AuthProvider>
           <CartProvider>
+            <LoginModal />
             <Suspense fallback={<LoadingSpinner />}>
               <Routes>
               {/* Standalone Customer, Vendor, and Admin Authentication Routes */}

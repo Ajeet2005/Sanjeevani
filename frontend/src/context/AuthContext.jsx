@@ -1,9 +1,9 @@
 /*
- * AuthContext.jsx — Lightweight client-side session state for Sanjeevani
- * Defaults to logged-out (null) until the user signs in via /login.
- * Persists mock customer session in localStorage until backend auth API is connected.
+ * AuthContext.jsx — Lightweight client-side session state + in-page Auth Modal
+ * Defaults to logged-out (null) until the user signs in via /login or LoginModal.
+ * Supports pending post-login callback (e.g. completing Add to Cart after modal sign-in).
  */
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { AuthContext } from './authStore.js';
 
 const AUTH_STORAGE_KEY = 'sanjeevani_auth_user';
@@ -18,6 +18,21 @@ export function AuthProvider({ children }) {
     }
   });
 
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState('login');
+  const pendingActionRef = useRef(null);
+
+  const openAuthModal = useCallback((mode = 'login', onSuccess = null) => {
+    pendingActionRef.current = typeof onSuccess === 'function' ? onSuccess : null;
+    setAuthModalMode(mode);
+    setAuthModalOpen(true);
+  }, []);
+
+  const closeAuthModal = useCallback(() => {
+    setAuthModalOpen(false);
+    pendingActionRef.current = null;
+  }, []);
+
   const login = useCallback((userData) => {
     const nextUser = {
       name: userData?.name || userData?.identifier?.split('@')[0] || 'Customer',
@@ -29,6 +44,13 @@ export function AuthProvider({ children }) {
       localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextUser));
     } catch {
       // Ignore storage errors
+    }
+
+    setAuthModalOpen(false);
+    const pending = pendingActionRef.current;
+    pendingActionRef.current = null;
+    if (typeof pending === 'function') {
+      pending();
     }
   }, []);
 
@@ -42,7 +64,19 @@ export function AuthProvider({ children }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated: Boolean(user), login, logout }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        isAuthenticated: Boolean(user),
+        login,
+        logout,
+        authModalOpen,
+        authModalMode,
+        setAuthModalMode,
+        openAuthModal,
+        closeAuthModal,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
