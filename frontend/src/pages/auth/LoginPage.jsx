@@ -4,12 +4,16 @@
  * Subtitle (italic): "Premium healthcare products, rentals and more."
  */
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../../context/authStore.js';
 import AuthShell from '../../components/auth/AuthShell.jsx';
 import { IconInput, PasswordField, AUTH_ICONS } from '../../components/auth/AuthFields.jsx';
 import customerLoginImg from '../../assets/images/auth/customer-login.jpg';
 
 export default function LoginPage() {
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
@@ -28,7 +32,9 @@ export default function LoginPage() {
       return;
     }
     setError('');
-    setNotice('Customer credentials validated in UI. Connect backend /api/auth/login endpoint to complete sign-in.');
+    login({ identifier: identifier.trim() });
+    const redirectTo = location.state?.from || '/';
+    navigate(redirectTo, { replace: true });
   };
 
   return (

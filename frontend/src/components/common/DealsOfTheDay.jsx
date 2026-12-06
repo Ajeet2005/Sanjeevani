@@ -4,6 +4,7 @@
  * so all 4 deal cards sit cleanly inside one row with zero right-edge clipping.
  */
 import { useState, useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { DEALS_OF_THE_DAY } from '../../data/deals.js';
 import { useCart } from '../../context/CartContext.jsx';
@@ -119,7 +120,10 @@ export default function DealsOfTheDay() {
                     <span className="text-[11px] text-gray-400 font-medium truncate ml-2">{deal.brand}</span>
                   </div>
 
-                  <div className="w-full h-32 flex items-center justify-center p-2 bg-gray-50 rounded-xl my-2 overflow-hidden">
+                  <Link
+                    to={`/product/${deal.id}`}
+                    className="w-full h-32 flex items-center justify-center p-2 bg-gray-50 rounded-xl my-2 overflow-hidden"
+                  >
                     <img
                       src={deal.image}
                       alt={deal.name}
@@ -130,11 +134,13 @@ export default function DealsOfTheDay() {
                         e.target.src = 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=300&auto=format&fit=crop&q=80';
                       }}
                     />
-                  </div>
+                  </Link>
 
-                  <h3 className="text-xs sm:text-sm font-bold text-gray-900 line-clamp-2 mt-2">
-                    {deal.name}
-                  </h3>
+                  <Link to={`/product/${deal.id}`} className="block">
+                    <h3 className="text-xs sm:text-sm font-bold text-gray-900 hover:text-[var(--color-primary)] transition-colors line-clamp-2 mt-2">
+                      {deal.name}
+                    </h3>
+                  </Link>
                   <p className="text-[11px] text-gray-400 mt-0.5">{deal.unit}</p>
 
                   {/* Stock Bar */}

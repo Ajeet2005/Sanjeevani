@@ -57,7 +57,7 @@ export default function NutritionSupplementsPage() {
   const handleAddToCart = (product, e) => {
     e.preventDefault();
     e.stopPropagation();
-    addToCart(product);
+    if (!addToCart(product)) return;
     setRecentlyAddedId(product.id);
     showToast(`Added ${product.name.slice(0, 26)}... to cart`);
     setTimeout(() => {
@@ -727,7 +727,10 @@ export default function NutritionSupplementsPage() {
                       </div>
 
                       {/* Clean Product Image Container */}
-                      <div className="w-full h-36 rounded-2xl bg-white border border-gray-50 flex items-center justify-center p-3 overflow-hidden my-2 group-hover:scale-105 transition-transform duration-300">
+                      <Link
+                        to={`/product/${product.id}`}
+                        className="w-full h-36 rounded-2xl bg-white border border-gray-50 flex items-center justify-center p-3 overflow-hidden my-2 group-hover:scale-105 transition-transform duration-300"
+                      >
                         <img
                           src={product.image}
                           alt={product.name}
@@ -739,7 +742,7 @@ export default function NutritionSupplementsPage() {
                               'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=300&auto=format&fit=crop&q=80';
                           }}
                         />
-                      </div>
+                      </Link>
 
                       {/* Product Content Details */}
                       <div className="flex-1 flex flex-col justify-between mt-1">
@@ -747,12 +750,14 @@ export default function NutritionSupplementsPage() {
                           <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">
                             {product.brand}
                           </span>
-                          <h3
-                            className="text-xs sm:text-sm font-bold text-gray-900 line-clamp-2 mt-0.5 group-hover:text-[var(--color-primary)] transition-colors"
-                            title={product.name}
-                          >
-                            {product.name}
-                          </h3>
+                          <Link to={`/product/${product.id}`} className="block">
+                            <h3
+                              className="text-xs sm:text-sm font-bold text-gray-900 line-clamp-2 mt-0.5 group-hover:text-[var(--color-primary)] transition-colors"
+                              title={product.name}
+                            >
+                              {product.name}
+                            </h3>
+                          </Link>
                           <p className="text-[11px] text-gray-400 mt-0.5 truncate">{product.unit}</p>
                         </div>
 

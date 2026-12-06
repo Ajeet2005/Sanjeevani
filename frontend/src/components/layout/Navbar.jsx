@@ -10,7 +10,6 @@ import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useCart } from '../../context/CartContext.jsx';
-import { useTheme } from '../../context/themeStore.js';
 import { useCurrency } from '../../context/currencyStore.js';
 import SearchBar from '../common/SearchBar.jsx';
 import LocationSelector from '../common/LocationSelector.jsx';
@@ -48,8 +47,7 @@ function LanguageFlag({ lang }) {
 export default function Navbar() {
   const { cartCount } = useCart();
   const { t, i18n } = useTranslation();
-  const { theme, setTheme } = useTheme();
-  const { currency, setCurrency, rates, rateStatus, supportedCurrencies } = useCurrency();
+  const { currency, setCurrency, supportedCurrencies } = useCurrency();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -246,46 +244,6 @@ export default function Navbar() {
               )}
             </Link>
 
-            {/* ─── Light / Dark Mode Toggle (matching reference pill) ─── */}
-            <div
-              className="hidden sm:inline-flex items-center gap-0.5 p-1 rounded-xl bg-gray-100/80 border border-gray-200/70"
-              role="group"
-              aria-label="Theme switcher"
-            >
-              <button
-                type="button"
-                onClick={() => setTheme('light')}
-                aria-label={t('nav.lightMode')}
-                aria-pressed={theme === 'light'}
-                className={`p-1.5 rounded-lg transition-all cursor-pointer ${
-                  theme === 'light'
-                    ? 'bg-white text-gray-900 shadow-xs'
-                    : 'text-gray-500 hover:text-gray-800'
-                }`}
-                title={t('nav.lightMode')}
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                onClick={() => setTheme('dark')}
-                aria-label={t('nav.darkMode')}
-                aria-pressed={theme === 'dark'}
-                className={`p-1.5 rounded-lg transition-all cursor-pointer ${
-                  theme === 'dark'
-                    ? 'bg-slate-800 text-amber-300 shadow-xs'
-                    : 'text-gray-500 hover:text-gray-800'
-                }`}
-                title={t('nav.darkMode')}
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                </svg>
-              </button>
-            </div>
-
             {/* ─── Combined Currency & Language Selector (matching reference images 2, 3, 4, 6) ─── */}
             <div className="relative hidden sm:block" ref={langRef}>
               <button
@@ -397,13 +355,6 @@ export default function Navbar() {
                             </button>
                           );
                         })}
-                      </div>
-
-                      <div className="mt-2.5 pt-2 border-t border-gray-100 flex items-center justify-between text-[10px] text-gray-400">
-                        <span>{t('nav.liveRate')} ({rateStatus})</span>
-                        <span className="font-semibold">
-                          1 USD ≈ Rs. {Math.round(1 / (rates.USD || 0.0074))}
-                        </span>
                       </div>
                     </div>
                   )}

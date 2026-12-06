@@ -7,6 +7,7 @@ import { Routes, Route } from 'react-router-dom';
 import { CartProvider } from './context/CartContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import { CurrencyProvider } from './context/CurrencyContext.jsx';
+import { AuthProvider } from './context/AuthContext.jsx';
 import MainLayout from './components/layout/MainLayout.jsx';
 import LoadingSpinner from './components/ui/LoadingSpinner.jsx';
 
@@ -21,6 +22,7 @@ const VendorRegisterPage = lazy(() => import('./pages/auth/VendorRegisterPage.js
 const AdminLoginPage = lazy(() => import('./pages/auth/AdminLoginPage.jsx'));
 const AdminRegisterPage = lazy(() => import('./pages/auth/AdminRegisterPage.jsx'));
 const CartPage = lazy(() => import('./pages/customer/CartPage.jsx'));
+const CheckoutPage = lazy(() => import('./pages/customer/CheckoutPage.jsx'));
 const MedicinesPage = lazy(() => import('./pages/public/MedicinesPage.jsx'));
 const NutritionSupplementsPage = lazy(() => import('./pages/public/NutritionSupplementsPage.jsx'));
 const EquipmentPage = lazy(() => import('./pages/public/EquipmentPage.jsx'));
@@ -29,15 +31,17 @@ const UploadPrescriptionPage = lazy(() => import('./pages/public/UploadPrescript
 const BlogPage = lazy(() => import('./pages/public/BlogPage.jsx'));
 const BlogPostPage = lazy(() => import('./pages/public/BlogPostPage.jsx'));
 const SanjeevaniPlusPage = lazy(() => import('./pages/public/SanjeevaniPlusPage.jsx'));
+const ProductDetailPage = lazy(() => import('./pages/public/ProductDetailPage.jsx'));
 const NotFoundPage = lazy(() => import('./pages/public/NotFoundPage.jsx'));
 
 function App() {
   return (
     <ThemeProvider>
       <CurrencyProvider>
-        <CartProvider>
-          <Suspense fallback={<LoadingSpinner />}>
-            <Routes>
+        <AuthProvider>
+          <CartProvider>
+            <Suspense fallback={<LoadingSpinner />}>
+              <Routes>
               {/* Standalone Customer, Vendor, and Admin Authentication Routes */}
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
@@ -62,12 +66,15 @@ function App() {
                 <Route path="/blog" element={<BlogPage />} />
                 <Route path="/blog/:slug" element={<BlogPostPage />} />
                 <Route path="/plus" element={<SanjeevaniPlusPage />} />
+                <Route path="/product/:id" element={<ProductDetailPage />} />
                 <Route path="/cart" element={<CartPage />} />
+                <Route path="/checkout" element={<CheckoutPage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Route>
             </Routes>
           </Suspense>
         </CartProvider>
+        </AuthProvider>
       </CurrencyProvider>
     </ThemeProvider>
   );

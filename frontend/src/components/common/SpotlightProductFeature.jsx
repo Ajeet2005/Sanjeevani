@@ -14,10 +14,12 @@
  */
 
 import { useState } from 'react';
+import { useCart } from '../../context/CartContext.jsx';
 import { useCurrency } from '../../context/currencyStore.js';
 import bottleImg from '../../assets/images/products/featured_pain_relief_bottle.png';
 
 export default function SpotlightProductFeature() {
+  const { addToCart } = useCart();
   const { formatPrice } = useCurrency();
   const [selectedSize, setSelectedSize] = useState('100');
   const [added, setAdded] = useState(false);
@@ -32,6 +34,15 @@ export default function SpotlightProductFeature() {
   const currentPrice = sizePrices[selectedSize] || 450;
 
   const handleAddToCart = () => {
+    const ok = addToCart({
+      id: `spotlight-pain-relief-${selectedSize}`,
+      name: `Extra Strength Pain Relief Tablets (${selectedSize} tablets)`,
+      price: currentPrice,
+      image: bottleImg,
+      brand: 'Sanjeevani Essentials',
+      unit: `${selectedSize} tablets`,
+    });
+    if (!ok) return;
     setAdded(true);
     setTimeout(() => setAdded(false), 2200);
   };

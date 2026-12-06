@@ -147,21 +147,7 @@ body.a11y-highlight-links button {
   text-underline-offset: 3px !important;
 }
 
-/* ─── Marquee Infinite Scrolling ─── */
-@keyframes marquee {
-  0% { transform: translateX(0%); }
-  100% { transform: translateX(-50%); }
-}
-
-.animate-marquee {
-  display: flex;
-  width: max-content;
-  animation: marquee 40s linear infinite;
-}
-
-.animate-marquee:hover {
-  animation-play-state: paused;
-}
+/* ─── Marquee Infinite Scrolling (Reviews) ─── */
 
 @keyframes marquee-reviews {
   0% { transform: translate3d(0, 0, 0); }

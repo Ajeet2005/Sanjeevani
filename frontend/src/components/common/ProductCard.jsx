@@ -43,7 +43,10 @@ export default function ProductCard({ product, className = '' }) {
       </div>
 
       {/* Clean White Isolated Image Container */}
-      <div className="w-full h-36 rounded-2xl bg-white border border-gray-50 flex items-center justify-center p-3 overflow-hidden my-1 shadow-inner group-hover:scale-105 transition-transform duration-300">
+      <Link
+        to={`/product/${product.id}`}
+        className="w-full h-36 rounded-2xl bg-white border border-gray-50 flex items-center justify-center p-3 overflow-hidden my-1 shadow-inner group-hover:scale-105 transition-transform duration-300"
+      >
         <img
           src={product.image}
           alt={product.name}
@@ -54,7 +57,7 @@ export default function ProductCard({ product, className = '' }) {
             e.target.src = 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=300&auto=format&fit=crop&q=80';
           }}
         />
-      </div>
+      </Link>
 
       {/* Product Details */}
       <div className="flex-1 flex flex-col justify-between mt-2">
@@ -62,9 +65,11 @@ export default function ProductCard({ product, className = '' }) {
           <span className="text-[11px] text-gray-400 font-semibold uppercase tracking-wider block">
             {product.brand}
           </span>
-          <h3 className="text-xs sm:text-sm font-bold text-gray-900 line-clamp-2 mt-0.5 group-hover:text-[var(--color-primary)] transition-colors">
-            {product.name}
-          </h3>
+          <Link to={`/product/${product.id}`} className="block">
+            <h3 className="text-xs sm:text-sm font-bold text-gray-900 line-clamp-2 mt-0.5 group-hover:text-[var(--color-primary)] transition-colors">
+              {product.name}
+            </h3>
+          </Link>
           <p className="text-[11px] text-gray-400 mt-1">
             {product.unit}
           </p>

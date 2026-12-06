@@ -38,6 +38,7 @@ export default function HeroBanners() {
   const isDraggingRef = useRef(false);
   const startXRef = useRef(0);
   const dragOffsetRef = useRef(0);
+  const didDragRef = useRef(false);
   const [dragOffset, setDragOffset] = useState(0);
 
   // Map currentIndex (0..5) to active dot index (0..3)
@@ -87,7 +88,7 @@ export default function HeroBanners() {
     }
   };
 
-  // Autoplay timer: auto-advance every 2 seconds (2000ms) as requested
+  // Autoplay timer: auto-advance every 5 seconds (5000ms)
   useEffect(() => {
     if (isPaused) {
       if (autoPlayTimerRef.current) clearInterval(autoPlayTimerRef.current);
@@ -96,7 +97,7 @@ export default function HeroBanners() {
 
     autoPlayTimerRef.current = setInterval(() => {
       handleNext();
-    }, 2000);
+    }, 5000);
 
     return () => {
       if (autoPlayTimerRef.current) clearInterval(autoPlayTimerRef.current);
@@ -106,7 +107,10 @@ export default function HeroBanners() {
   // Touch Swipe Handlers for Mobile Devices
   const handleTouchStart = (e) => {
     setIsPaused(true);
+    transitionRef.current = false;
+    setIsTransitioning(false);
     isDraggingRef.current = true;
+    didDragRef.current = false;
     startXRef.current = e.touches[0].clientX;
     dragOffsetRef.current = 0;
   };
@@ -114,6 +118,7 @@ export default function HeroBanners() {
   const handleTouchMove = (e) => {
     if (!isDraggingRef.current) return;
     const diff = e.touches[0].clientX - startXRef.current;
+    if (Math.abs(diff) > 8) didDragRef.current = true;
     dragOffsetRef.current = diff;
     setDragOffset(diff);
   };
@@ -122,45 +127,58 @@ export default function HeroBanners() {
     if (!isDraggingRef.current) return;
     isDraggingRef.current = false;
     const diff = dragOffsetRef.current;
+    setIsTransitioning(true);
     setDragOffset(0);
     dragOffsetRef.current = 0;
 
-    if (diff < -50) {
+    if (diff < -45) {
       handleNext();
-    } else if (diff > 50) {
+    } else if (diff > 45) {
       handlePrev();
     }
     setIsPaused(false);
   };
 
-  // Mouse Drag Handlers for Desktop
+  // Mouse Drag Handlers for Desktop (window-level tracking so drag never gets stuck)
   const handleMouseDown = (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
     setIsPaused(true);
+    transitionRef.current = false;
+    setIsTransitioning(false);
     isDraggingRef.current = true;
+    didDragRef.current = false;
     startXRef.current = e.clientX;
     dragOffsetRef.current = 0;
-  };
 
-  const handleMouseMove = (e) => {
-    if (!isDraggingRef.current) return;
-    const diff = e.clientX - startXRef.current;
-    dragOffsetRef.current = diff;
-    setDragOffset(diff);
-  };
+    const onWindowMouseMove = (moveEvent) => {
+      if (!isDraggingRef.current) return;
+      const diff = moveEvent.clientX - startXRef.current;
+      if (Math.abs(diff) > 8) didDragRef.current = true;
+      dragOffsetRef.current = diff;
+      setDragOffset(diff);
+    };
 
-  const handleMouseUp = () => {
-    if (!isDraggingRef.current) return;
-    isDraggingRef.current = false;
-    const diff = dragOffsetRef.current;
-    setDragOffset(0);
-    dragOffsetRef.current = 0;
+    const onWindowMouseUp = () => {
+      window.removeEventListener('mousemove', onWindowMouseMove);
+      window.removeEventListener('mouseup', onWindowMouseUp);
+      if (!isDraggingRef.current) return;
+      isDraggingRef.current = false;
+      const diff = dragOffsetRef.current;
+      setIsTransitioning(true);
+      setDragOffset(0);
+      dragOffsetRef.current = 0;
 
-    if (diff < -60) {
-      handleNext();
-    } else if (diff > 60) {
-      handlePrev();
-    }
-    setIsPaused(false);
+      if (diff < -50) {
+        handleNext();
+      } else if (diff > 50) {
+        handlePrev();
+      }
+      setIsPaused(false);
+    };
+
+    window.addEventListener('mousemove', onWindowMouseMove);
+    window.addEventListener('mouseup', onWindowMouseUp);
   };
 
   // Keyboard navigation
@@ -182,15 +200,13 @@ export default function HeroBanners() {
         className="relative w-full aspect-[2048/746] rounded-2xl sm:rounded-3xl overflow-hidden shadow-md border border-slate-200/70 bg-slate-50 select-none group"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => {
-          setIsPaused(false);
-          if (isDraggingRef.current) handleMouseUp();
+          if (!isDraggingRef.current) setIsPaused(false);
         }}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
         onMouseDown={handleMouseDown}
-        onMouseMove={handleMouseMove}
-        onMouseUp={handleMouseUp}
+        onDragStart={(e) => e.preventDefault()}
         onKeyDown={handleKeyDown}
         tabIndex={0}
         role="region"
@@ -215,6 +231,13 @@ export default function HeroBanners() {
             >
               <Link
                 to={banner.link || '/medicines'}
+                draggable={false}
+                onClick={(e) => {
+                  if (didDragRef.current) {
+                    e.preventDefault();
+                    didDragRef.current = false;
+                  }
+                }}
                 className="block w-full h-full"
                 tabIndex={activeDot === (idx === 0 ? totalSlides - 1 : idx === 5 ? 0 : idx - 1) ? 0 : -1}
                 aria-label={banner.headline}

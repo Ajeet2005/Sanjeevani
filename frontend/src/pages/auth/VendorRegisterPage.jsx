@@ -8,7 +8,6 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import AuthShell from '../../components/auth/AuthShell.jsx';
 import { IconInput, PasswordField, AUTH_ICONS } from '../../components/auth/AuthFields.jsx';
-import PasswordStrengthIndicator from '../../components/auth/PasswordStrengthIndicator.jsx';
 import vendorRegisterImg from '../../assets/images/auth/vendor-register.jpg';
 
 const BUSINESS_TYPES = [
@@ -188,6 +187,7 @@ export default function VendorRegisterPage() {
                 onChange={handleField('password')}
                 placeholder="Password"
                 autoComplete="new-password"
+                strengthMinLength={8}
               />
               <PasswordField
                 id="vendor-reg-confirm"
@@ -197,8 +197,6 @@ export default function VendorRegisterPage() {
                 autoComplete="new-password"
               />
             </div>
-
-            <PasswordStrengthIndicator password={form.password} minLength={8} />
 
             <p className="text-[11px] text-gray-500">
               All vendor accounts require DDA / business license verification and Admin approval before listing products.

@@ -7,7 +7,6 @@
  */
 import { useState, useEffect, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import TopStrip from './TopStrip.jsx';
 import Navbar from './Navbar.jsx';
 import CategoryBar from './CategoryBar.jsx';
 import JournalNavbar from './JournalNavbar.jsx';
@@ -52,7 +51,6 @@ function MainLayout() {
         <JournalNavbar />
       ) : (
         <>
-          <TopStrip />
           <Navbar />
           <CategoryBar />
         </>

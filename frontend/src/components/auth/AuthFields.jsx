@@ -3,6 +3,7 @@
  * Standardizes leading icons, #1A56DB focus rings, and password visibility toggle.
  */
 import { useState } from 'react';
+import PasswordStrengthIndicator from './PasswordStrengthIndicator.jsx';
 
 const INPUT_BASE =
   'w-full py-2.5 rounded-xl border border-gray-200 bg-gray-50/50 text-sm text-gray-900 placeholder:text-gray-400 focus:bg-white focus:border-[var(--color-primary)] focus:ring-2 focus:ring-blue-100 transition-all';
@@ -53,8 +54,10 @@ export function PasswordField({
   onChange,
   placeholder = 'Password',
   autoComplete = 'current-password',
+  strengthMinLength = 0,
 }) {
   const [visible, setVisible] = useState(false);
+  const [focused, setFocused] = useState(false);
 
   return (
     <div>
@@ -74,11 +77,20 @@ export function PasswordField({
           type={visible ? 'text' : 'password'}
           value={value}
           onChange={onChange}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           placeholder={placeholder}
           autoComplete={autoComplete}
           required
           className={`${INPUT_BASE} pl-10 pr-10`}
         />
+        {strengthMinLength > 0 && (
+          <PasswordStrengthIndicator
+            password={value}
+            minLength={strengthMinLength}
+            focused={focused}
+          />
+        )}
         <button
           type="button"
           onClick={() => setVisible((prev) => !prev)}
