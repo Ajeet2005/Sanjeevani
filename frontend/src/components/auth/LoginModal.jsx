@@ -220,16 +220,13 @@ export default function LoginModal() {
                     />
                     <span>Remember me</span>
                   </label>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setError('');
-                      setNotice('Password reset instructions will be sent to your email.');
-                    }}
-                    className="font-semibold text-[var(--color-primary)] hover:underline cursor-pointer"
+                  <Link
+                    to="/forgot-password"
+                    onClick={closeAuthModal}
+                    className="font-semibold text-[var(--color-primary)] hover:underline"
                   >
                     Forgot password?
-                  </button>
+                  </Link>
                 </div>
 
                 <button

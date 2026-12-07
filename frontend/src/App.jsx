@@ -18,6 +18,8 @@ import HomePage from './pages/public/HomePage.jsx';
 // ─── Lazy-loaded pages (code-split for performance) ───
 const LoginPage = lazy(() => import('./pages/auth/LoginPage.jsx'));
 const RegisterPage = lazy(() => import('./pages/auth/RegisterPage.jsx'));
+const ForgotPasswordPage = lazy(() => import('./pages/auth/ForgotPasswordPage.jsx'));
+const ResetPasswordPage = lazy(() => import('./pages/auth/ResetPasswordPage.jsx'));
 const VendorLoginPage = lazy(() => import('./pages/auth/VendorLoginPage.jsx'));
 const VendorRegisterPage = lazy(() => import('./pages/auth/VendorRegisterPage.jsx'));
 const AdminLoginPage = lazy(() => import('./pages/auth/AdminLoginPage.jsx'));
@@ -47,6 +49,8 @@ function App() {
               {/* Standalone Customer, Vendor, and Admin Authentication Routes */}
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
               <Route path="/vendor" element={<VendorLoginPage />} />
               <Route path="/vendor/login" element={<VendorLoginPage />} />
               <Route path="/vendor/register" element={<VendorRegisterPage />} />

@@ -100,16 +100,12 @@ export default function LoginPage() {
             />
             <span>Remember me</span>
           </label>
-          <button
-            type="button"
-            onClick={() => {
-              setError('');
-              setNotice('Password reset flow will send an OTP / reset link once backend auth is connected.');
-            }}
-            className="font-semibold text-[var(--color-primary)] hover:underline cursor-pointer"
+          <Link
+            to="/forgot-password"
+            className="font-semibold text-[var(--color-primary)] hover:underline"
           >
             Forgot password?
-          </button>
+          </Link>
         </div>
 
         <button
