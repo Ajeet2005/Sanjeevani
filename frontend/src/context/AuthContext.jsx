@@ -35,8 +35,8 @@ export function AuthProvider({ children }) {
 
   const login = useCallback((userData) => {
     const nextUser = {
-      name: userData?.name || userData?.identifier?.split('@')[0] || 'Customer',
-      identifier: userData?.identifier || '',
+      name: userData?.name || 'Ajeet Thapa',
+      identifier: userData?.identifier || 'ajeet.thapa@email.com',
       role: 'customer',
     };
     setUser(nextUser);

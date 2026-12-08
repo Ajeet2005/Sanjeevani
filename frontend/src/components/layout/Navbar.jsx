@@ -11,6 +11,9 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useCart } from '../../context/CartContext.jsx';
 import { useCurrency } from '../../context/currencyStore.js';
+import { useAuth } from '../../context/authStore.js';
+import { useAccount } from '../../context/accountStore.js';
+import ProfileAvatar from '../account/ProfileAvatar.jsx';
 import SearchBar from '../common/SearchBar.jsx';
 import LocationSelector from '../common/LocationSelector.jsx';
 import SanjeevaniLogo from '../common/SanjeevaniLogo.jsx';
@@ -48,6 +51,8 @@ export default function Navbar() {
   const { cartCount } = useCart();
   const { t, i18n } = useTranslation();
   const { currency, setCurrency, supportedCurrencies } = useCurrency();
+  const { isAuthenticated, logout } = useAuth();
+  const { account } = useAccount();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -178,14 +183,22 @@ export default function Navbar() {
             <div className="relative" ref={accountRef}>
               <button
                 onClick={() => setAccountOpen(!accountOpen)}
-                className="p-2 rounded-xl hover:bg-gray-50 transition-colors duration-200 relative text-gray-700"
+                className="p-1.5 rounded-xl hover:bg-gray-50 transition-colors duration-200 relative text-gray-700 cursor-pointer flex items-center"
                 aria-expanded={accountOpen}
                 aria-haspopup="true"
                 aria-label="Account menu"
               >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-                </svg>
+                {isAuthenticated ? (
+                  <ProfileAvatar
+                    avatar={account.profile.avatar}
+                    name={account.profile.fullName}
+                    className="w-7 h-7 ring-2 ring-blue-100"
+                  />
+                ) : (
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                  </svg>
+                )}
               </button>
 
               {accountOpen && (
@@ -196,11 +209,13 @@ export default function Navbar() {
                 >
                   {/* Slim single-row Blue Header Bar matching Language & Accessibility Toolbar */}
                   <div className="bg-[var(--color-primary)] text-white px-4 py-2.5 flex items-center justify-between gap-2">
-                    <h3 className="font-extrabold text-sm flex items-center gap-2 whitespace-nowrap">
+                    <h3 className="font-extrabold text-sm flex items-center gap-2 truncate">
                       <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
                       </svg>
-                      <span>{t('nav.account')}</span>
+                      <span className="truncate">
+                        {isAuthenticated ? account.profile.fullName : t('nav.account')}
+                      </span>
                     </h3>
                     <button
                       onClick={() => setAccountOpen(false)}
@@ -213,17 +228,60 @@ export default function Navbar() {
                     </button>
                   </div>
 
-                  <div className="py-1.5">
-                    <Link to="/login" className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-[var(--color-primary)] transition-colors" onClick={() => setAccountOpen(false)}>
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" /></svg>
-                      {t('nav.signIn')}
-                    </Link>
-                    <Link to="/register" className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-[var(--color-primary)] transition-colors" onClick={() => setAccountOpen(false)}>
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" /></svg>
-                      {t('nav.register')}
-                    </Link>
-                  </div>
-                  {/* TODO: Add My Orders & Rentals inside the dedicated User Profile page later */}
+                  {isAuthenticated ? (
+                    <div className="py-1.5">
+                      <Link
+                        to="/account"
+                        className="flex items-center gap-3 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-blue-50 hover:text-[var(--color-primary)] transition-colors"
+                        onClick={() => setAccountOpen(false)}
+                      >
+                        <span>My Profile</span>
+                      </Link>
+                      <Link
+                        to="/account/orders"
+                        className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-[var(--color-primary)] transition-colors"
+                        onClick={() => setAccountOpen(false)}
+                      >
+                        <span>My Orders</span>
+                      </Link>
+                      <Link
+                        to="/account/rentals"
+                        className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-[var(--color-primary)] transition-colors"
+                        onClick={() => setAccountOpen(false)}
+                      >
+                        <span>My Rentals</span>
+                      </Link>
+                      <Link
+                        to="/account/wishlist"
+                        className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-[var(--color-primary)] transition-colors"
+                        onClick={() => setAccountOpen(false)}
+                      >
+                        <span>My Wishlist</span>
+                      </Link>
+                      <div className="my-1 border-t border-gray-100" />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          logout();
+                          setAccountOpen(false);
+                        }}
+                        className="w-full text-left flex items-center gap-3 px-4 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                      >
+                        <span>Logout</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="py-1.5">
+                      <Link to="/login" className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-[var(--color-primary)] transition-colors" onClick={() => setAccountOpen(false)}>
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" /></svg>
+                        {t('nav.signIn')}
+                      </Link>
+                      <Link to="/register" className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-[var(--color-primary)] transition-colors" onClick={() => setAccountOpen(false)}>
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" /></svg>
+                        {t('nav.register')}
+                      </Link>
+                    </div>
+                  )}
                 </div>
               )}
             </div>

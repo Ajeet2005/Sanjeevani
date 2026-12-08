@@ -8,6 +8,7 @@ import { CartProvider } from './context/CartContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import { CurrencyProvider } from './context/CurrencyContext.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
+import { AccountProvider } from './context/AccountContext.jsx';
 import MainLayout from './components/layout/MainLayout.jsx';
 import LoadingSpinner from './components/ui/LoadingSpinner.jsx';
 import LoginModal from './components/auth/LoginModal.jsx';
@@ -26,6 +27,15 @@ const AdminLoginPage = lazy(() => import('./pages/auth/AdminLoginPage.jsx'));
 const AdminRegisterPage = lazy(() => import('./pages/auth/AdminRegisterPage.jsx'));
 const CartPage = lazy(() => import('./pages/customer/CartPage.jsx'));
 const CheckoutPage = lazy(() => import('./pages/customer/CheckoutPage.jsx'));
+const AccountLayout = lazy(() => import('./components/account/AccountLayout.jsx'));
+const ProfilePage = lazy(() => import('./pages/account/ProfilePage.jsx'));
+const AddressesPage = lazy(() => import('./pages/account/AddressesPage.jsx'));
+const OrdersPage = lazy(() => import('./pages/account/OrdersPage.jsx'));
+const RentalsPage = lazy(() => import('./pages/account/RentalsPage.jsx'));
+const WishlistPage = lazy(() => import('./pages/account/WishlistPage.jsx'));
+const SubscriptionPage = lazy(() => import('./pages/account/SubscriptionPage.jsx'));
+const NotificationsPage = lazy(() => import('./pages/account/NotificationsPage.jsx'));
+const SecurityPage = lazy(() => import('./pages/account/SecurityPage.jsx'));
 const MedicinesPage = lazy(() => import('./pages/public/MedicinesPage.jsx'));
 const NutritionSupplementsPage = lazy(() => import('./pages/public/NutritionSupplementsPage.jsx'));
 const EquipmentPage = lazy(() => import('./pages/public/EquipmentPage.jsx'));
@@ -42,9 +52,10 @@ function App() {
     <ThemeProvider>
       <CurrencyProvider>
         <AuthProvider>
-          <CartProvider>
-            <LoginModal />
-            <Suspense fallback={<LoadingSpinner />}>
+          <AccountProvider>
+            <CartProvider>
+              <LoginModal />
+              <Suspense fallback={<LoadingSpinner />}>
               <Routes>
               {/* Standalone Customer, Vendor, and Admin Authentication Routes */}
               <Route path="/login" element={<LoginPage />} />
@@ -75,11 +86,22 @@ function App() {
                 <Route path="/product/:id" element={<ProductDetailPage />} />
                 <Route path="/cart" element={<CartPage />} />
                 <Route path="/checkout" element={<CheckoutPage />} />
+                <Route path="/account" element={<AccountLayout />}>
+                  <Route index element={<ProfilePage />} />
+                  <Route path="addresses" element={<AddressesPage />} />
+                  <Route path="orders" element={<OrdersPage />} />
+                  <Route path="rentals" element={<RentalsPage />} />
+                  <Route path="wishlist" element={<WishlistPage />} />
+                  <Route path="subscription" element={<SubscriptionPage />} />
+                  <Route path="notifications" element={<NotificationsPage />} />
+                  <Route path="security" element={<SecurityPage />} />
+                </Route>
                 <Route path="*" element={<NotFoundPage />} />
               </Route>
             </Routes>
-          </Suspense>
-        </CartProvider>
+            </Suspense>
+          </CartProvider>
+          </AccountProvider>
         </AuthProvider>
       </CurrencyProvider>
     </ThemeProvider>
