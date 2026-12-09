@@ -2,6 +2,8 @@
  * NotificationsPage.jsx — Notification Preferences (/account/notifications)
  */
 import { useAccount } from '../../context/accountStore.js';
+import AccountSectionBanner from '../../components/account/AccountSectionBanner.jsx';
+import notificationsBannerImg from '../../assets/images/account/notifications-banner.svg';
 
 const NOTIFICATION_OPTIONS = [
   {
@@ -42,14 +44,11 @@ export default function NotificationsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 sm:p-6">
-        <h1 className="text-xl sm:text-2xl font-extrabold text-gray-900 font-[var(--font-heading)]">
-          Notification Preferences
-        </h1>
-        <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-          Choose how Sanjeevani notifies you about orders, rentals, and account activity.
-        </p>
-      </div>
+      <AccountSectionBanner
+        title="Notification Preferences"
+        description="Choose how Sanjeevani notifies you about orders, rentals, and account activity."
+        image={notificationsBannerImg}
+      />
 
       <div className="bg-white rounded-2xl border border-gray-100 shadow-xs divide-y divide-gray-100">
         {NOTIFICATION_OPTIONS.map((opt) => {

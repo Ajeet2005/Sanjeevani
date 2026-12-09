@@ -8,6 +8,11 @@ import { useNavigate } from 'react-router-dom';
 import { useAccount } from '../../context/accountStore.js';
 import { useAuth } from '../../context/authStore.js';
 import { PasswordField } from '../../components/auth/AuthFields.jsx';
+import AccountSectionBanner from '../../components/account/AccountSectionBanner.jsx';
+import LogoutConfirmationModal from '../../components/account/LogoutConfirmationModal.jsx';
+import securityBannerImg from '../../assets/images/account/security-banner.svg';
+
+const DELETE_CONFIRMATION_TEXT = 'DeleteAccount';
 
 export default function SecurityPage() {
   const { account, verifyContact, requestAccountDeletion } = useAccount();
@@ -21,6 +26,8 @@ export default function SecurityPage() {
   const [pwSuccess, setPwSuccess] = useState('');
 
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [deletePhrase, setDeletePhrase] = useState('');
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
 
   const handlePasswordChange = (e) => {
     e.preventDefault();
@@ -45,21 +52,24 @@ export default function SecurityPage() {
   };
 
   const handleConfirmDelete = () => {
+    if (deletePhrase !== DELETE_CONFIRMATION_TEXT) return;
     requestAccountDeletion();
     setDeleteConfirmOpen(false);
     navigate('/');
   };
 
+  const handleConfirmLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
   return (
     <div className="space-y-5">
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 sm:p-6">
-        <h1 className="text-xl sm:text-2xl font-extrabold text-gray-900 font-[var(--font-heading)]">
-          Security Settings
-        </h1>
-        <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-          Manage your password, contact verification, active sessions, and account deletion.
-        </p>
-      </div>
+      <AccountSectionBanner
+        title="Security Settings"
+        description="Manage your password, contact verification, active sessions, and account deletion."
+        image={securityBannerImg}
+      />
 
       {/* Change Password Card */}
       <section className="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 sm:p-6">
@@ -148,7 +158,7 @@ export default function SecurityPage() {
                 onClick={() => verifyContact('email')}
                 className="font-bold text-[var(--color-primary)] hover:underline cursor-pointer"
               >
-                Verify Now
+                Verify email
               </button>
             )}
           </div>
@@ -168,7 +178,7 @@ export default function SecurityPage() {
                 onClick={() => verifyContact('phone')}
                 className="font-bold text-[var(--color-primary)] hover:underline cursor-pointer"
               >
-                Verify Now
+                Verify phone
               </button>
             )}
           </div>
@@ -181,10 +191,7 @@ export default function SecurityPage() {
           </div>
           <button
             type="button"
-            onClick={() => {
-              logout();
-              navigate('/login');
-            }}
+            onClick={() => setLogoutConfirmOpen(true)}
             className="px-4 py-2 rounded-xl border border-gray-200 hover:border-[var(--color-primary)] text-xs font-bold text-gray-700 hover:text-[var(--color-primary)] cursor-pointer"
           >
             Sign Out Session
@@ -223,12 +230,31 @@ export default function SecurityPage() {
               Confirm Account Deletion
             </h3>
             <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-              Are you sure you want to delete your account? Your saved profile data and preferences will be cleared and you will be signed out.
+              This permanently removes your saved profile data and preferences from this device and signs you out. Type{' '}
+              <span className="font-bold text-red-700">{DELETE_CONFIRMATION_TEXT}</span> to confirm.
             </p>
+            <div>
+              <label htmlFor="delete-account-confirmation" className="block text-xs font-bold text-gray-700 mb-1.5">
+                Confirmation phrase
+              </label>
+              <input
+                id="delete-account-confirmation"
+                type="text"
+                autoComplete="off"
+                spellCheck={false}
+                value={deletePhrase}
+                onChange={(event) => setDeletePhrase(event.target.value)}
+                placeholder={DELETE_CONFIRMATION_TEXT}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-900 focus:border-red-400 focus:outline-none"
+              />
+            </div>
             <div className="flex justify-end gap-2.5 pt-2">
               <button
                 type="button"
-                onClick={() => setDeleteConfirmOpen(false)}
+                onClick={() => {
+                  setDeleteConfirmOpen(false);
+                  setDeletePhrase('');
+                }}
                 className="px-4 py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-700 cursor-pointer"
               >
                 Keep Account
@@ -236,13 +262,20 @@ export default function SecurityPage() {
               <button
                 type="button"
                 onClick={handleConfirmDelete}
-                className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer"
+                disabled={deletePhrase !== DELETE_CONFIRMATION_TEXT}
+                className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold cursor-pointer"
               >
                 Delete Account
               </button>
             </div>
           </div>
         </div>
+      )}
+      {logoutConfirmOpen && (
+        <LogoutConfirmationModal
+          onCancel={() => setLogoutConfirmOpen(false)}
+          onConfirm={handleConfirmLogout}
+        />
       )}
     </div>
   );

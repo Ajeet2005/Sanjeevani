@@ -11,6 +11,7 @@ import { useCart } from '../../context/CartContext.jsx';
 import { useCurrency } from '../../context/currencyStore.js';
 import ProductCard from '../../components/common/ProductCard.jsx';
 import HealthArticles from '../../components/common/HealthArticles.jsx';
+import WishlistHeartButton from '../../components/common/WishlistHeartButton.jsx';
 
 const FALLBACK_IMG =
   'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=600&auto=format&fit=crop&q=80';
@@ -115,6 +116,15 @@ function ProductDetailContent({ id }) {
                 onMouseLeave={() => setZoomActive(false)}
                 onMouseMove={handleImageMouseMove}
               >
+                {product.requiresPrescription && (
+                  <span className="absolute left-3 top-3 z-20 rounded-lg border border-amber-300 bg-amber-100 px-2.5 py-1 text-[10px] font-black text-amber-900">
+                    ℞ Rx Only
+                  </span>
+                )}
+                <WishlistHeartButton
+                  product={product}
+                  className="absolute right-3 top-3 z-20 h-10 w-10"
+                />
                 <img
                   src={currentImage}
                   alt={product.name}

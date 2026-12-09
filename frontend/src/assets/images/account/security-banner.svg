@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="360" viewBox="0 0 1440 360" fill="none">
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1440" y2="360" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F5F9FF"/>
+      <stop offset=".58" stop-color="#DFECFF"/>
+      <stop offset="1" stop-color="#B8D4FF"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="985" y1="106" x2="1263" y2="286" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E9F2FF"/>
+    </linearGradient>
+    <linearGradient id="shield" x1="1208" y1="49" x2="1374" y2="255" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5B9BFF"/>
+      <stop offset="1" stop-color="#1A56DB"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#background)" d="M0 0h1440v360H0z"/>
+  <circle cx="1300" cy="48" r="220" fill="#fff" fill-opacity=".26"/>
+  <circle cx="1124" cy="330" r="225" fill="#fff" fill-opacity=".27"/>
+  <path d="M0 282c247-72 486-9 704 19 281 36 492 10 736-76v135H0v-78Z" fill="#fff" fill-opacity=".4"/>
+  <ellipse cx="1150" cy="318" rx="214" ry="18" fill="#477FD2" fill-opacity=".15"/>
+  <g>
+    <rect x="968" y="96" width="311" height="204" rx="20" fill="#0C2D7F" fill-opacity=".14"/>
+    <rect x="959" y="86" width="311" height="204" rx="20" fill="#0C2D7F"/>
+    <rect x="970" y="97" width="289" height="176" rx="12" fill="url(#screen)"/>
+    <circle cx="1114" cy="284" r="3" fill="#A9CCFA"/>
+    <rect x="931" y="301" width="367" height="14" rx="7" fill="#8DB5EF"/>
+    <path d="M953 306h322" stroke="#DDEBFF" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="1001" cy="128" r="18" fill="#DBEAFE"/>
+    <path d="M992 132c0-6 4-11 9-11s9 5 9 11v4h-18v-4Z" fill="#1A56DB"/>
+    <circle cx="1001" cy="116" r="5" fill="#1A56DB"/>
+    <text x="1030" y="125" fill="#183B78" font-family="Arial,sans-serif" font-size="12" font-weight="700">Account security</text>
+    <text x="1030" y="141" fill="#6B7E9E" font-family="Arial,sans-serif" font-size="9">Your profile is protected</text>
+    <rect x="990" y="162" width="246" height="36" rx="10" fill="#fff"/>
+    <circle cx="1008" cy="180" r="8" fill="#E5F7F0"/>
+    <path d="m1004 180 3 3 5-6" stroke="#16A37A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="1024" y="184" fill="#315174" font-family="Arial,sans-serif" font-size="9" font-weight="700">Email verification</text>
+    <rect x="990" y="207" width="246" height="36" rx="10" fill="#fff"/>
+    <circle cx="1008" cy="225" r="8" fill="#E5F7F0"/>
+    <path d="m1004 225 3 3 5-6" stroke="#16A37A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="1024" y="229" fill="#315174" font-family="Arial,sans-serif" font-size="9" font-weight="700">Phone &amp; password controls</text>
+  </g>
+  <g>
+    <path d="M1321 45 1400 77v57c0 59-38 103-79 123-41-20-79-64-79-123V77l79-32Z" fill="#fff" fill-opacity=".7"/>
+    <path d="M1321 58 1387 85v49c0 49-31 86-66 105-35-19-66-56-66-105V85l66-27Z" fill="url(#shield)"/>
+    <path d="M1293 135v-13c0-16 12-29 28-29s28 13 28 29v13" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+    <rect x="1281" y="128" width="80" height="59" rx="13" fill="#fff"/>
+    <circle cx="1321" cy="153" r="8" fill="#1A56DB"/>
+    <path d="M1321 160v11" stroke="#1A56DB" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="1391" cy="78" r="15" fill="#16A37A"/>
+    <path d="m1384 78 5 5 9-11" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g fill="#1A56DB" fill-opacity=".34">
+    <circle cx="917" cy="100" r="7"/>
+    <circle cx="1303" cy="280" r="6"/>
+    <path d="M1370 242h10v10h10v10h-10v10h-10v-10h-10v-10h10v-10Z"/>
+  </g>
+</svg>

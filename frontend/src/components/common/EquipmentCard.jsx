@@ -9,6 +9,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useCurrency } from '../../context/currencyStore.js';
+import WishlistHeartButton from './WishlistHeartButton.jsx';
 
 export default function EquipmentCard({ item, className = '' }) {
   const { formatPrice } = useCurrency();
@@ -27,16 +28,22 @@ export default function EquipmentCard({ item, className = '' }) {
       </div>
 
       {/* Image Container */}
-      <div className="w-full h-40 rounded-2xl bg-white border border-gray-50 flex items-center justify-center p-2 overflow-hidden my-2 group-hover:scale-102 transition-transform duration-200 shadow-inner">
-        <img
-          src={item.image}
-          alt={item.name}
-          loading="lazy"
-          className="max-h-full max-w-full object-cover rounded-xl"
-          onError={(e) => {
-            e.target.onerror = null;
-            e.target.src = 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=400&auto=format&fit=crop&q=80';
-          }}
+      <div className="relative w-full h-40 my-2">
+        <div className="w-full h-full rounded-2xl bg-white border border-gray-50 flex items-center justify-center p-2 overflow-hidden group-hover:scale-102 transition-transform duration-200 shadow-inner">
+          <img
+            src={item.image}
+            alt={item.name}
+            loading="lazy"
+            className="max-h-full max-w-full object-cover rounded-xl"
+            onError={(e) => {
+              e.target.onerror = null;
+              e.target.src = 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=400&auto=format&fit=crop&q=80';
+            }}
+          />
+        </div>
+        <WishlistHeartButton
+          product={{ ...item, wishlistType: 'rental' }}
+          className="absolute right-2 top-2 z-10"
         />
       </div>
 

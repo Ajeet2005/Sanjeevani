@@ -1,14 +1,14 @@
 /*
  * ProfilePage.jsx — Personal Information (/account)
- * Features Image 2's soft blue healthcare banner with stethoscope visual,
- * verified email/phone badges, ticket-cut Personal Information card,
+ * Features a branded illustrated banner, verified email/phone badges,
+ * responsive Personal Information card,
  * and interactive Edit Profile modal with 6 preset avatars + custom photo upload.
  */
 import { useState, useRef } from 'react';
 import { useAccount } from '../../context/accountStore.js';
 import { PRESET_AVATARS } from '../../context/accountStore.js';
 import ProfileAvatar from '../../components/account/ProfileAvatar.jsx';
-import stethoscopeImg from '../../assets/images/preloader_stethoscope.png';
+import profileBannerImg from '../../assets/images/account/profile-banner.svg';
 
 export default function ProfilePage() {
   const { account, updateProfile, verifyContact } = useAccount();
@@ -103,43 +103,54 @@ export default function ProfilePage() {
         </div>
       )}
 
-      {/* ─── Hero Profile Banner (Image 2 Aesthetic + Stethoscope Visual) ─── */}
-      <section className="relative rounded-3xl border border-blue-100/80 shadow-xs overflow-hidden bg-gradient-to-br from-[#F0F7FF] via-[#E6F1FE] to-[#D8EAFE] p-5 sm:p-8">
-        {/* Faint medical cross watermark */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 100 100"
-          className="absolute right-28 sm:right-44 top-4 w-28 h-28 text-blue-300/35 pointer-events-none select-none"
-        >
-          <path
-            fill="currentColor"
-            d="M36 10h28v26h26v28H64v26H36V64H10V36h26V10z"
+      <section className="relative rounded-3xl border border-blue-100 shadow-xs overflow-hidden bg-white" aria-labelledby="profile-page-heading">
+        <div className="relative h-[180px] overflow-hidden bg-[var(--color-primary-50)]">
+          <img
+            src={profileBannerImg}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-cover"
           />
-        </svg>
+          <div className="absolute inset-0 bg-gradient-to-r from-white/50 via-white/10 to-transparent" aria-hidden="true" />
+          <div className="relative z-10 px-5 py-5 sm:px-7 sm:py-6">
+            <p className="text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.16em] text-[var(--color-primary)]">
+              Your account
+            </p>
+            <h1 id="profile-page-heading" className="mt-1 text-xl sm:text-2xl font-extrabold text-[#0C2D7F] font-[var(--font-heading)]">
+              Personal Information
+            </h1>
+            <p className="text-xs sm:text-sm text-gray-700 mt-0.5">
+              Your account details at a glance
+            </p>
+          </div>
+        </div>
 
-        {/* Stethoscope visual on bottom-right matching Image 2 */}
-        <img
-          src={stethoscopeImg}
-          alt=""
-          aria-hidden="true"
-          className="hidden sm:block absolute -right-4 bottom-0 w-44 md:w-52 opacity-85 pointer-events-none select-none drop-shadow-md"
-        />
-
-        {/* Top Row: Avatar, Name/Contacts, Edit Profile CTA */}
-        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-          <div className="flex items-center gap-4 sm:gap-5">
-            <div className="p-1 rounded-full bg-white shadow-md flex-shrink-0">
-              <ProfileAvatar avatar={profile.avatar} name={profile.fullName} className="w-20 h-20 sm:w-24 sm:h-24" />
+        <div className="relative px-5 pb-5 sm:px-7 sm:pb-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+            <div className="relative -mt-10 sm:-mt-12 w-fit flex-shrink-0">
+              <div className="rounded-full bg-white p-1 shadow-md ring-1 ring-blue-100">
+                <ProfileAvatar avatar={profile.avatar} name={profile.fullName} className="w-20 h-20 sm:w-24 sm:h-24" />
+              </div>
+              <button
+                type="button"
+                onClick={openEditModal}
+                aria-label="Change profile photo"
+                className="absolute bottom-1 right-0 w-8 h-8 rounded-full bg-[var(--color-primary)] text-white border-2 border-white shadow-sm flex items-center justify-center cursor-pointer hover:bg-[var(--color-primary-600)]"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.9} d="M3 7.5A1.5 1.5 0 014.5 6h2.379a1.5 1.5 0 001.06-.44l.622-.62A1.5 1.5 0 019.621 4.5h4.758a1.5 1.5 0 011.06.44l.622.62a1.5 1.5 0 001.06.44H19.5A1.5 1.5 0 0121 7.5v10a1.5 1.5 0 01-1.5 1.5h-15A1.5 1.5 0 013 17.5v-10z" />
+                  <circle cx="12" cy="12.5" r="3.25" strokeWidth={1.9} />
+                </svg>
+              </button>
             </div>
 
-            <div className="min-w-0">
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 font-[var(--font-heading)] truncate">
+            <div className="min-w-0 flex-1 sm:pb-1">
+              <h2 className="text-xl sm:text-2xl font-extrabold text-gray-900 font-[var(--font-heading)] truncate">
                 {profile.fullName}
-              </h1>
-
-              <div className="mt-1.5 space-y-1 text-xs sm:text-sm text-gray-600">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="truncate">{profile.email}</span>
+              </h2>
+              <div className="mt-2 flex flex-col gap-1.5 text-xs sm:text-sm text-gray-600">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="break-all">{profile.email}</span>
                   {profile.emailVerified ? (
                     <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-full">
                       ✓ Verified
@@ -154,8 +165,7 @@ export default function ProfilePage() {
                     </button>
                   )}
                 </div>
-
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span>{profile.phone}</span>
                   {profile.phoneVerified ? (
                     <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-full">
@@ -173,58 +183,54 @@ export default function ProfilePage() {
                 </div>
               </div>
             </div>
-          </div>
 
-          <button
-            type="button"
-            onClick={openEditModal}
-            className="self-start sm:self-center inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-600)] text-white text-xs sm:text-sm font-bold shadow-sm transition-colors cursor-pointer flex-shrink-0"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
-            </svg>
-            <span>Edit Profile</span>
-          </button>
+            <button
+              type="button"
+              onClick={openEditModal}
+              className="self-start sm:self-end inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-600)] text-white text-xs sm:text-sm font-bold shadow-sm transition-colors cursor-pointer flex-shrink-0 sm:mb-1"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+              </svg>
+              <span>Edit Profile</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 sm:p-6" aria-labelledby="personal-information-heading">
+        <div className="flex items-center justify-between gap-3 mb-5">
+          <h2 id="personal-information-heading" className="text-sm sm:text-base font-extrabold text-gray-900 font-[var(--font-heading)] flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-lg bg-[var(--color-primary-50)] text-[var(--color-primary)] flex items-center justify-center" aria-hidden="true">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+              </svg>
+            </span>
+            Personal Information
+          </h2>
+          <span className="text-[10px] sm:text-[11px] font-semibold text-gray-400">Customer Account</span>
         </div>
 
-        {/* Tucked White Personal Information Card with Perforated Cut Divider */}
-        <div className="relative z-10 mt-7 bg-white rounded-2xl border border-blue-100/90 shadow-xs p-5 sm:p-6">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-sm sm:text-base font-extrabold text-gray-900 font-[var(--font-heading)] flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[var(--color-primary)]" />
-              <span>Personal Information</span>
-            </h2>
-            <span className="text-[11px] font-semibold text-gray-400">Customer Account</span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="rounded-xl border border-gray-100 bg-gray-50/70 p-3.5">
+            <p className="text-[11px] font-semibold text-gray-500">Full Name</p>
+            <p className="text-xs sm:text-sm font-bold text-gray-900 mt-1">{profile.fullName}</p>
           </div>
-
-          {/* Perforated Cut Line matching Promo / Receipt Aesthetic */}
-          <div className="relative my-3.5 flex items-center" aria-hidden="true">
-            <span className="-ml-7 w-4 h-4 rounded-full bg-[#E8F2FE] border border-blue-100 flex-shrink-0" />
-            <div className="w-full border-t-2 border-dashed border-blue-100" />
-            <span className="-mr-7 w-4 h-4 rounded-full bg-[#E3EFFD] border border-blue-100 flex-shrink-0" />
+          <div className="rounded-xl border border-gray-100 bg-gray-50/70 p-3.5">
+            <p className="text-[11px] font-semibold text-gray-500">Date of Birth</p>
+            <p className="text-xs sm:text-sm font-bold text-gray-900 mt-1">{profile.dob || 'Not set'}</p>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 pt-1">
-            <div>
-              <p className="text-[11px] font-semibold text-gray-400">Full Name</p>
-              <p className="text-xs sm:text-sm font-bold text-gray-900 mt-0.5">{profile.fullName}</p>
-            </div>
-            <div>
-              <p className="text-[11px] font-semibold text-gray-400">Email Address</p>
-              <p className="text-xs sm:text-sm font-bold text-gray-900 mt-0.5 truncate">{profile.email}</p>
-            </div>
-            <div>
-              <p className="text-[11px] font-semibold text-gray-400">Phone Number</p>
-              <p className="text-xs sm:text-sm font-bold text-gray-900 mt-0.5">{profile.phone}</p>
-            </div>
-            <div>
-              <p className="text-[11px] font-semibold text-gray-400">Date of Birth</p>
-              <p className="text-xs sm:text-sm font-bold text-gray-900 mt-0.5">{profile.dob || 'Not set'}</p>
-            </div>
-            <div>
-              <p className="text-[11px] font-semibold text-gray-400">Gender</p>
-              <p className="text-xs sm:text-sm font-bold text-gray-900 mt-0.5">{profile.gender || 'Not set'}</p>
-            </div>
+          <div className="rounded-xl border border-gray-100 bg-gray-50/70 p-3.5">
+            <p className="text-[11px] font-semibold text-gray-500">Email Address</p>
+            <p className="text-xs sm:text-sm font-bold text-gray-900 mt-1 break-all">{profile.email}</p>
+          </div>
+          <div className="rounded-xl border border-gray-100 bg-gray-50/70 p-3.5">
+            <p className="text-[11px] font-semibold text-gray-500">Gender</p>
+            <p className="text-xs sm:text-sm font-bold text-gray-900 mt-1">{profile.gender || 'Not set'}</p>
+          </div>
+          <div className="rounded-xl border border-gray-100 bg-gray-50/70 p-3.5 sm:col-span-2">
+            <p className="text-[11px] font-semibold text-gray-500">Phone Number</p>
+            <p className="text-xs sm:text-sm font-bold text-gray-900 mt-1">{profile.phone}</p>
           </div>
         </div>
       </section>

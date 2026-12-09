@@ -5,6 +5,8 @@
 import { Link } from 'react-router-dom';
 import { useAccount } from '../../context/accountStore.js';
 import { useCurrency } from '../../context/currencyStore.js';
+import AccountSectionBanner from '../../components/account/AccountSectionBanner.jsx';
+import subscriptionBannerImg from '../../assets/images/account/subscription-banner.svg';
 
 export default function SubscriptionPage() {
   const { account, updateSubscriptionStatus } = useAccount();
@@ -15,14 +17,11 @@ export default function SubscriptionPage() {
 
   return (
     <div className="space-y-5">
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 sm:p-6">
-        <h1 className="text-xl sm:text-2xl font-extrabold text-gray-900 font-[var(--font-heading)]">
-          My Subscription
-        </h1>
-        <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-          Manage your Sanjeevani Plus membership benefits and renewal preferences.
-        </p>
-      </div>
+      <AccountSectionBanner
+        title="My Subscription"
+        description="Manage your Sanjeevani Plus membership benefits and renewal preferences."
+        image={subscriptionBannerImg}
+      />
 
       <div className="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 sm:p-6 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-gray-100">

@@ -3,8 +3,10 @@
  * Renders the recommended left sidebar navigation (matching reference layout)
  * and mobile horizontal tabs alongside the active account sub-page.
  */
+import { useState } from 'react';
 import { NavLink, Outlet, useNavigate, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/authStore.js';
+import LogoutConfirmationModal from './LogoutConfirmationModal.jsx';
 
 const ACCOUNT_NAV = [
   {
@@ -87,12 +89,17 @@ export default function AccountLayout() {
   const { isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }
 
   const handleLogout = () => {
+    setLogoutConfirmOpen(true);
+  };
+
+  const handleConfirmLogout = () => {
     logout();
     navigate('/');
   };
@@ -127,13 +134,16 @@ export default function AccountLayout() {
             onClick={handleLogout}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex-shrink-0 bg-white border border-red-200 text-red-600 hover:bg-red-50 cursor-pointer"
           >
+            <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.9} d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+            </svg>
             <span>Logout</span>
           </button>
         </nav>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Desktop Sidebar (Matching Image 1) */}
-          <aside className="hidden lg:block lg:col-span-3 bg-white rounded-2xl border border-gray-100 shadow-xs p-3 sticky top-24">
+          <aside className="hidden lg:block lg:col-span-3 bg-white rounded-2xl border border-gray-100 shadow-xs p-3 lg:sticky lg:top-24 self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
             <p className="px-3 pt-1 pb-2 text-[11px] font-extrabold uppercase tracking-wider text-gray-400">
               My Account
             </p>
@@ -177,6 +187,12 @@ export default function AccountLayout() {
           </div>
         </div>
       </div>
+      {logoutConfirmOpen && (
+        <LogoutConfirmationModal
+          onCancel={() => setLogoutConfirmOpen(false)}
+          onConfirm={handleConfirmLogout}
+        />
+      )}
     </div>
   );
 }

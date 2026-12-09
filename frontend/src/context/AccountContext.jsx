@@ -7,6 +7,7 @@ import { AccountContext } from './accountStore.js';
 import { useAuth } from './authStore.js';
 
 const ACCOUNT_STORAGE_KEY = 'sanjeevani_account_v1';
+const DEMO_VERIFICATION_MIGRATION_KEY = 'sanjeevani_demo_verification_v1';
 
 const DEFAULT_ACCOUNT_DATA = {
   profile: {
@@ -16,7 +17,7 @@ const DEFAULT_ACCOUNT_DATA = {
     dob: '15 Apr 1998',
     gender: 'Male',
     emailVerified: true,
-    phoneVerified: true,
+    phoneVerified: false,
     avatar: { type: 'preset', id: 'avatar-1', url: '' },
   },
   addresses: [
@@ -194,7 +195,33 @@ export function AccountProvider({ children }) {
   const [account, setAccount] = useState(() => {
     try {
       const saved = localStorage.getItem(ACCOUNT_STORAGE_KEY);
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const savedAccount = JSON.parse(saved);
+        const savedProfile = savedAccount.profile;
+        const isSeededAjeetProfile =
+          savedProfile?.fullName === 'Ajeet Thapa' &&
+          savedProfile?.email === 'ajeet.thapa@email.com' &&
+          savedProfile?.phone === '+977 9841234567';
+
+        if (
+          isSeededAjeetProfile &&
+          localStorage.getItem(DEMO_VERIFICATION_MIGRATION_KEY) !== 'complete'
+        ) {
+          try {
+            localStorage.setItem(DEMO_VERIFICATION_MIGRATION_KEY, 'complete');
+          } catch (error) {
+            console.warn('Could not save the demo verification migration marker.', error);
+          }
+          if (savedProfile.phoneVerified) {
+            return {
+              ...savedAccount,
+              profile: { ...savedProfile, phoneVerified: false },
+            };
+          }
+        }
+
+        return savedAccount;
+      }
     } catch {
       // Ignore storage parse error
     }

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="360" viewBox="0 0 1440 360" fill="none">
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1440" y2="360" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F5F9FF"/>
+      <stop offset=".58" stop-color="#DFECFF"/>
+      <stop offset="1" stop-color="#B8D4FF"/>
+    </linearGradient>
+    <linearGradient id="bag" x1="1040" y1="60" x2="1325" y2="306" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3B82F6"/>
+      <stop offset="1" stop-color="#1A56DB"/>
+    </linearGradient>
+    <linearGradient id="bottle" x1="930" y1="172" x2="1030" y2="319" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#D5E6FF"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#background)" d="M0 0h1440v360H0z"/>
+  <circle cx="1300" cy="50" r="205" fill="#fff" fill-opacity=".26"/>
+  <circle cx="1128" cy="324" r="222" fill="#fff" fill-opacity=".28"/>
+  <path d="M0 281c252-73 493-3 700 20 279 31 497 4 740-80v139H0v-79Z" fill="#fff" fill-opacity=".38"/>
+  <path d="M986 293h372" stroke="#1A56DB" stroke-opacity=".12" stroke-width="8" stroke-linecap="round"/>
+  <g opacity=".9">
+    <path d="M1072 95c0-39 31-70 70-70s70 31 70 70" stroke="#1A56DB" stroke-width="18" stroke-linecap="round"/>
+    <path d="M1046 102h195l28 204h-251l28-204Z" fill="url(#bag)"/>
+    <path d="M1046 102h195l28 204h-251l28-204Z" stroke="#0C2D7F" stroke-opacity=".12" stroke-width="4"/>
+    <path d="M1144 160c-16-22-52-12-52 17 0 28 52 59 52 59s52-31 52-59c0-29-36-39-52-17Z" fill="#fff"/>
+  </g>
+  <g>
+    <path d="M930 196h82v112h-82z" fill="url(#bottle)" stroke="#82B0F6" stroke-width="5"/>
+    <rect x="947" y="170" width="48" height="28" rx="7" fill="#1A56DB"/>
+    <path d="M940 230h62" stroke="#7FAAF0" stroke-width="8" stroke-linecap="round"/>
+    <path d="M947 254h48" stroke="#B1CCF5" stroke-width="7" stroke-linecap="round"/>
+  </g>
+  <g fill="#79A9ED">
+    <path d="M890 271c-29-34-27-67 4-91 4 33 2 62-4 91Z"/>
+    <path d="M895 275c31-32 58-35 80-10-28 15-54 18-80 10Z"/>
+    <path d="M1296 269c18-33 42-42 71-26-20 23-43 32-71 26Z"/>
+    <path d="M1300 270c-11-34-3-58 24-73 6 29-2 53-24 73Z"/>
+  </g>
+  <g fill="#1A56DB" fill-opacity=".55">
+    <circle cx="882" cy="108" r="10"/>
+    <circle cx="969" cy="94" r="7"/>
+    <circle cx="1346" cy="116" r="8"/>
+    <path d="M1300 36h12v12h12v12h-12v12h-12V60h-12V48h12V36Z"/>
+  </g>
+</svg>

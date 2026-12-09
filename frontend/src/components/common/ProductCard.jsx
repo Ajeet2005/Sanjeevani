@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useCart } from '../../context/CartContext.jsx';
 import { useCurrency } from '../../context/currencyStore.js';
+import WishlistHeartButton from './WishlistHeartButton.jsx';
 
 export default function ProductCard({ product, className = '' }) {
   const { addToCart } = useCart();
@@ -23,41 +24,47 @@ export default function ProductCard({ product, className = '' }) {
   return (
     <div className={`bg-white border border-gray-100 rounded-3xl p-4 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group relative select-none ${className || 'w-[240px] sm:w-[260px] flex-shrink-0'}`}>
 
-      {/* Top badges: Discount & Rx badge */}
-      <div className="flex items-center justify-between mb-2">
-        {product.discountPercent > 0 ? (
-          <span className="bg-emerald-50 text-emerald-700 text-[10px] font-black px-2 py-0.5 rounded-lg border border-emerald-200">
-            {product.discountPercent}% {t('actions.off')}
-          </span>
-        ) : <span />}
+      <div className="relative">
+        <div className="absolute left-2 right-2 top-2 z-10 flex items-center gap-1">
+          <div className="flex min-w-0 items-center gap-1">
+            {product.discountPercent > 0 && (
+              <span className="bg-emerald-50 text-emerald-700 text-[10px] font-black px-2 py-0.5 rounded-lg border border-emerald-200">
+                {product.discountPercent}% {t('actions.off')}
+              </span>
+            )}
 
-        {product.requiresPrescription && (
-          <span
-            className="bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-black px-2 py-0.5 rounded-lg tracking-wider flex items-center gap-1 shadow-xs"
-            title="Prescription Required"
-          >
-            <span>℞</span>
-            <span>{t('actions.rxOnly')}</span>
-          </span>
-        )}
+            {product.requiresPrescription && (
+              <span
+                className="bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-black px-2 py-0.5 rounded-lg tracking-wider flex items-center gap-1 shadow-xs"
+                title="Prescription Required"
+              >
+                <span>℞</span>
+                <span>{t('actions.rxOnly')}</span>
+              </span>
+            )}
+          </div>
+          <WishlistHeartButton
+            product={product}
+            className={product.requiresPrescription ? 'h-7 w-7' : 'ml-auto'}
+          />
+        </div>
+
+        <Link
+          to={`/product/${product.id}`}
+          className="w-full h-36 rounded-2xl bg-white border border-gray-50 flex items-center justify-center p-3 overflow-hidden my-1 shadow-inner group-hover:scale-105 transition-transform duration-300"
+        >
+          <img
+            src={product.image}
+            alt={product.name}
+            loading="lazy"
+            className="max-h-full max-w-full object-contain filter drop-shadow-sm"
+            onError={(e) => {
+              e.target.onerror = null;
+              e.target.src = 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=300&auto=format&fit=crop&q=80';
+            }}
+          />
+        </Link>
       </div>
-
-      {/* Clean White Isolated Image Container */}
-      <Link
-        to={`/product/${product.id}`}
-        className="w-full h-36 rounded-2xl bg-white border border-gray-50 flex items-center justify-center p-3 overflow-hidden my-1 shadow-inner group-hover:scale-105 transition-transform duration-300"
-      >
-        <img
-          src={product.image}
-          alt={product.name}
-          loading="lazy"
-          className="max-h-full max-w-full object-contain filter drop-shadow-sm"
-          onError={(e) => {
-            e.target.onerror = null;
-            e.target.src = 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=300&auto=format&fit=crop&q=80';
-          }}
-        />
-      </Link>
 
       {/* Product Details */}
       <div className="flex-1 flex flex-col justify-between mt-2">

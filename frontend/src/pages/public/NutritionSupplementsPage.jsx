@@ -10,6 +10,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../../context/CartContext.jsx';
+import WishlistHeartButton from '../../components/common/WishlistHeartButton.jsx';
 import {
   NUTRITION_PRODUCTS,
   NUTRITION_SUBCATEGORIES,
@@ -33,7 +34,6 @@ export default function NutritionSupplementsPage() {
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
   // ─── Interactive UI States ───
-  const [wishlist, setWishlist] = useState({});
   const [recentlyAddedId, setRecentlyAddedId] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
 
@@ -41,17 +41,6 @@ export default function NutritionSupplementsPage() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
-
-  // Handle wishlist toggle
-  const toggleWishlist = (id, e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setWishlist((prev) => {
-      const nextState = !prev[id];
-      showToast(nextState ? 'Added to your wishlist' : 'Removed from wishlist');
-      return { ...prev, [id]: nextState };
-    });
-  };
 
   // Handle add to cart with animated feedback
   const handleAddToCart = (product, e) => {
@@ -674,7 +663,6 @@ export default function NutritionSupplementsPage() {
             {filteredProducts.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
                 {filteredProducts.map((product) => {
-                  const isWishlisted = !!wishlist[product.id];
                   const isJustAdded = recentlyAddedId === product.id;
 
                   return (
@@ -693,6 +681,19 @@ export default function NutritionSupplementsPage() {
                             </span>
                           ) : null}
 
+                          {product.requiresPrescription && (
+                            <>
+                              <span className="bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-black px-2 py-0.5 rounded-lg">
+                                ℞ Rx Only
+                              </span>
+                              <WishlistHeartButton
+                                product={product}
+                                onToggle={(isAdded) => showToast(isAdded ? 'Added to your wishlist' : 'Removed from wishlist')}
+                                className="h-7 w-7"
+                              />
+                            </>
+                          )}
+
                           {product.discountPercent > 0 && (
                             <span className="bg-emerald-50 text-emerald-700 text-[10px] font-black px-1.5 py-0.5 rounded-md border border-emerald-100">
                               {product.discountPercent}% OFF
@@ -700,30 +701,13 @@ export default function NutritionSupplementsPage() {
                           )}
                         </div>
 
-                        {/* Wishlist Heart Icon Button */}
-                        <button
-                          type="button"
-                          onClick={(e) => toggleWishlist(product.id, e)}
-                          aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-                          className={`w-7 h-7 rounded-full flex items-center justify-center transition-all ${
-                            isWishlisted
-                              ? 'bg-red-50 text-red-500 scale-110'
-                              : 'text-gray-300 hover:text-red-500 hover:bg-gray-50'
-                          }`}
-                        >
-                          <svg
-                            className={`w-4 h-4 transition-transform ${isWishlisted ? 'fill-current' : 'fill-none'}`}
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-                            />
-                          </svg>
-                        </button>
+                        {!product.requiresPrescription && (
+                          <WishlistHeartButton
+                            product={product}
+                            onToggle={(isAdded) => showToast(isAdded ? 'Added to your wishlist' : 'Removed from wishlist')}
+                            className="ml-auto h-7 w-7"
+                          />
+                        )}
                       </div>
 
                       {/* Clean Product Image Container */}

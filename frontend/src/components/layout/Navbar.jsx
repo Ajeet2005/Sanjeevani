@@ -14,6 +14,7 @@ import { useCurrency } from '../../context/currencyStore.js';
 import { useAuth } from '../../context/authStore.js';
 import { useAccount } from '../../context/accountStore.js';
 import ProfileAvatar from '../account/ProfileAvatar.jsx';
+import LogoutConfirmationModal from '../account/LogoutConfirmationModal.jsx';
 import SearchBar from '../common/SearchBar.jsx';
 import LocationSelector from '../common/LocationSelector.jsx';
 import SanjeevaniLogo from '../common/SanjeevaniLogo.jsx';
@@ -56,6 +57,7 @@ export default function Navbar() {
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [prefsView, setPrefsView] = useState('main'); // 'main' | 'currency' | 'language'
   const [ariaOpen, setAriaOpen] = useState(false);
@@ -237,36 +239,18 @@ export default function Navbar() {
                       >
                         <span>My Profile</span>
                       </Link>
-                      <Link
-                        to="/account/orders"
-                        className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-[var(--color-primary)] transition-colors"
-                        onClick={() => setAccountOpen(false)}
-                      >
-                        <span>My Orders</span>
-                      </Link>
-                      <Link
-                        to="/account/rentals"
-                        className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-[var(--color-primary)] transition-colors"
-                        onClick={() => setAccountOpen(false)}
-                      >
-                        <span>My Rentals</span>
-                      </Link>
-                      <Link
-                        to="/account/wishlist"
-                        className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-[var(--color-primary)] transition-colors"
-                        onClick={() => setAccountOpen(false)}
-                      >
-                        <span>My Wishlist</span>
-                      </Link>
                       <div className="my-1 border-t border-gray-100" />
                       <button
                         type="button"
                         onClick={() => {
-                          logout();
                           setAccountOpen(false);
+                          setLogoutConfirmOpen(true);
                         }}
                         className="w-full text-left flex items-center gap-3 px-4 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
                       >
+                        <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.9} d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+                        </svg>
                         <span>Logout</span>
                       </button>
                     </div>
@@ -643,6 +627,15 @@ export default function Navbar() {
           </div>
         )}
       </nav>
+      {logoutConfirmOpen && (
+        <LogoutConfirmationModal
+          onCancel={() => setLogoutConfirmOpen(false)}
+          onConfirm={() => {
+            logout();
+            setLogoutConfirmOpen(false);
+          }}
+        />
+      )}
     </header>
   );
 }
