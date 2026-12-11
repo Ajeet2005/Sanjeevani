@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 /*
  * SanjeevaniLogo.jsx — Full brand logo (asymmetrical crossed bandages, wordmark, stethoscope swoosh & tagline)
  * Rendered in Sanjeevani's primary healthcare blue (#1A56DB) with transparent background.
@@ -105,6 +107,8 @@ export function CrossedBandagesMark({
 }
 
 export default function SanjeevaniLogo({ className = 'h-12 sm:h-14 w-auto' }) {
+  const maskId = `sanjeevani-back-bandage-mask-${useId().replace(/:/g, '')}`;
+
   return (
     <svg
       viewBox="0 0 410 115"
@@ -114,7 +118,7 @@ export default function SanjeevaniLogo({ className = 'h-12 sm:h-14 w-auto' }) {
       role="img"
       aria-label="Sanjeevani — Medicine and Equipments"
     >
-      <CrossedBandagesMark maskId="sanjeevani-back-bandage-mask" width={410} />
+      <CrossedBandagesMark maskId={maskId} width={410} />
 
       {/* ─── Wordmark: "Sanjeevani" ─── */}
       <text

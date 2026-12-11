@@ -5,9 +5,13 @@
 import { useState, useEffect, useCallback } from 'react';
 import { AccountContext } from './accountStore.js';
 import { useAuth } from './authStore.js';
+import { canCancelOrder } from '../utils/orderFlow.js';
 
 const ACCOUNT_STORAGE_KEY = 'sanjeevani_account_v1';
 const DEMO_VERIFICATION_MIGRATION_KEY = 'sanjeevani_demo_verification_v1';
+const DEMO_ORDER_DELIVERED_MIGRATION_KEY = 'sanjeevani_demo_order_delivered_v1';
+const DEMO_ORDER_SHIPPED_MIGRATION_KEY = 'sanjeevani_demo_order_shipped_v1';
+const DEMO_ORDER_SHIPPED_ID = 'ORD-2026-8390';
 
 const DEFAULT_ACCOUNT_DATA = {
   profile: {
@@ -46,13 +50,35 @@ const DEFAULT_ACCOUNT_DATA = {
     {
       id: 'ORD-2026-8412',
       date: 'Dec 06, 2026',
-      status: 'In Transit',
+      status: 'Delivered',
       paymentMethod: 'Khalti Digital Wallet',
       transactionId: 'KH-9928410',
       subtotal: 1090,
       deliveryFee: 150,
+      discount: 0,
       total: 1240,
       deliveryAddress: 'New Baneshwor, Ward 10, Kathmandu',
+      recipientName: 'Ajeet Thapa',
+      deliveryPhone: '+977 9841234567',
+      deliveryInstructions: 'Call upon arrival',
+      billingName: 'Ajeet Thapa',
+      billingPhone: '+977 9841234567',
+      billingAddress: 'New Baneshwor, Ward 10, Kathmandu',
+      expectedDeliveryDate: null,
+      actualDeliveryDate: 'Dec 07, 2026 · 11:00 AM',
+      trackingNumber: null,
+      deliveryPartner: null,
+      paymentStatus: 'Paid',
+      paymentDate: 'Dec 06, 2026 · 10:14 AM',
+      timeline: [
+        { key: 'placed', date: 'Dec 06, 2026', time: '10:12 AM', description: 'Your order was placed successfully.' },
+        { key: 'confirmed', date: 'Dec 06, 2026', time: '10:14 AM', description: 'Payment was confirmed and the order was accepted.' },
+        { key: 'processing', date: 'Dec 06, 2026', time: '11:05 AM', description: 'The items were prepared for dispatch.' },
+        { key: 'packed', date: 'Dec 06, 2026', time: '02:20 PM', description: 'The items were packed for delivery.' },
+        { key: 'shipped', date: 'Dec 07, 2026', time: '08:30 AM', description: 'The order was handed over for delivery.' },
+        { key: 'out-for-delivery', date: 'Dec 07, 2026', time: '10:10 AM', description: 'The order was out for delivery.' },
+        { key: 'delivered', date: 'Dec 07, 2026', time: '11:00 AM', description: 'The order was delivered to the recipient.' },
+      ],
       items: [
         {
           id: 'nutri-1',
@@ -67,19 +93,46 @@ const DEFAULT_ACCOUNT_DATA = {
           qty: 1,
           price: 370,
           image: 'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=300&auto=format&fit=crop&q=80',
+          status: 'Processing',
+          expectedDeliveryDate: 'Dec 12, 2026',
+          timeline: [
+            { key: 'placed', date: 'Dec 06, 2026', time: '10:12 AM', description: 'Your order was placed successfully.' },
+            { key: 'confirmed', date: 'Dec 06, 2026', time: '10:14 AM', description: 'Payment was confirmed and the order was accepted.' },
+            { key: 'processing', date: 'Dec 06, 2026', time: '11:05 AM', description: 'The vendor is preparing your order.' },
+          ],
         },
       ],
     },
     {
-      id: 'ORD-2026-8390',
+      id: DEMO_ORDER_SHIPPED_ID,
       date: 'Dec 07, 2026',
-      status: 'Processing',
+      status: 'In Transit',
       paymentMethod: 'Khalti Digital Wallet',
       transactionId: 'KH-9927104',
       subtotal: 680,
       deliveryFee: 150,
+      discount: 0,
       total: 830,
       deliveryAddress: 'New Baneshwor, Ward 10, Kathmandu',
+      recipientName: 'Ajeet Thapa',
+      deliveryPhone: '+977 9841234567',
+      deliveryInstructions: 'Call upon arrival',
+      billingName: 'Ajeet Thapa',
+      billingPhone: '+977 9841234567',
+      billingAddress: 'New Baneshwor, Ward 10, Kathmandu',
+      expectedDeliveryDate: 'Dec 12, 2026',
+      actualDeliveryDate: null,
+      trackingNumber: null,
+      deliveryPartner: null,
+      paymentStatus: 'Paid',
+      paymentDate: 'Dec 07, 2026 · 09:42 AM',
+      timeline: [
+        { key: 'placed', date: 'Dec 07, 2026', time: '09:40 AM', description: 'Your order was placed successfully.' },
+        { key: 'confirmed', date: 'Dec 07, 2026', time: '09:42 AM', description: 'Payment was confirmed and the order was accepted.' },
+        { key: 'processing', date: 'Dec 07, 2026', time: '11:15 AM', description: 'The vendor is preparing your order.' },
+        { key: 'packed', date: 'Dec 07, 2026', time: '02:20 PM', description: 'The order was packed and prepared for dispatch.' },
+        { key: 'shipped', date: 'Dec 08, 2026', time: '08:30 AM', description: 'The order was handed over for delivery.' },
+      ],
       items: [
         {
           id: 'med-2',
@@ -98,8 +151,30 @@ const DEFAULT_ACCOUNT_DATA = {
       transactionId: 'KH-9844120',
       subtotal: 1950,
       deliveryFee: 150,
+      discount: 0,
       total: 2100,
       deliveryAddress: 'Pulchowk, Ward 3, Lalitpur',
+      recipientName: 'Ajeet Thapa',
+      deliveryPhone: '+977 9841234567',
+      deliveryInstructions: 'Leave at reception desk',
+      billingName: 'Ajeet Thapa',
+      billingPhone: '+977 9841234567',
+      billingAddress: 'Pulchowk, Ward 3, Lalitpur',
+      expectedDeliveryDate: null,
+      actualDeliveryDate: 'Nov 23, 2026 · 03:15 PM',
+      trackingNumber: null,
+      deliveryPartner: null,
+      paymentStatus: 'Paid',
+      paymentDate: 'Nov 22, 2026 · 02:27 PM',
+      timeline: [
+        { key: 'placed', date: 'Nov 22, 2026', time: '02:25 PM', description: 'Your order was placed successfully.' },
+        { key: 'confirmed', date: 'Nov 22, 2026', time: '02:27 PM', description: 'Payment was confirmed and the order was accepted.' },
+        { key: 'processing', date: 'Nov 22, 2026', time: '03:10 PM', description: 'The items were prepared for dispatch.' },
+        { key: 'packed', date: 'Nov 22, 2026', time: '05:05 PM', description: 'The items were packed for delivery.' },
+        { key: 'shipped', date: 'Nov 23, 2026', time: '09:00 AM', description: 'The order was handed over for delivery.' },
+        { key: 'out-for-delivery', date: 'Nov 23, 2026', time: '01:30 PM', description: 'The order was out for delivery.' },
+        { key: 'delivered', date: 'Nov 23, 2026', time: '03:15 PM', description: 'The order was delivered to the recipient.' },
+      ],
       items: [
         {
           id: 'deal-1',
@@ -189,6 +264,46 @@ const DEFAULT_ACCOUNT_DATA = {
   },
 };
 
+const DEFAULT_ORDERS_BY_ID = new Map(DEFAULT_ACCOUNT_DATA.orders.map((order) => [order.id, order]));
+
+function hydrateSeededOrders(orders = []) {
+  return orders.map((order) => {
+    const defaults = DEFAULT_ORDERS_BY_ID.get(order.id);
+    if (!defaults) return order;
+
+    return {
+      ...defaults,
+      ...order,
+      discount: order.discount ?? defaults.discount,
+      recipientName: order.recipientName ?? defaults.recipientName,
+      deliveryPhone: order.deliveryPhone ?? defaults.deliveryPhone,
+      deliveryInstructions: order.deliveryInstructions ?? defaults.deliveryInstructions,
+      billingName: order.billingName ?? defaults.billingName,
+      billingPhone: order.billingPhone ?? defaults.billingPhone,
+      billingAddress: order.billingAddress ?? defaults.billingAddress,
+      expectedDeliveryDate: order.expectedDeliveryDate ?? defaults.expectedDeliveryDate,
+      actualDeliveryDate: order.actualDeliveryDate ?? defaults.actualDeliveryDate,
+      trackingNumber: order.trackingNumber ?? defaults.trackingNumber,
+      deliveryPartner: order.deliveryPartner ?? defaults.deliveryPartner,
+      paymentStatus: order.paymentStatus ?? defaults.paymentStatus,
+      paymentDate: order.paymentDate ?? defaults.paymentDate,
+      timeline: order.timeline?.length ? order.timeline : defaults.timeline,
+      items: order.items?.length
+        ? order.items.map((item) => {
+            const defaultItem = defaults.items.find((seededItem) => seededItem.id === item.id);
+            if (!defaultItem) return item;
+            return {
+              ...defaultItem,
+              ...item,
+              status: item.status ?? defaultItem.status,
+              timeline: item.timeline?.length ? item.timeline : defaultItem.timeline,
+            };
+          })
+        : defaults.items,
+    };
+  });
+}
+
 export function AccountProvider({ children }) {
   const { user, login, logout } = useAuth();
 
@@ -196,7 +311,11 @@ export function AccountProvider({ children }) {
     try {
       const saved = localStorage.getItem(ACCOUNT_STORAGE_KEY);
       if (saved) {
-        const savedAccount = JSON.parse(saved);
+        let savedAccount = JSON.parse(saved);
+        savedAccount = {
+          ...savedAccount,
+          orders: hydrateSeededOrders(savedAccount.orders),
+        };
         const savedProfile = savedAccount.profile;
         const isSeededAjeetProfile =
           savedProfile?.fullName === 'Ajeet Thapa' &&
@@ -213,10 +332,64 @@ export function AccountProvider({ children }) {
             console.warn('Could not save the demo verification migration marker.', error);
           }
           if (savedProfile.phoneVerified) {
-            return {
+            savedAccount = {
               ...savedAccount,
               profile: { ...savedProfile, phoneVerified: false },
             };
+          }
+        }
+
+        if (localStorage.getItem(DEMO_ORDER_DELIVERED_MIGRATION_KEY) !== 'complete') {
+          const seededInTransitOrder = savedAccount.orders?.some(
+            (order) => order.id === 'ORD-2026-8412' && order.status === 'In Transit'
+          );
+          if (seededInTransitOrder) {
+            savedAccount = {
+              ...savedAccount,
+              orders: savedAccount.orders.map((order) =>
+                order.id === 'ORD-2026-8412' && order.status === 'In Transit'
+                  ? { ...order, status: 'Delivered' }
+                  : order
+              ),
+            };
+          }
+          try {
+            localStorage.setItem(DEMO_ORDER_DELIVERED_MIGRATION_KEY, 'complete');
+          } catch (error) {
+            console.warn('Could not save the demo order migration marker.', error);
+          }
+        }
+
+        if (localStorage.getItem(DEMO_ORDER_SHIPPED_MIGRATION_KEY) !== 'complete') {
+          const shippedOrderDefaults = DEFAULT_ORDERS_BY_ID.get(DEMO_ORDER_SHIPPED_ID);
+          const seededProcessingOrder = savedAccount.orders?.some(
+            (order) => order.id === DEMO_ORDER_SHIPPED_ID && order.status === 'Processing'
+          );
+          if (shippedOrderDefaults && seededProcessingOrder) {
+            savedAccount = {
+              ...savedAccount,
+              orders: savedAccount.orders.map((order) => {
+                if (order.id !== DEMO_ORDER_SHIPPED_ID || order.status !== 'Processing') return order;
+
+                const timeline = order.timeline || [];
+                const shippedEvents = shippedOrderDefaults.timeline.filter(
+                  (event) => event.key === 'packed' || event.key === 'shipped'
+                );
+                return {
+                  ...order,
+                  status: 'In Transit',
+                  timeline: [
+                    ...timeline,
+                    ...shippedEvents.filter((event) => !timeline.some((existing) => existing.key === event.key)),
+                  ],
+                };
+              }),
+            };
+          }
+          try {
+            localStorage.setItem(DEMO_ORDER_SHIPPED_MIGRATION_KEY, 'complete');
+          } catch (error) {
+            console.warn('Could not save the shipped demo order migration marker.', error);
           }
         }
 
@@ -307,18 +480,47 @@ export function AccountProvider({ children }) {
     }));
   }, []);
 
-  const cancelOrder = useCallback((orderId) => {
+  const cancelOrder = useCallback((orderId, reason, itemId) => {
     setAccount((prev) => ({
       ...prev,
-      orders: prev.orders.map((ord) =>
-        ord.id === orderId && (ord.status === 'Processing' || ord.status === 'Confirmed')
-          ? { ...ord, status: 'Cancelled' }
-          : ord
-      ),
+      orders: prev.orders.map((ord) => {
+        if (ord.id !== orderId) return ord;
+
+        if (itemId) {
+          return {
+            ...ord,
+            items: ord.items.map((item) => {
+              if (item.id !== itemId || !canCancelOrder(ord, item)) return item;
+              const cancelledAt = new Date();
+              const paymentPaid = ord.paymentStatus === 'Paid';
+              return {
+                ...item,
+                status: 'Cancelled',
+                cancelledFromStatus: item.status || ord.status,
+                cancelReason: reason,
+                cancelledAt: cancelledAt.toISOString(),
+                refundAmount: paymentPaid ? item.price * item.qty : 0,
+                refundStatus: paymentPaid ? 'Pending review' : 'Not applicable',
+              };
+            }),
+          };
+        }
+
+        if (!canCancelOrder(ord)) return ord;
+        return {
+          ...ord,
+          status: 'Cancelled',
+          cancelledFromStatus: ord.status,
+          cancelReason: reason,
+          cancelledAt: new Date().toISOString(),
+          refundAmount: ord.paymentStatus === 'Paid' ? ord.total : 0,
+          refundStatus: ord.paymentStatus === 'Paid' ? 'Pending review' : 'Not applicable',
+        };
+      }),
     }));
   }, []);
 
-  const submitProductReview = useCallback((orderId, itemId, rating, comment) => {
+  const submitProductReview = useCallback((orderId, itemId, rating, comment, images = []) => {
     setAccount((prev) => ({
       ...prev,
       orders: prev.orders.map((ord) =>
@@ -327,7 +529,7 @@ export function AccountProvider({ children }) {
               ...ord,
               items: ord.items.map((item) =>
                 item.id === itemId
-                  ? { ...item, review: { rating, comment, date: 'Just now' } }
+                  ? { ...item, review: { rating, comment, images, date: 'Just now' } }
                   : item
               ),
             }

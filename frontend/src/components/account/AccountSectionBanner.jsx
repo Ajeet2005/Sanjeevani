@@ -5,7 +5,7 @@ export default function AccountSectionBanner({ title, description, image }) {
         src={image}
         alt=""
         aria-hidden="true"
-        className="absolute inset-0 h-full w-full object-cover"
+        className="absolute inset-0 h-full w-full object-cover object-right"
       />
       <div className="absolute inset-0 bg-gradient-to-r from-[#EFF6FF]/95 via-[#EFF6FF]/75 to-[#EFF6FF]/10" aria-hidden="true" />
       <div className="relative z-10 flex h-full items-center px-5 sm:px-8">

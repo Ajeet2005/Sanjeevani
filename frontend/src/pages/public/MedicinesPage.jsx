@@ -10,9 +10,10 @@
  */
 
 import { useState, useMemo, useEffect } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useCart } from '../../context/CartContext.jsx';
 import WishlistHeartButton from '../../components/common/WishlistHeartButton.jsx';
+import CategoryHeroBanner from '../../components/common/CategoryHeroBanner.jsx';
 import {
   MEDICINES,
   MEDICINE_CATEGORIES,
@@ -21,9 +22,48 @@ import {
   MEDICINE_TAGS,
 } from '../../data/medicines.js';
 
+const CATEGORY_PAGE_CONTENT = {
+  '/medicines': {
+    breadcrumb: 'Medicines (OTC & Rx)',
+    eyebrow: 'Trusted pharmacy partners',
+    title: 'Medicines (OTC & Rx)',
+    description: 'Browse everyday OTC essentials and prescription medicines from verified pharmacy partners.',
+    category: 'medicines',
+    ctaLabel: 'Browse medicines',
+  },
+  '/health-devices': {
+    breadcrumb: 'Health Devices',
+    eyebrow: 'Everyday monitoring essentials',
+    title: 'Health Devices',
+    description: 'Explore practical health-monitoring and daily-care devices for home use.',
+    category: 'devices',
+    ctaLabel: 'Explore devices',
+  },
+  '/healthcare': {
+    breadcrumb: 'Healthcare Essentials',
+    eyebrow: 'Care for everyday needs',
+    title: 'Healthcare Essentials',
+    description: 'Find useful personal-care and wellness supplies for your everyday routine.',
+    category: 'healthcare',
+    ctaLabel: 'Explore essentials',
+  },
+  '/offers': {
+    breadcrumb: 'Offers',
+    eyebrow: 'Sanjeevani marketplace offers',
+    title: 'Offers & Savings',
+    description: 'Browse current offers across medicines and healthcare essentials.',
+    category: 'offers',
+    ctaLabel: 'View offers',
+  },
+};
+
 export default function MedicinesPage() {
   const { addToCart } = useCart();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
+  const pageContent = CATEGORY_PAGE_CONTENT[location.pathname] || CATEGORY_PAGE_CONTENT['/medicines'];
+  const showHealthConcernCategories = location.pathname === '/medicines';
+  const recentlyViewedMedicine = MEDICINES.find((medicine) => medicine.id === 'med-1');
 
   // Read initial category from URL (e.g. from homepage 'Shop by Health Concern')
   const initialCategoryParam = searchParams.get('category');
@@ -449,12 +489,20 @@ export default function MedicinesPage() {
             <h6 className="text-xs font-bold text-slate-900 truncate">
               Metformin HCl 500mg
             </h6>
-            <div className="flex items-center justify-between mt-1">
-              <span className="text-xs font-black text-slate-900">Rs. 180.00</span>
-              <span className="text-[10px] text-amber-800 font-extrabold bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded">
-                Rx Only
+            <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px]">
+              <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-1.5 py-0.5 font-bold text-amber-600">
+                <span>★</span>
+                <span className="text-slate-800">{recentlyViewedMedicine?.rating}</span>
+                <span className="font-normal text-slate-400">({recentlyViewedMedicine?.reviewsCount})</span>
               </span>
+              {recentlyViewedMedicine?.requiresPrescription && (
+                <span className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-100 px-1.5 py-0.5 font-bold text-amber-900">
+                  <span>℞</span>
+                  <span>Rx Only</span>
+                </span>
+              )}
             </div>
+            <span className="mt-1 block text-xs font-black text-slate-900">Rs. 180.00</span>
           </div>
         </div>
       </div>
@@ -485,62 +533,61 @@ export default function MedicinesPage() {
             <li className="text-gray-300">›</li>
             <li className="text-gray-400">Categories</li>
             <li className="text-gray-300">›</li>
-            <li className="text-gray-900 font-semibold" aria-current="page">
-              Medicines (OTC & Rx)
-            </li>
+            <li className="text-gray-900 font-semibold" aria-current="page">{pageContent.breadcrumb}</li>
           </ol>
         </nav>
 
-        {/* Page Title & Horizontal Subcategories Pill Bar */}
-        <div className="mb-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 font-[var(--font-heading)]">
-                Medicines (OTC & Rx)
-              </h1>
-              <p className="text-xs sm:text-sm text-gray-500 mt-1">
-                Verified genuine pharmaceuticals, chronic treatments, and OTC remedies from licensed dispensaries
-              </p>
-            </div>
+        <CategoryHeroBanner
+          category={pageContent.category}
+          eyebrow={pageContent.eyebrow}
+          title={pageContent.title}
+          description={pageContent.description}
+          targetId="medicine-products"
+          ctaLabel={pageContent.ctaLabel}
+        />
 
-            {/* Mobile Filter Button */}
-            <div className="md:hidden flex items-center gap-2">
+        <div className="mb-6">
+          <div className="mb-2 flex items-center justify-between gap-3">
+            {showHealthConcernCategories && (
+              <h2 className="text-sm font-bold text-gray-900">Shop by health concern</h2>
+            )}
+            <div className={`md:hidden flex items-center gap-2 ${showHealthConcernCategories ? '' : 'ml-auto'}`}>
               <button
                 type="button"
                 onClick={() => setIsMobileFilterOpen(true)}
-                className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-xl text-xs font-bold text-gray-800 shadow-xs hover:border-[var(--color-primary)] transition-colors"
+                className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-xs font-bold text-gray-800 shadow-xs transition-colors hover:border-[var(--color-primary)]"
               >
-                <svg className="w-4 h-4 text-[var(--color-primary)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="h-4 w-4 text-[var(--color-primary)]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M7 12h10M10 18h4" />
                 </svg>
                 <span>Filters {hasActiveFilters && '(Active)'}</span>
               </button>
             </div>
           </div>
-
-          {/* Horizontal Subcategory Pill Bar (Health Concern categories from Image 1) */}
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
-            {MEDICINE_CATEGORIES.map((cat) => {
-              const isSelected =
-                cat.id === 'all'
-                  ? selectedCategories.length === 0
-                  : selectedCategories.includes(cat.id);
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => toggleCategory(cat.id)}
-                  className={`px-4 py-2 rounded-full text-xs whitespace-nowrap transition-all duration-200 cursor-pointer select-none ${
-                    isSelected
-                      ? 'bg-[var(--color-primary)] text-white font-bold shadow-xs'
-                      : 'bg-white text-gray-700 border border-gray-200 hover:border-gray-300 hover:bg-gray-50 font-medium'
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              );
-            })}
-          </div>
+          {showHealthConcernCategories && (
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+              {MEDICINE_CATEGORIES.map((cat) => {
+                const isSelected =
+                  cat.id === 'all'
+                    ? selectedCategories.length === 0
+                    : selectedCategories.includes(cat.id);
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => toggleCategory(cat.id)}
+                    className={`px-4 py-2 rounded-full text-xs whitespace-nowrap transition-all duration-200 cursor-pointer select-none ${
+                      isSelected
+                        ? 'bg-[var(--color-primary)] text-white font-bold shadow-xs'
+                        : 'bg-white text-gray-700 border border-gray-200 hover:border-gray-300 hover:bg-gray-50 font-medium'
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* ─── Main Content Area: Left Sticky Sidebar + Right 4-Column Grid ─── */}
@@ -594,7 +641,7 @@ export default function MedicinesPage() {
           )}
 
           {/* Right Product Grid Area */}
-          <main className="flex-1 w-full min-w-0">
+          <main id="medicine-products" className="flex-1 w-full min-w-0 scroll-mt-24">
             {/* Top Toolbar: Count & Sort */}
             <div className="bg-white border border-gray-100 rounded-2xl px-4 py-3 mb-5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
               <div className="flex items-center gap-2">
@@ -622,9 +669,9 @@ export default function MedicinesPage() {
               </div>
             </div>
 
-            {/* Products Grid: 4 items in a row on Desktop */}
+            {/* Match the supplements catalog: three products per row on wide screens */}
             {filteredMedicines.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3">
                 {filteredMedicines.map((medicine) => {
                   const isJustAdded = recentlyAddedId === medicine.id;
 
@@ -633,45 +680,19 @@ export default function MedicinesPage() {
                       key={medicine.id}
                       className="bg-white border border-gray-100 rounded-3xl p-3.5 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group relative select-none hover:-translate-y-0.5"
                     >
-                      {/* Top Badges & Wishlist Heart Button */}
-                      <div className="flex items-center justify-between gap-1 mb-1">
-                        <div className="flex items-center gap-1">
-                          {medicine.requiresPrescription ? (
-                            <span
-                              className="bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-black px-2 py-0.5 rounded-lg tracking-wider flex items-center gap-1 shadow-xs"
-                              title="Prescription Required"
-                            >
-                              <span>℞</span>
-                              <span>Rx Only</span>
-                            </span>
-                          ) : (
-                            <span className="bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-lg border border-emerald-100">
-                              OTC
-                            </span>
-                          )}
-
-                          {medicine.requiresPrescription && (
-                            <WishlistHeartButton
-                              product={medicine}
-                              onToggle={(isAdded) => showToast(isAdded ? 'Added to your wishlist' : 'Removed from wishlist')}
-                              className="h-7 w-7"
-                            />
-                          )}
-
+                      <div className="mb-1 flex min-h-8 items-center justify-between gap-2">
+                        <div className="flex min-w-0 flex-wrap items-center gap-1">
                           {medicine.discountPercent > 0 && (
-                            <span className="bg-emerald-50 text-emerald-700 text-[10px] font-black px-1.5 py-0.5 rounded-md border border-emerald-100">
+                            <span className="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-black text-emerald-700">
                               {medicine.discountPercent}% OFF
                             </span>
                           )}
                         </div>
-
-                        {!medicine.requiresPrescription && (
-                          <WishlistHeartButton
-                            product={medicine}
-                            onToggle={(isAdded) => showToast(isAdded ? 'Added to your wishlist' : 'Removed from wishlist')}
-                            className="ml-auto h-7 w-7"
-                          />
-                        )}
+                        <WishlistHeartButton
+                          product={medicine}
+                          onToggle={(isAdded) => showToast(isAdded ? 'Added to your wishlist' : 'Removed from wishlist')}
+                          className="h-7 w-7"
+                        />
                       </div>
 
                       {/* Clean Product Image Container */}
@@ -709,14 +730,21 @@ export default function MedicinesPage() {
                           <p className="text-[11px] text-gray-400 mt-0.5 truncate">{medicine.unit}</p>
                         </div>
 
-                        {/* Rating row */}
-                        <div className="mt-2.5 flex items-center justify-between text-[11px]">
+                        <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[11px]">
                           <div className="flex items-center gap-1 text-amber-500 font-bold bg-amber-50 px-2 py-0.5 rounded-md">
                             <span>★</span>
                             <span className="text-gray-800">{medicine.rating}</span>
                             <span className="text-gray-400 font-normal">({medicine.reviewsCount})</span>
                           </div>
-                          <span className="text-emerald-700 font-medium text-[10px]">{medicine.deliveryTime}</span>
+                          {medicine.requiresPrescription && (
+                            <span
+                              className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900"
+                              title="Prescription Required"
+                            >
+                              <span>℞</span>
+                              <span>Rx Only</span>
+                            </span>
+                          )}
                         </div>
 
                         {/* Price & Action Button */}
@@ -758,7 +786,9 @@ export default function MedicinesPage() {
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                                 </svg>
                               ) : (
-                                <span>+</span>
+                                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13 5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                                </svg>
                               )}
                             </button>
                           )}

@@ -17,8 +17,8 @@
   <circle cx="1288" cy="48" r="220" fill="#fff" fill-opacity=".26"/>
   <circle cx="1124" cy="330" r="225" fill="#fff" fill-opacity=".27"/>
   <path d="M0 282c247-72 486-9 704 19 281 36 492 10 736-76v135H0v-78Z" fill="#fff" fill-opacity=".4"/>
-  <ellipse cx="1145" cy="334" rx="162" ry="17" fill="#477FD2" fill-opacity=".16" filter="url(#shadow)"/>
-  <g>
+  <ellipse cx="1123" cy="322" rx="140" ry="14" fill="#477FD2" fill-opacity=".16" filter="url(#shadow)"/>
+  <g transform="translate(1123 182) scale(0.82) translate(-1123 -182)">
     <rect x="1016" y="20" width="214" height="323" rx="33" fill="#0C2D7F"/>
     <rect x="1026" y="31" width="194" height="301" rx="25" fill="#F8FBFF"/>
     <rect x="1088" y="39" width="70" height="8" rx="4" fill="#9BBBEA"/>

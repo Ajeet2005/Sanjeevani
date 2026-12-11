@@ -1,6 +1,6 @@
 /*
  * ProfilePage.jsx — Personal Information (/account)
- * Features a branded illustrated banner, verified email/phone badges,
+ * Features a branded illustrated banner and a consolidated verification badge,
  * responsive Personal Information card,
  * and interactive Edit Profile modal with 6 preset avatars + custom photo upload.
  */
@@ -11,7 +11,7 @@ import ProfileAvatar from '../../components/account/ProfileAvatar.jsx';
 import profileBannerImg from '../../assets/images/account/profile-banner.svg';
 
 export default function ProfilePage() {
-  const { account, updateProfile, verifyContact } = useAccount();
+  const { account, updateProfile } = useAccount();
   const { profile } = account;
 
   const [editOpen, setEditOpen] = useState(false);
@@ -131,56 +131,26 @@ export default function ProfilePage() {
               <div className="rounded-full bg-white p-1 shadow-md ring-1 ring-blue-100">
                 <ProfileAvatar avatar={profile.avatar} name={profile.fullName} className="w-20 h-20 sm:w-24 sm:h-24" />
               </div>
-              <button
-                type="button"
-                onClick={openEditModal}
-                aria-label="Change profile photo"
-                className="absolute bottom-1 right-0 w-8 h-8 rounded-full bg-[var(--color-primary)] text-white border-2 border-white shadow-sm flex items-center justify-center cursor-pointer hover:bg-[var(--color-primary-600)]"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.9} d="M3 7.5A1.5 1.5 0 014.5 6h2.379a1.5 1.5 0 001.06-.44l.622-.62A1.5 1.5 0 019.621 4.5h4.758a1.5 1.5 0 011.06.44l.622.62a1.5 1.5 0 001.06.44H19.5A1.5 1.5 0 0121 7.5v10a1.5 1.5 0 01-1.5 1.5h-15A1.5 1.5 0 013 17.5v-10z" />
-                  <circle cx="12" cy="12.5" r="3.25" strokeWidth={1.9} />
-                </svg>
-              </button>
             </div>
 
             <div className="min-w-0 flex-1 sm:pb-1">
-              <h2 className="text-xl sm:text-2xl font-extrabold text-gray-900 font-[var(--font-heading)] truncate">
-                {profile.fullName}
+              <h2 className="flex min-w-0 items-center gap-2 text-xl font-extrabold text-gray-900 font-[var(--font-heading)] sm:text-2xl">
+                <span className="truncate">{profile.fullName}</span>
+                {profile.emailVerified && profile.phoneVerified && (
+                  <span
+                    className="inline-flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] text-white"
+                    aria-label="Email and phone verified"
+                    title="Email and phone verified"
+                  >
+                    <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="m5 12 4 4L19 6" />
+                    </svg>
+                  </span>
+                )}
               </h2>
               <div className="mt-2 flex flex-col gap-1.5 text-xs sm:text-sm text-gray-600">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span className="break-all">{profile.email}</span>
-                  {profile.emailVerified ? (
-                    <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-full">
-                      ✓ Verified
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => verifyContact('email')}
-                      className="text-[11px] font-bold text-[var(--color-primary)] hover:underline cursor-pointer"
-                    >
-                      Verify Email
-                    </button>
-                  )}
-                </div>
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span>{profile.phone}</span>
-                  {profile.phoneVerified ? (
-                    <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-full">
-                      ✓ Verified
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => verifyContact('phone')}
-                      className="text-[11px] font-bold text-[var(--color-primary)] hover:underline cursor-pointer"
-                    >
-                      Verify Phone
-                    </button>
-                  )}
-                </div>
+                <span className="break-all">{profile.email}</span>
+                <span>{profile.phone}</span>
               </div>
             </div>
 

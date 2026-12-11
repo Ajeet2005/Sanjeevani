@@ -25,28 +25,15 @@ export default function ProductCard({ product, className = '' }) {
     <div className={`bg-white border border-gray-100 rounded-3xl p-4 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group relative select-none ${className || 'w-[240px] sm:w-[260px] flex-shrink-0'}`}>
 
       <div className="relative">
-        <div className="absolute left-2 right-2 top-2 z-10 flex items-center gap-1">
+        <div className="absolute left-2 right-2 top-2 z-10 flex min-h-8 items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-1">
             {product.discountPercent > 0 && (
-              <span className="bg-emerald-50 text-emerald-700 text-[10px] font-black px-2 py-0.5 rounded-lg border border-emerald-200">
+              <span className="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-black text-emerald-700">
                 {product.discountPercent}% {t('actions.off')}
               </span>
             )}
-
-            {product.requiresPrescription && (
-              <span
-                className="bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-black px-2 py-0.5 rounded-lg tracking-wider flex items-center gap-1 shadow-xs"
-                title="Prescription Required"
-              >
-                <span>℞</span>
-                <span>{t('actions.rxOnly')}</span>
-              </span>
-            )}
           </div>
-          <WishlistHeartButton
-            product={product}
-            className={product.requiresPrescription ? 'h-7 w-7' : 'ml-auto'}
-          />
+          <WishlistHeartButton product={product} className="h-7 w-7" />
         </div>
 
         <Link
@@ -82,14 +69,21 @@ export default function ProductCard({ product, className = '' }) {
           </p>
         </div>
 
-        {/* Rating & Delivery */}
-        <div className="mt-3 flex items-center justify-between text-[11px]">
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
           <div className="flex items-center gap-1 text-amber-500 font-bold bg-amber-50 px-2 py-0.5 rounded-md">
             <span>★</span>
             <span className="text-gray-800">{product.rating}</span>
             <span className="text-gray-400 font-normal">({product.reviewsCount})</span>
           </div>
-          <span className="text-emerald-700 font-medium text-[10px]">{product.deliveryTime}</span>
+          {product.requiresPrescription && (
+            <span
+              className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900"
+              title="Prescription Required"
+            >
+              <span>℞</span>
+              <span>{t('actions.rxOnly')}</span>
+            </span>
+          )}
         </div>
 
         {/* Price & Action button */}
@@ -119,8 +113,8 @@ export default function ProductCard({ product, className = '' }) {
               onClick={handleAdd}
               className="px-3 py-1.5 bg-[var(--color-primary)] hover:bg-blue-700 text-white font-extrabold text-[11px] rounded-xl shadow-xs transition-all flex items-center gap-1 active:scale-95"
             >
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
+              <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13 5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
               </svg>
               <span>{t('actions.add')}</span>
             </button>

@@ -1,361 +1,447 @@
 /*
  * OrdersPage.jsx — My Orders (/account/orders)
- * - Soft blue banner with parcel + checkmark visual (matching Image 6)
- * - Collapsed cards show Order ID, status pill, date, total, product thumbnails, and View Details
- * - Expanding reveals 4-step tracking (Order Placed -> Confirmed -> Out for Delivery -> Delivered),
- *   Khalti payment details, Cancel Order (when eligible), Write Review, and Download Invoice modal.
  */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAccount } from '../../context/accountStore.js';
 import { useCurrency } from '../../context/currencyStore.js';
-import OrderInvoiceModal from '../../components/account/OrderInvoiceModal.jsx';
+import CancelOrderDialog from '../../components/account/CancelOrderDialog.jsx';
+import InvoiceDownloadAction from '../../components/account/InvoiceDownloadAction.jsx';
+import OrderProgressSummary from '../../components/account/OrderProgressSummary.jsx';
+import ordersBannerImg from '../../assets/images/account/orders-banner.svg';
+import { downloadOrderDocument } from '../../utils/orderDocuments.js';
+import {
+  canCancelOrder,
+  getOrderContactDetails,
+  getOrderItemProgress,
+  getOrderItemStatus,
+  isOrderFullyDelivered,
+} from '../../utils/orderFlow.js';
 
-const STATUS_BADGE = {
-  Processing: 'bg-amber-50 text-amber-800 border-amber-200',
-  'In Transit': 'bg-blue-50 text-[var(--color-primary)] border-blue-200',
-  Delivered: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  Cancelled: 'bg-red-50 text-red-700 border-red-200',
-};
-
-const ORDER_STEPS = [
-  { key: 'Processing', label: 'Order Placed' },
-  { key: 'Confirmed', label: 'Confirmed' },
-  { key: 'In Transit', label: 'Out for Delivery' },
-  { key: 'Delivered', label: 'Delivered' },
+const ORDER_FILTERS = [
+  { key: 'all', label: 'All Orders' },
+  { key: 'delivered', label: 'Delivered' },
+  { key: 'processing', label: 'Processing' },
+  { key: 'cancelled', label: 'Cancelled' },
 ];
 
-function getStepIndex(status) {
-  if (status === 'Processing') return 0;
-  if (status === 'Confirmed') return 1;
-  if (status === 'In Transit') return 2;
-  if (status === 'Delivered') return 3;
-  return -1;
+function getFilteredOrders(orders, filter) {
+  if (filter === 'delivered') return orders.filter(isOrderFullyDelivered);
+  if (filter === 'processing') {
+    return orders.filter((order) =>
+      order.items?.some((item) => !['Delivered', 'Cancelled'].includes(getOrderItemStatus(order, item)))
+    );
+  }
+  if (filter === 'cancelled') {
+    return orders.filter((order) =>
+      order.status === 'Cancelled' ||
+      order.items?.some((item) => getOrderItemStatus(order, item) === 'Cancelled')
+    );
+  }
+  return orders;
+}
+
+function getSortedOrders(orders, sort) {
+  return [...orders].sort((a, b) => {
+    const dateDifference = Date.parse(b.date) - Date.parse(a.date);
+    if (sort === 'oldest') return -dateDifference;
+    if (sort === 'price-high') return b.total - a.total || dateDifference;
+    if (sort === 'price-low') return a.total - b.total || dateDifference;
+    return dateDifference;
+  });
+}
+
+function OrderItemCarousel({ items, activeIndex, onChange, formatPrice }) {
+  const touchStartX = useRef(null);
+  const itemCount = items.length;
+  const visibleIndex = Math.min(activeIndex, Math.max(itemCount - 1, 0));
+  const activeItem = items[visibleIndex];
+
+  const move = (offset) => {
+    onChange(Math.max(0, Math.min(visibleIndex + offset, itemCount - 1)));
+  };
+
+  const handleTouchEnd = (event) => {
+    const endX = event.changedTouches[0]?.clientX;
+    if (touchStartX.current === null || typeof endX !== 'number') return;
+
+    const distance = endX - touchStartX.current;
+    touchStartX.current = null;
+    if (Math.abs(distance) >= 40) move(distance < 0 ? 1 : -1);
+  };
+
+  const handleKeyDown = (event) => {
+    if (event.key === 'ArrowLeft' && visibleIndex > 0) {
+      event.preventDefault();
+      move(-1);
+    } else if (event.key === 'ArrowRight' && visibleIndex < itemCount - 1) {
+      event.preventDefault();
+      move(1);
+    }
+  };
+  return (
+    <div className="divide-y divide-gray-100 rounded-2xl border border-gray-100 bg-white">
+      <div
+        role="group"
+        aria-roledescription="carousel"
+        aria-label="Ordered products"
+        className="touch-pan-y"
+        onTouchStart={(event) => {
+          touchStartX.current = event.changedTouches[0]?.clientX ?? null;
+        }}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={() => {
+          touchStartX.current = null;
+        }}
+        onKeyDown={handleKeyDown}
+        tabIndex={0}
+      >
+        {activeItem ? (
+          <div
+            role="group"
+            aria-roledescription="slide"
+            aria-label={itemCount > 1 ? `Product ${visibleIndex + 1} of ${itemCount}: ${activeItem.name}` : activeItem.name}
+            aria-live="polite"
+            className="flex min-h-[82px] items-center gap-2 px-3 py-3 sm:gap-3 sm:px-4"
+          >
+            <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-xl border border-blue-50 bg-[#F6F9FF] p-1.5">
+              <img src={activeItem.image} alt="" className="max-h-full max-w-full object-contain" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="line-clamp-2 text-xs font-bold leading-5 text-gray-800 sm:text-sm">{activeItem.name}</p>
+              <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+                <p className="text-[10px] text-gray-500">Qty {activeItem.qty} · {formatPrice(activeItem.price)} each</p>
+              </div>
+            </div>
+            <div className="flex flex-shrink-0 flex-col items-end gap-1.5">
+              <p className="text-xs font-extrabold text-gray-900">{formatPrice(activeItem.price * activeItem.qty)}</p>
+              {itemCount > 1 && (
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    disabled={visibleIndex === 0}
+                    onClick={() => move(-1)}
+                    aria-label="Previous product"
+                    className="flex h-7 w-7 items-center justify-center rounded-full border border-blue-100 bg-white text-[var(--color-primary)] shadow-xs transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:border-gray-100 disabled:text-gray-300 disabled:shadow-none"
+                  >
+                    <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="m15 18-6-6 6-6" />
+                    </svg>
+                  </button>
+                  <span className="min-w-[34px] text-center text-[9px] font-bold tabular-nums text-gray-500">
+                    {visibleIndex + 1} of {itemCount}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={visibleIndex >= itemCount - 1}
+                    onClick={() => move(1)}
+                    aria-label="Next product"
+                    className="flex h-7 w-7 items-center justify-center rounded-full border border-blue-100 bg-white text-[var(--color-primary)] shadow-xs transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:border-gray-100 disabled:text-gray-300 disabled:shadow-none"
+                  >
+                    <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="m9 18 6-6-6-6" />
+                    </svg>
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="flex min-h-[82px] items-center px-4 text-xs text-gray-500">
+            Product details are unavailable.
+          </div>
+        )}
+      </div>
+    </div>
+  );
 }
 
 export default function OrdersPage() {
-  const { account, cancelOrder, submitProductReview } = useAccount();
+  const { account, cancelOrder } = useAccount();
   const { formatPrice } = useCurrency();
-  const { orders, profile } = account;
+  const { orders } = account;
+  const [activeFilter, setActiveFilter] = useState('all');
+  const [sortOrder, setSortOrder] = useState('latest');
+  const [documentNotice, setDocumentNotice] = useState('');
+  const [activeItemIndexes, setActiveItemIndexes] = useState({});
+  const [selectedCancellationOrderId, setSelectedCancellationOrderId] = useState('');
+  const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
+  const filteredOrders = getSortedOrders(getFilteredOrders(orders, activeFilter), sortOrder);
+  const selectedCancellationOrder = orders.find((order) => order.id === selectedCancellationOrderId);
+  const selectedCancellableItems = selectedCancellationOrder?.items.filter(
+    (item) => canCancelOrder(selectedCancellationOrder, item)
+  ) || [];
 
-  const [expandedId, setExpandedId] = useState(null);
-  const [invoiceOrder, setInvoiceOrder] = useState(null);
-  const [reviewTarget, setReviewTarget] = useState(null);
-  const [rating, setRating] = useState(5);
-  const [comment, setComment] = useState('');
+  const handleConfirmCancellation = (reason, itemIds) => {
+    if (!selectedCancellationOrder) return;
+    const requestedIds = new Set(itemIds);
+    const itemsToCancel = selectedCancellationOrder.items.filter(
+      (item) => requestedIds.has(item.id) && canCancelOrder(selectedCancellationOrder, item)
+    );
+    if (itemsToCancel.length === 0) {
+      setDocumentNotice('This order is no longer eligible for cancellation.');
+      setCancelDialogOpen(false);
+      setSelectedCancellationOrderId('');
+      return;
+    }
 
-  const handleReviewSubmit = (e) => {
-    e.preventDefault();
-    if (!reviewTarget || !comment.trim()) return;
-    submitProductReview(reviewTarget.orderId, reviewTarget.itemId, rating, comment.trim());
-    setReviewTarget(null);
-    setComment('');
-    setRating(5);
+    itemsToCancel.forEach((item) => cancelOrder(selectedCancellationOrder.id, reason, item.id));
+    setCancelDialogOpen(false);
+    setSelectedCancellationOrderId('');
+    setDocumentNotice(
+      itemsToCancel.length === 1
+        ? `Cancellation requested for ${itemsToCancel[0].name}.`
+        : `Cancellation requested for ${itemsToCancel.length} items in order ${selectedCancellationOrder.id}.`
+    );
+  };
+
+  const handleDownloadInvoice = (order, item) => {
+    if (!item || getOrderItemStatus(order, item) !== 'Delivered') return;
+    try {
+      const contactDetails = getOrderContactDetails(order, account);
+      const invoiceItems = isOrderFullyDelivered(order) ? order.items : [item];
+      downloadOrderDocument(order, {
+        fullName: contactDetails.billingName,
+        phone: contactDetails.billingPhone,
+      }, invoiceItems);
+      setDocumentNotice(
+        isOrderFullyDelivered(order)
+          ? `Invoice for ${order.id} downloaded.`
+          : `Partial invoice for ${item.name} downloaded.`
+      );
+    } catch (error) {
+      console.error('Could not generate the order invoice.', error);
+      setDocumentNotice('The invoice could not be generated. Please try again.');
+    }
   };
 
   return (
-    <div className="space-y-6">
-      {/* ─── My Orders Banner (Matching Image 6) ─── */}
-      <section className="relative rounded-3xl border border-blue-100/90 shadow-xs overflow-hidden bg-gradient-to-br from-[#F0F7FF] via-[#E6F1FE] to-[#D6E8FD] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-        <div className="max-w-lg relative z-10">
-          <h1 className="text-2xl sm:text-[28px] font-extrabold text-gray-900 font-[var(--font-heading)] tracking-tight">
-            My Orders
-          </h1>
-          <p className="text-xs sm:text-sm text-gray-600 mt-1.5 leading-relaxed">
-            Track medicine purchases, view Khalti payment receipts, and review delivered items.
-          </p>
-        </div>
-
-        {/* Right Parcel + Checkmark Visual */}
-        <div className="relative z-10 flex items-center gap-4 self-end sm:self-center">
-          <div className="relative w-24 h-20 rounded-2xl bg-amber-100/90 border border-amber-200/80 shadow-sm flex items-center justify-center">
-            <svg className="w-11 h-11 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-            </svg>
-            <span className="absolute -bottom-2 -right-2 w-9 h-9 rounded-full bg-[var(--color-primary)] text-white flex items-center justify-center shadow-md border-2 border-white">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-              </svg>
-            </span>
+    <div className="space-y-5 sm:space-y-6">
+      <section
+        className="relative h-[180px] overflow-hidden rounded-3xl border border-[#D5E2FB] bg-[#E8F0FF] shadow-sm sm:h-[190px]"
+        aria-labelledby="orders-page-heading"
+      >
+        <img src={ordersBannerImg} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#F5F8FF]/95 via-[#F0F5FF]/82 to-[#EAF1FF]/8" aria-hidden="true" />
+        <div className="relative z-10 flex h-full items-center px-5 sm:px-8">
+          <div className="min-w-0">
+            <div className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white/85 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-primary)]" aria-hidden="true" />
+              {orders.length} {orders.length === 1 ? 'order' : 'orders'}
+            </div>
+            <h1 id="orders-page-heading" className="mt-2 font-[var(--font-heading)] text-2xl font-extrabold text-[#0C2D7F] sm:text-[28px]">
+              My Orders
+            </h1>
+            <p className="mt-1 max-w-xs text-xs text-gray-700 sm:text-sm">
+              A clear view of every order, from checkout to arrival.
+            </p>
           </div>
         </div>
       </section>
 
+      {documentNotice && (
+        <p role="status" aria-live="polite" className="rounded-xl border border-blue-100 bg-blue-50 px-4 py-2.5 text-xs font-semibold text-blue-900">
+          {documentNotice}
+        </p>
+      )}
+
       {orders.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-dashed border-gray-300 p-10 text-center">
+        <div className="rounded-2xl border border-dashed border-gray-300 bg-white p-10 text-center">
           <p className="text-sm font-bold text-gray-800">No orders placed yet</p>
-          <p className="text-xs text-gray-500 mt-1 mb-4">
-            Browse genuine OTC and prescription medicines to place your first order.
-          </p>
-          <Link
-            to="/medicines"
-            className="inline-flex px-5 py-2.5 rounded-xl bg-[var(--color-primary)] text-white text-xs font-bold"
-          >
+          <p className="mb-4 mt-1 text-xs text-gray-500">Browse medicines and healthcare products to place your first order.</p>
+          <Link to="/medicines" className="inline-flex rounded-xl bg-[var(--color-primary)] px-5 py-2.5 text-xs font-bold text-white">
             Browse Medicines
           </Link>
         </div>
       ) : (
-        <div className="space-y-4">
-          {orders.map((order) => {
-            const isExpanded = expandedId === order.id;
-            const canCancel = order.status === 'Processing' || order.status === 'Confirmed';
-            const stepIndex = getStepIndex(order.status);
-
-            return (
-              <div
-                key={order.id}
-                className="bg-white rounded-2xl border border-gray-100 shadow-xs p-5 sm:p-6 transition-shadow hover:shadow-md"
-              >
-                {/* Collapsed Header Row (Matching Image 6) */}
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="text-sm sm:text-base font-extrabold text-gray-900 font-mono">
-                        #{order.id}
-                      </span>
-                      <span
-                        className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
-                          STATUS_BADGE[order.status] || 'bg-gray-100 text-gray-700 border-gray-200'
-                        }`}
-                      >
-                        {order.status}
-                      </span>
-                    </div>
-                    <p className="text-xs text-gray-500 mt-1">
-                      Placed on {order.date} · via Sanjeevani
-                    </p>
-                  </div>
-
-                  <p className="text-base sm:text-lg font-black text-gray-900 font-[var(--font-heading)]">
-                    {formatPrice(order.total)}
-                  </p>
-                </div>
-
-                {/* Thumbnail Strip + View Details Pill */}
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar">
-                    {order.items.map((item) => (
-                      <div
-                        key={item.id}
-                        className="w-14 h-14 rounded-xl bg-gray-50 border border-gray-100 p-1.5 flex items-center justify-center flex-shrink-0"
-                        title={item.name}
-                      >
-                        <img
-                          src={item.image}
-                          alt={item.name}
-                          className="max-h-full max-w-full object-contain rounded"
-                        />
-                      </div>
-                    ))}
-                  </div>
-
+        <>
+          <section className="flex flex-col gap-3 rounded-2xl border border-gray-100 bg-white p-3 shadow-xs sm:flex-row sm:items-center sm:justify-between sm:p-4">
+            <div className="-mx-1 flex min-w-0 items-center gap-1 overflow-x-auto px-1" role="group" aria-label="Filter orders by status">
+              {ORDER_FILTERS.map((filter) => {
+                const isActive = activeFilter === filter.key;
+                const count = getFilteredOrders(orders, filter.key).length;
+                return (
                   <button
+                    key={filter.key}
                     type="button"
-                    onClick={() => setExpandedId(isExpanded ? null : order.id)}
-                    className="px-4 py-2 rounded-full border border-blue-200 bg-white hover:bg-blue-50 text-xs font-bold text-[var(--color-primary)] transition-colors cursor-pointer"
-                  >
-                    {isExpanded ? 'Hide Details' : 'View Details'}
-                  </button>
-                </div>
-
-                {/* Expanded Section: 4-Step Tracker, Item Breakdown, Payment, Cancel & Download Invoice */}
-                {isExpanded && (
-                  <div className="mt-5 pt-5 border-t border-gray-100 space-y-5">
-                    {order.status !== 'Cancelled' && (
-                      <div>
-                        <p className="text-xs font-extrabold uppercase tracking-wider text-gray-400 mb-3">
-                          Order Progress
-                        </p>
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                          {ORDER_STEPS.map((step, idx) => {
-                            const reached = stepIndex >= idx;
-                            return (
-                              <div key={step.key} className="space-y-1.5">
-                                <div
-                                  className={`h-1.5 rounded-full transition-colors ${
-                                    reached ? 'bg-[var(--color-primary)]' : 'bg-gray-200'
-                                  }`}
-                                />
-                                <p
-                                  className={`text-[11px] font-bold flex items-center gap-1 ${
-                                    reached ? 'text-[var(--color-primary)]' : 'text-gray-400'
-                                  }`}
-                                >
-                                  {reached && <span>✓</span>}
-                                  <span>{step.label}</span>
-                                </p>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Detailed Items + Write Review */}
-                    <div className="divide-y divide-gray-100 rounded-2xl border border-gray-100 bg-gray-50/50 px-4">
-                      {order.items.map((item) => (
-                        <div
-                          key={item.id}
-                          className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                        >
-                          <div>
-                            <Link
-                              to={`/product/${item.id}`}
-                              className="text-xs sm:text-sm font-bold text-gray-900 hover:text-[var(--color-primary)]"
-                            >
-                              {item.name}
-                            </Link>
-                            <p className="text-[11px] text-gray-500 mt-0.5">
-                              Qty: {item.qty} × {formatPrice(item.price)} ={' '}
-                              <strong className="text-gray-800">{formatPrice(item.price * item.qty)}</strong>
-                            </p>
-                          </div>
-
-                          {order.status === 'Delivered' && (
-                            <div>
-                              {item.review ? (
-                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
-                                  ★ {item.review.rating}/5 Reviewed
-                                </span>
-                              ) : (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setReviewTarget({ orderId: order.id, itemId: item.id, name: item.name })
-                                  }
-                                  className="px-3 py-1.5 rounded-lg border border-blue-200 bg-white text-[11px] font-bold text-[var(--color-primary)] hover:bg-blue-50 cursor-pointer"
-                                >
-                                  Write Review
-                                </button>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* Payment, Address, Cancel & Download Invoice */}
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-blue-50/40 border border-blue-100 rounded-2xl p-4 text-xs">
-                      <div className="space-y-1">
-                        <p className="text-gray-700">
-                          <strong className="text-gray-900">Delivery To:</strong> {order.deliveryAddress}
-                        </p>
-                        <p className="text-gray-700">
-                          <strong className="text-gray-900">Payment:</strong> {order.paymentMethod} ({order.transactionId})
-                        </p>
-                        <p className="text-gray-700">
-                          <strong className="text-gray-900">Summary:</strong> Subtotal {formatPrice(order.subtotal)} + Delivery {formatPrice(order.deliveryFee)} ={' '}
-                          <strong className="text-gray-900">{formatPrice(order.total)}</strong>
-                        </p>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-2.5 flex-shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => setInvoiceOrder(order)}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-600)] text-white text-xs font-bold shadow-xs cursor-pointer"
-                        >
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                          </svg>
-                          <span>Download Invoice</span>
-                        </button>
-
-                        {canCancel && (
-                          <button
-                            type="button"
-                            onClick={() => cancelOrder(order.id)}
-                            className="px-4 py-2 rounded-xl border border-red-200 bg-white text-red-600 hover:bg-red-50 text-xs font-bold cursor-pointer"
-                          >
-                            Cancel Order
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Handwritten-Style Pharmacy Invoice Modal */}
-      <OrderInvoiceModal
-        order={invoiceOrder}
-        customer={profile}
-        onClose={() => setInvoiceOrder(null)}
-      />
-
-      {/* Product Review Modal */}
-      {reviewTarget && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/35 backdrop-blur-xs"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Review Product"
-        >
-          <form
-            onSubmit={handleReviewSubmit}
-            className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-gray-100 p-6 space-y-4"
-          >
-            <h2 className="text-base font-extrabold text-gray-900 font-[var(--font-heading)]">
-              Review Purchased Product
-            </h2>
-            <p className="text-xs text-gray-500">{reviewTarget.name}</p>
-
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 mb-1.5">Rating</label>
-              <div className="flex items-center gap-1.5">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <button
-                    key={star}
-                    type="button"
-                    onClick={() => setRating(star)}
-                    className={`text-xl cursor-pointer ${
-                      star <= rating ? 'text-amber-500' : 'text-gray-300'
+                    aria-pressed={isActive}
+                    onClick={() => {
+                      setActiveFilter(filter.key);
+                      setSelectedCancellationOrderId('');
+                      setCancelDialogOpen(false);
+                    }}
+                    className={`inline-flex flex-shrink-0 items-center gap-1.5 border-b-2 px-2.5 py-2 text-[11px] font-bold transition-colors sm:px-3 sm:text-xs ${
+                      isActive
+                        ? 'border-[var(--color-primary)] text-[var(--color-primary)]'
+                        : 'border-transparent text-gray-500 hover:text-gray-800'
                     }`}
-                    aria-label={`${star} stars`}
                   >
-                    ★
+                    {filter.label}
+                    <span className={`rounded-full px-1.5 py-0.5 text-[9px] ${isActive ? 'bg-blue-100 text-[var(--color-primary)]' : 'bg-gray-100 text-gray-500'}`}>
+                      {count}
+                    </span>
                   </button>
-                ))}
-              </div>
+                );
+              })}
             </div>
 
-            <div>
-              <label htmlFor="ord-rev-text" className="block text-xs font-semibold text-gray-700 mb-1">
-                Your Review
-              </label>
-              <textarea
-                id="ord-rev-text"
-                rows={3}
-                value={comment}
-                onChange={(e) => setComment(e.target.value)}
-                placeholder="Share your experience with packaging and delivery..."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-900 focus:border-[var(--color-primary)] focus:outline-none"
-                required
-              />
-            </div>
+            <label className="flex flex-shrink-0 items-center gap-2 text-xs font-semibold text-gray-500">
+              <span>Sort by</span>
+              <select
+                value={sortOrder}
+                onChange={(event) => setSortOrder(event.target.value)}
+                className="min-w-[145px] rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-bold text-gray-700 outline-none focus:border-[var(--color-primary)]"
+              >
+                <option value="latest">Latest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="price-high">Total: high to low</option>
+                <option value="price-low">Total: low to high</option>
+              </select>
+            </label>
+          </section>
 
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setReviewTarget(null)}
-                className="px-4 py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-600 cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="px-5 py-2 rounded-xl bg-[var(--color-primary)] text-white text-xs font-bold cursor-pointer"
-              >
-                Submit Review
-              </button>
+          {filteredOrders.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-gray-300 bg-white p-10 text-center">
+              <p className="text-sm font-bold text-gray-800">
+                No {ORDER_FILTERS.find((filter) => filter.key === activeFilter)?.label.toLowerCase()} yet
+              </p>
+              <p className="mt-1 text-xs text-gray-500">Orders in this category will appear here.</p>
             </div>
-          </form>
-        </div>
+          ) : (
+            <div className="space-y-4">
+              {filteredOrders.map((order) => {
+                const activeIndex = Math.min(activeItemIndexes[order.id] ?? 0, Math.max(order.items.length - 1, 0));
+                const selectedItem = order.items[activeIndex];
+                const selectedOrder = getOrderItemProgress(order, selectedItem);
+                const invoiceAvailable = Boolean(selectedItem && getOrderItemStatus(order, selectedItem) === 'Delivered');
+                const cancellableItems = order.items.filter((item) => canCancelOrder(order, item));
+                const isSelectedForCancellation = selectedCancellationOrderId === order.id;
+                const canStartCancellation = orders.length === 1 || isSelectedForCancellation;
+                return (
+                  <article key={order.id} className="grid items-stretch gap-3 lg:grid-cols-[232px_minmax(0,1fr)]">
+                    <aside className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#1A56DB] via-[#174BBC] to-[#0C2D7F] p-4 text-white shadow-sm sm:p-5">
+                        <span className="absolute -right-8 -top-8 h-28 w-28 rounded-full border-[16px] border-white/10" aria-hidden="true" />
+                        <div className="relative z-10">
+                          {orders.length > 1 && cancellableItems.length > 0 && (
+                            <label className={`mb-3 flex cursor-pointer items-start gap-2.5 rounded-xl border px-2.5 py-2 text-[10px] transition-colors ${
+                              isSelectedForCancellation ? 'border-white/70 bg-white/20' : 'border-white/25 bg-white/10 hover:bg-white/15'
+                            }`}>
+                              <input
+                                type="checkbox"
+                                checked={isSelectedForCancellation}
+                                onChange={() => setSelectedCancellationOrderId(isSelectedForCancellation ? '' : order.id)}
+                                aria-label={`Select order ${order.id} for cancellation`}
+                                className="mt-0.5 h-4 w-4 flex-shrink-0 accent-white"
+                              />
+                              <span>
+                                <span className="block font-bold">Select this order</span>
+                                <span className="mt-0.5 block text-[9px] text-blue-100">Choose items to cancel</span>
+                              </span>
+                            </label>
+                          )}
+                          {cancellableItems.length > 0 && canStartCancellation && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedCancellationOrderId(order.id);
+                                setCancelDialogOpen(true);
+                              }}
+                              className="mb-3 inline-flex min-h-9 w-full items-center justify-center gap-2 rounded-lg border border-white/80 bg-white px-3 py-2 text-[10px] font-extrabold text-red-600 transition-colors hover:bg-red-50"
+                            >
+                              <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 9l6 6m0-6-6 6m12-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                              </svg>
+                              Cancel Order
+                            </button>
+                          )}
+                          <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-blue-100">Order reference</p>
+                          <h2 className="mt-1 whitespace-nowrap font-[var(--font-heading)] text-[13px] font-extrabold tracking-tight sm:text-sm">#{order.id}</h2>
+                          <p className="mt-1 text-[10px] text-blue-100">Placed {order.date}</p>
+                          <div className="mt-3 border-t border-white/20 pt-3">
+                            <p className="text-[9px] font-bold uppercase tracking-wider text-blue-100">Total Amount</p>
+                            <p className="mt-1 font-[var(--font-heading)] text-2xl font-black">{formatPrice(order.total)}</p>
+                          </div>
+                          <div className="mt-4">
+                            <InvoiceDownloadAction
+                              available={invoiceAvailable}
+                              onClick={() => handleDownloadInvoice(order, selectedItem)}
+                              unavailableMessage="Available after this product has been delivered."
+                              className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border px-3 py-2 text-[11px] font-bold transition-colors"
+                              availableClassName="border-white bg-white text-[var(--color-primary)] hover:bg-blue-50"
+                              disabledClassName="cursor-not-allowed border-white/35 bg-white/25 text-blue-50/75"
+                            >
+                              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0-4-4m4 4V4" />
+                              </svg>
+                              Download Invoice
+                            </InvoiceDownloadAction>
+                          </div>
+                        </div>
+                    </aside>
+
+                    <div className="min-w-0 space-y-4 rounded-2xl border border-blue-100 bg-white p-4 shadow-sm sm:p-5 lg:p-6">
+                        <OrderProgressSummary order={selectedOrder} itemId={selectedItem?.id} />
+
+                        <section aria-labelledby={`items-heading-${order.id}`}>
+                          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex min-w-0 items-center gap-2">
+                              <h3 id={`items-heading-${order.id}`} className="font-[var(--font-heading)] text-sm font-extrabold text-gray-900">
+                                Items in Your Order
+                              </h3>
+                              <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[9px] font-bold text-blue-800">
+                                {order.items.length} {order.items.length === 1 ? 'item' : 'items'}
+                              </span>
+                            </div>
+                            <Link
+                              to={`/orders/${encodeURIComponent(order.id)}${selectedItem ? `?item=${encodeURIComponent(selectedItem.id)}` : ''}`}
+                              className="inline-flex min-h-8 flex-shrink-0 items-center gap-1.5 rounded-lg bg-[var(--color-primary)] px-3 py-1.5 text-[10px] font-bold text-white shadow-xs transition-colors hover:bg-[var(--color-primary-600)]"
+                            >
+                              View Details
+                              <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 12h14m-6-6 6 6-6 6" />
+                              </svg>
+                            </Link>
+                          </div>
+                          <OrderItemCarousel
+                            items={order.items}
+                            activeIndex={activeIndex}
+                            onChange={(index) => setActiveItemIndexes((current) => ({ ...current, [order.id]: index }))}
+                            formatPrice={formatPrice}
+                          />
+                        </section>
+                        {selectedOrder.status === 'Cancelled' && (
+                          <div className="rounded-xl border border-red-100 bg-red-50/80 px-3.5 py-3 text-xs text-red-800">
+                            <p className="font-bold">Cancellation requested</p>
+                            {selectedOrder.cancelReason && <p className="mt-1">Reason: {selectedOrder.cancelReason}</p>}
+                            {selectedOrder.refundAmount > 0 && (
+                              <p className="mt-1">
+                                Refund due: {formatPrice(selectedOrder.refundAmount)} · {selectedOrder.refundStatus || 'Pending review'}
+                              </p>
+                            )}
+                          </div>
+                        )}
+
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </>
       )}
+
+      {cancelDialogOpen && selectedCancellationOrder && selectedCancellableItems.length > 0 && (
+        <CancelOrderDialog
+          order={selectedCancellationOrder}
+          items={selectedCancellationOrder.items}
+          onClose={() => {
+            setCancelDialogOpen(false);
+            setSelectedCancellationOrderId('');
+          }}
+          onConfirm={handleConfirmCancellation}
+        />
+      )}
+
     </div>
   );
 }

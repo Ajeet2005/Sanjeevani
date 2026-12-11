@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="360" viewBox="0 0 1440 360" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="20" x2="1440" y2="350" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F5F8FF"/>
+      <stop offset=".55" stop-color="#E8F0FF"/>
+      <stop offset="1" stop-color="#D8E6FC"/>
+    </linearGradient>
+    <linearGradient id="road" x1="785" y1="330" x2="1440" y2="280" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D8E6FC"/>
+      <stop offset="1" stop-color="#C5D8F4"/>
+    </linearGradient>
+    <linearGradient id="van" x1="886" y1="200" x2="1125" y2="301" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#347BEA"/>
+      <stop offset="1" stop-color="#1A56DB"/>
+    </linearGradient>
+    <linearGradient id="window" x1="1055" y1="221" x2="1105" y2="260" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F9FCFF"/>
+      <stop offset="1" stop-color="#C9E1FF"/>
+    </linearGradient>
+    <radialGradient id="sky-glow" cx="0" cy="0" r="1" gradientTransform="matrix(360 0 0 210 1130 115)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1440v360H0z"/>
+  <path fill="url(#sky-glow)" d="M780 0h660v360H780z"/>
+  <circle cx="1275" cy="132" r="164" fill="#fff" fill-opacity=".24"/>
+  <path d="M0 274c244-54 426-8 613 28 244 47 500 9 827-81v139H0v-86Z" fill="#fff" fill-opacity=".64"/>
+  <path d="M728 330c116-48 233-73 354-70 123 3 231 48 358 25v75H728v-30Z" fill="url(#road)"/>
+  <path d="M804 331c154-43 295-53 430-28 68 13 130 27 206 20" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 15" opacity=".8"/>
+
+  <g transform="translate(80 0)">
+  <path d="M906 270v-73c0-9 7-16 16-16h124c12 0 23 5 31 14l39 43v32H906Z" fill="url(#van)"/>
+  <path d="M1046 181h8c12 0 23 5 31 14l39 43h-78v-57Z" fill="#2368D6"/>
+  <path d="M1060 192h-2v43h59l-31-34c-6-6-15-9-26-9Z" fill="url(#window)"/>
+  <path d="M1068 249h54" stroke="#8DB7EF" stroke-width="4" stroke-linecap="round"/>
+  <path d="M906 263h212" stroke="#0C3C9C" stroke-opacity=".28" stroke-width="4"/>
+  <rect x="931" y="194" width="93" height="55" rx="8" fill="#F8FBFF"/>
+  <rect x="931" y="194" width="93" height="8" rx="4" fill="#BCD5FB"/>
+  <path d="M977 209c-7-8-20-4-20 6 0 12 20 24 20 24s20-12 20-24c0-10-13-14-20-6Z" fill="#1A56DB"/>
+  <path d="M977 214v11m-5.5-5.5h11" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M1011 211h-9m9 8h-9m9 8h-9" stroke="#9EBBE9" stroke-width="2" stroke-linecap="round"/>
+  <path d="M1092 241h10" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="951" cy="270" r="18" fill="#123E91"/>
+  <circle cx="951" cy="270" r="8" fill="#EAF2FF"/>
+  <circle cx="1080" cy="270" r="18" fill="#123E91"/>
+  <circle cx="1080" cy="270" r="8" fill="#EAF2FF"/>
+  </g>
+
+  <g transform="translate(40 0)" opacity=".95">
+    <path d="M1213 277v-80" stroke="#7899D0" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="1186" cy="204" r="26" fill="#BDD0F0"/>
+    <circle cx="1220" cy="181" r="30" fill="#A6C0EA"/>
+    <circle cx="1243" cy="212" r="23" fill="#D1DFF6"/>
+    <path d="M1300 280v-59" stroke="#7899D0" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="1282" cy="226" r="20" fill="#C5D6F1"/>
+    <circle cx="1307" cy="207" r="23" fill="#AFC6EC"/>
+    <circle cx="1329" cy="231" r="17" fill="#DBE6F8"/>
+    <path d="M1190 282h74m-79 9h105m28-10h48" stroke="#7899D0" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <path d="M747 257c26-20 52-20 78 0m-58 21c22-14 40-14 61 0" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".74"/>
+  <path d="M768 248c12-14 31-15 44-1" stroke="#AAC5EF" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+  <circle cx="1158" cy="98" r="5" fill="#1A56DB" fill-opacity=".22"/>
+  <circle cx="1374" cy="151" r="7" fill="#6F91D5" fill-opacity=".35"/>
+  <path d="M800 78h12v12h12v12h-12v12h-12v-12h-12V90h12V78Z" fill="#1A56DB" fill-opacity=".1"/>
+</svg>

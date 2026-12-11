@@ -66,6 +66,7 @@ function ProductDetailContent({ id }) {
   const currentImage = gallery[selectedImageIdx] || gallery[0] || FALLBACK_IMG;
   const reviews = getProductReviews(product);
   const relatedProducts = getRelatedProducts(product, 4);
+  const isOutOfStock = product.inStock === false || product.stock === 0 || product.stockQuantity === 0;
 
   const handleImageMouseMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -121,24 +122,22 @@ function ProductDetailContent({ id }) {
                     ℞ Rx Only
                   </span>
                 )}
-                <WishlistHeartButton
-                  product={product}
-                  className="absolute right-3 top-3 z-20 h-10 w-10"
-                />
-                <img
-                  src={currentImage}
-                  alt={product.name}
-                  style={{
-                    transformOrigin: `${zoomPos.x}% ${zoomPos.y}%`,
-                  }}
-                  className={`max-h-full max-w-full object-contain rounded-xl transition-transform duration-200 ${
-                    zoomActive ? 'scale-150 lg:scale-100' : 'scale-100'
-                  }`}
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.src = FALLBACK_IMG;
-                  }}
-                />
+                <div className="flex h-full w-full items-center justify-center">
+                  <img
+                    src={currentImage}
+                    alt={product.name}
+                    style={{
+                      transformOrigin: `${zoomPos.x}% ${zoomPos.y}%`,
+                    }}
+                    className={`max-h-full max-w-full object-contain rounded-xl transition-transform duration-200 ${
+                      zoomActive ? 'scale-150 lg:scale-100' : 'scale-100'
+                    }`}
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      e.target.src = FALLBACK_IMG;
+                    }}
+                  />
+                </div>
 
                 {/* Desktop Daraz-style lens box following cursor */}
                 {zoomActive && (
@@ -210,6 +209,23 @@ function ProductDetailContent({ id }) {
 
             {/* Right Column: Breadcrumb, Title, Rating, Price, Quantity, Actions */}
             <div className="lg:col-span-6 flex flex-col">
+              <div className="mb-3 flex items-start justify-between gap-3">
+                <nav className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs text-gray-500" aria-label="Breadcrumb">
+                  <Link to="/" className="hover:text-[var(--color-primary)] transition-colors">
+                    Home
+                  </Link>
+                  <span>›</span>
+                  <Link to={product.parentPath} className="hover:text-[var(--color-primary)] transition-colors">
+                    {product.parentLabel}
+                  </Link>
+                  <span>›</span>
+                  <span className="text-gray-700 font-medium">{product.categoryLabel}</span>
+                </nav>
+                <WishlistHeartButton
+                  product={product}
+                  className="h-10 w-10"
+                />
+              </div>
               <div className="relative">
                 {/* Desktop Daraz-style zoomed preview covering the info panel above Add to Cart / Buy Now */}
                 {zoomActive && (
@@ -224,19 +240,6 @@ function ProductDetailContent({ id }) {
                     className="hidden lg:block absolute inset-0 z-30 rounded-2xl border border-gray-200 bg-white shadow-xl pointer-events-none"
                   />
                 )}
-
-                {/* Breadcrumb */}
-              <nav className="flex flex-wrap items-center gap-1.5 text-xs text-gray-500 mb-3" aria-label="Breadcrumb">
-                <Link to="/" className="hover:text-[var(--color-primary)] transition-colors">
-                  Home
-                </Link>
-                <span>›</span>
-                <Link to={product.parentPath} className="hover:text-[var(--color-primary)] transition-colors">
-                  {product.parentLabel}
-                </Link>
-                <span>›</span>
-                <span className="text-gray-700 font-medium">{product.categoryLabel}</span>
-              </nav>
 
               {/* Product Title */}
               <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 font-[var(--font-heading)] leading-tight">
@@ -279,12 +282,20 @@ function ProductDetailContent({ id }) {
                 )}
               </div>
 
-              {/* Stock & Rx Status Badges */}
+              {/* Rewards and availability */}
               <div className="flex flex-wrap items-center gap-2 mt-3">
-                <span className="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold px-3 py-1 rounded-full">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                  In Stock • Ready to Ship
-                </span>
+                {product.ePoints > 0 && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-bold text-[var(--color-primary)]">
+                    <span aria-hidden="true">★</span>
+                    Earn {product.ePoints} ePoints
+                  </span>
+                )}
+                {isOutOfStock && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold text-red-700">
+                    <span className="h-1.5 w-1.5 rounded-full bg-red-500" aria-hidden="true" />
+                    Out of Stock
+                  </span>
+                )}
                 {product.requiresPrescription && (
                   <span className="inline-flex items-center gap-1 bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold px-3 py-1 rounded-full">
                     <span>℞</span>

@@ -3,14 +3,15 @@
  * Designed following ePharmacy's exact catalog layout & structure with Sanjeevani brand tokens:
  * - Left sticky/static sidebar filter (.ep-filters style) with Price, Category, Manufacturer search & checklist, Tags, Recently Viewed
  * - Top breadcrumb + horizontal subcategory pill bar
- * - Right product grid with 4 items per row (grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4)
- * - Wishlist heart toggle, ePoints badge, Nepal Rs pricing, and '+' Add to cart action
+ * - Right product grid with compact, boxier cards that scale from 2 to 3 per row
+ * - Wishlist heart toggle, Nepal Rs pricing, and Add to cart action
  */
 
 import { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../../context/CartContext.jsx';
 import WishlistHeartButton from '../../components/common/WishlistHeartButton.jsx';
+import CategoryHeroBanner from '../../components/common/CategoryHeroBanner.jsx';
 import {
   NUTRITION_PRODUCTS,
   NUTRITION_SUBCATEGORIES,
@@ -527,19 +528,18 @@ export default function NutritionSupplementsPage() {
           </ol>
         </nav>
 
-        {/* Page Title & Horizontal Subcategories Pill Bar */}
-        <div className="mb-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 font-[var(--font-heading)]">
-                Nutrients & Supplements
-              </h1>
-              <p className="text-xs sm:text-sm text-gray-500 mt-1">
-                Authentic vitamins, clinical minerals, whey protein isolates & trusted Ayurvedic wellness
-              </p>
-            </div>
+        <CategoryHeroBanner
+          category="supplements"
+          eyebrow="Everyday wellness essentials"
+          title="Nutrients & Supplements"
+          description="Explore trusted vitamins, minerals, and herbal essentials from brands you know."
+          targetId="supplement-products"
+        />
 
-            {/* Mobile Filter Button (visible on small screens) */}
+        {/* Horizontal Subcategory Pill Bar */}
+        <div className="mb-6">
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <h2 className="text-sm font-bold text-gray-900">Shop by category</h2>
             <div className="md:hidden flex items-center gap-2">
               <button
                 type="button"
@@ -553,8 +553,6 @@ export default function NutritionSupplementsPage() {
               </button>
             </div>
           </div>
-
-          {/* Horizontal Subcategory Pill Bar (from reference UI) */}
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
             {NUTRITION_SUBCATEGORIES.map((cat) => {
               const isSelected =
@@ -579,7 +577,7 @@ export default function NutritionSupplementsPage() {
           </div>
         </div>
 
-        {/* ─── Main Content Area: Left Sticky Sidebar + Right 4-Column Grid ─── */}
+        {/* ─── Main Content Area: Left Sticky Sidebar + Right Product Grid ─── */}
         <div className="flex flex-col md:flex-row gap-6 lg:gap-8 items-start relative">
           
           {/* Desktop & Tablet Sticky Sidebar (.ep-filters style) */}
@@ -631,7 +629,7 @@ export default function NutritionSupplementsPage() {
           )}
 
           {/* Right Product Grid Area */}
-          <main className="flex-1 w-full min-w-0">
+          <main id="supplement-products" className="flex-1 w-full min-w-0 scroll-mt-24">
             {/* Top Toolbar: Count & Sort */}
             <div className="bg-white border border-gray-100 rounded-2xl px-4 py-3 mb-5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
               <div className="flex items-center gap-2">
@@ -659,61 +657,34 @@ export default function NutritionSupplementsPage() {
               </div>
             </div>
 
-            {/* Products Grid: 4 items in a row on Desktop (ePharmacy Layout) */}
+            {/* Boxier product cards: two per row at laptop widths, three on wide desktop */}
             {filteredProducts.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3">
                 {filteredProducts.map((product) => {
                   const isJustAdded = recentlyAddedId === product.id;
 
                   return (
                     <div
                       key={product.id}
-                      className="bg-white border border-gray-100 rounded-3xl p-3.5 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group relative select-none hover:-translate-y-0.5"
+                      className="group relative flex flex-col justify-between rounded-2xl border border-gray-100 bg-white p-3 shadow-xs transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
                     >
-                      {/* Top Badges & Wishlist Heart Button */}
-                      <div className="flex items-center justify-between gap-1 mb-1">
-                        {/* ePoints / Rewards Tag */}
-                        <div className="flex items-center gap-1">
-                          {product.ePoints ? (
-                            <span className="bg-blue-50 text-[var(--color-primary)] text-[10px] font-extrabold px-2 py-0.5 rounded-lg border border-blue-100 flex items-center gap-0.5">
-                              <span>★</span>
-                              <span>{product.ePoints} ePoints</span>
-                            </span>
-                          ) : null}
-
-                          {product.requiresPrescription && (
-                            <>
-                              <span className="bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-black px-2 py-0.5 rounded-lg">
-                                ℞ Rx Only
-                              </span>
-                              <WishlistHeartButton
-                                product={product}
-                                onToggle={(isAdded) => showToast(isAdded ? 'Added to your wishlist' : 'Removed from wishlist')}
-                                className="h-7 w-7"
-                              />
-                            </>
-                          )}
-
-                          {product.discountPercent > 0 && (
-                            <span className="bg-emerald-50 text-emerald-700 text-[10px] font-black px-1.5 py-0.5 rounded-md border border-emerald-100">
-                              {product.discountPercent}% OFF
-                            </span>
-                          )}
-                        </div>
-
-                        {!product.requiresPrescription && (
-                          <WishlistHeartButton
-                            product={product}
-                            onToggle={(isAdded) => showToast(isAdded ? 'Added to your wishlist' : 'Removed from wishlist')}
-                            className="ml-auto h-7 w-7"
-                          />
-                        )}
+                      <div className="mb-1 flex min-h-8 items-center justify-between gap-2">
+                        {product.discountPercent > 0 ? (
+                          <span className="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-black text-emerald-700">
+                            {product.discountPercent}% OFF
+                          </span>
+                        ) : <span aria-hidden="true" />}
+                        <WishlistHeartButton
+                          product={product}
+                          onToggle={(isAdded) => showToast(isAdded ? 'Added to your wishlist' : 'Removed from wishlist')}
+                          className="h-7 w-7"
+                        />
                       </div>
 
                       {/* Clean Product Image Container */}
                       <Link
                         to={`/product/${product.id}`}
-                        className="w-full h-36 rounded-2xl bg-white border border-gray-50 flex items-center justify-center p-3 overflow-hidden my-2 group-hover:scale-105 transition-transform duration-300"
+                        className="my-1 flex h-28 w-full items-center justify-center overflow-hidden rounded-xl border border-gray-50 bg-white p-2 transition-transform duration-300 group-hover:scale-[1.02]"
                       >
                         <img
                           src={product.image}
@@ -729,34 +700,29 @@ export default function NutritionSupplementsPage() {
                       </Link>
 
                       {/* Product Content Details */}
-                      <div className="flex-1 flex flex-col justify-between mt-1">
+                      <div className="flex flex-1 flex-col justify-between">
                         <div>
-                          <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">
-                            {product.brand}
-                          </span>
                           <Link to={`/product/${product.id}`} className="block">
                             <h3
-                              className="text-xs sm:text-sm font-bold text-gray-900 line-clamp-2 mt-0.5 group-hover:text-[var(--color-primary)] transition-colors"
+                              className="line-clamp-2 text-xs font-bold text-gray-900 transition-colors group-hover:text-[var(--color-primary)] sm:text-sm"
                               title={product.name}
                             >
                               {product.name}
                             </h3>
                           </Link>
-                          <p className="text-[11px] text-gray-400 mt-0.5 truncate">{product.unit}</p>
+                          <p className="mt-1 truncate text-[10px] text-gray-400">{product.unit}</p>
                         </div>
 
-                        {/* Rating row */}
-                        <div className="mt-2.5 flex items-center justify-between text-[11px]">
+                        <div className="mt-2 flex items-center text-[11px]">
                           <div className="flex items-center gap-1 text-amber-500 font-bold bg-amber-50 px-2 py-0.5 rounded-md">
                             <span>★</span>
                             <span className="text-gray-800">{product.rating}</span>
                             <span className="text-gray-400 font-normal">({product.reviewsCount})</span>
                           </div>
-                          <span className="text-emerald-700 font-medium text-[10px]">{product.deliveryTime}</span>
                         </div>
 
-                        {/* Price & Add to Cart '+' Button (from Reference Image) */}
-                        <div className="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
+                        {/* Price & Add to Cart Button */}
+                        <div className="mt-2 flex items-center justify-between gap-2 border-t border-gray-100 pt-2">
                           <div>
                             <div className="flex items-baseline gap-1.5">
                               <span className="text-sm sm:text-base font-black text-gray-900 font-[var(--font-heading)]">
@@ -770,7 +736,7 @@ export default function NutritionSupplementsPage() {
                             </div>
                           </div>
 
-                          {/* Plus Add Button with animated feedback */}
+                          {/* Cart button with animated feedback */}
                           <button
                             type="button"
                             onClick={(e) => handleAddToCart(product, e)}
@@ -786,7 +752,9 @@ export default function NutritionSupplementsPage() {
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                               </svg>
                             ) : (
-                              <span>+</span>
+                              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13 5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                              </svg>
                             )}
                           </button>
                         </div>
