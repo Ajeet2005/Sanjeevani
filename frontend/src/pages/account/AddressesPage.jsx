@@ -90,24 +90,24 @@ export default function AddressesPage() {
   return (
     <div className="space-y-6">
       {/* ─── My Addresses Banner (Using Reference Map Visual) ─── */}
-      <section className="relative rounded-3xl border border-blue-100 shadow-xs overflow-hidden bg-gradient-to-r from-[#EFF6FF] via-[#DFECFF] to-[#B8D4FF] min-h-[180px] flex items-center">
+      <section className="relative rounded-3xl border border-[#1A56DB]/35 shadow-xs overflow-hidden bg-[#0C3C9C] min-h-[180px] flex items-center">
         <img
           src={addressBannerImg}
           alt=""
           aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover object-right opacity-90 pointer-events-none select-none"
+          className="absolute inset-0 w-full h-full object-cover object-right pointer-events-none select-none"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#EFF6FF]/95 via-[#DFECFF]/70 to-[#B8D4FF]/15 pointer-events-none"
+          className="absolute inset-0 bg-gradient-to-r from-[#0C3C9C]/98 via-[#1454C8]/88 to-[#1A56DB]/25 pointer-events-none"
         />
 
         <div className="relative z-10 w-full p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="max-w-md">
-            <h1 className="text-2xl sm:text-[28px] font-extrabold text-[#0C2D7F] font-[var(--font-heading)] tracking-tight">
+            <h1 className="text-2xl sm:text-[28px] font-extrabold text-white font-[var(--font-heading)] tracking-tight">
               My Addresses
             </h1>
-            <p className="text-xs sm:text-sm text-gray-700 mt-1 leading-relaxed">
+            <p className="text-xs sm:text-sm text-blue-50 mt-1 leading-relaxed">
               Manage multiple delivery locations and choose your default address.
             </p>
           </div>

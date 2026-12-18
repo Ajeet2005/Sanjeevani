@@ -1,0 +1,312 @@
+/* Footer.css — Split-background Sanjeevani footer */
+
+.sjv-footer {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  width: 100%;
+  overflow: hidden;
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+  border-top: 1px solid #e5e7eb;
+  box-sizing: border-box;
+  background: linear-gradient(90deg, #1a56db 0%, #1548be 55%, #103a9e 100%);
+  position: relative;
+}
+
+/* Non-home pages: footer matches the max-w-7xl page width */
+.sjv-footer--contained {
+  width: calc(100% - 32px);
+  max-width: 80rem;
+  margin: 24px auto;
+  border-radius: 16px;
+}
+
+.sjv-footer *,
+.sjv-footer *::before,
+.sjv-footer *::after {
+  box-sizing: border-box;
+}
+
+/* Curved white background on the left half */
+.sjv-white-curve {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 49.5%;
+  background-color: #ffffff;
+  border-top-right-radius: 52% 100%;
+  border-bottom-right-radius: 10% 100%;
+  z-index: 1;
+}
+
+.sjv-container {
+  position: relative;
+  z-index: 2;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 28px 32px 0 32px;
+  display: grid;
+  grid-template-columns: 1.35fr 0.75fr 0.85fr 0.8fr 1.05fr 1.25fr;
+  gap: 20px;
+  align-items: start;
+}
+
+/* Left columns (over white) */
+.sjv-col-left {
+  padding-bottom: 28px;
+  color: #1f2937;
+}
+
+/* Brand */
+.sjv-brand-row {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 10px;
+  text-decoration: none;
+  width: fit-content;
+}
+
+.sjv-brand-logo {
+  height: 42px;
+  width: auto;
+  display: block;
+}
+
+.sjv-tagline {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #374151;
+  font-weight: 500;
+  margin: 0 0 12px 0;
+}
+
+.sjv-socials {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sjv-socials a {
+  color: #1a56db;
+  display: inline-flex;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.sjv-socials a:hover {
+  opacity: 0.75;
+  transform: translateY(-1px);
+}
+
+/* Theme toggle */
+.sjv-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #eef3fc;
+  border: 1px solid #d9e4f8;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.sjv-theme-toggle:hover {
+  border-color: #b9cdf3;
+}
+
+.sjv-theme-opt {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #6b7280;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.sjv-theme-opt.is-active {
+  background: #1a56db;
+  color: #ffffff;
+  box-shadow: 0 1px 3px rgba(16, 58, 158, 0.3);
+}
+
+/* Headings & Links */
+.sjv-heading-dark {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+  margin: 0 0 10px 0;
+}
+
+.sjv-heading-light {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0 0 10px 0;
+}
+
+.sjv-links-dark {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.sjv-links-dark a {
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #374151;
+  transition: color 0.15s ease;
+}
+
+.sjv-links-dark a:hover {
+  color: #1a56db;
+}
+
+/* Right columns (over blue) */
+.sjv-col-right {
+  padding-bottom: 28px;
+  color: #ffffff;
+}
+
+.sjv-links-light,
+.sjv-contact-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.sjv-links-light a,
+.sjv-contact-item {
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: #eff6ff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: opacity 0.15s ease;
+}
+
+.sjv-links-light a:hover,
+.sjv-contact-item:hover {
+  text-decoration: underline;
+}
+
+.sjv-contact-item svg {
+  flex-shrink: 0;
+  color: #eff6ff;
+}
+
+/* Payment + Medical Team Column */
+.sjv-col-doctor {
+  padding-bottom: 0;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sjv-payment-box {
+  min-width: 0;
+}
+
+/* Khalti Pill Badge */
+.sjv-khalti-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  padding: 6px 12px;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(16, 58, 158, 0.2);
+}
+
+.sjv-khalti-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: #5c2d91;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.sjv-khalti-text {
+  color: #5c2d91;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Medical Team Cutout — flush to the bottom edge */
+.sjv-doctor-img {
+  width: 100%;
+  max-width: 240px;
+  height: auto;
+  display: block;
+  align-self: flex-end;
+  object-fit: contain;
+  object-position: bottom right;
+  margin-top: auto;
+}
+
+/* Bottom Navy Copyright Bar */
+.sjv-bottom-bar {
+  position: relative;
+  z-index: 3;
+  background-color: #0c2d7f;
+  color: #ffffff;
+  text-align: center;
+  font-size: 12px;
+  padding: 10px 16px;
+  letter-spacing: 0.1px;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 1024px) {
+  .sjv-white-curve {
+    display: none;
+  }
+
+  .sjv-container {
+    grid-template-columns: repeat(2, 1fr);
+    padding: 24px 20px 0 20px;
+  }
+
+  .sjv-col-left {
+    background: #ffffff;
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  .sjv-col-doctor {
+    align-self: stretch;
+  }
+}
+
+@media (max-width: 600px) {
+  .sjv-container {
+    grid-template-columns: 1fr;
+  }
+
+  .sjv-doctor-img {
+    max-width: 220px;
+    align-self: flex-start;
+  }
+}

@@ -34,10 +34,11 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = useCallback((userData) => {
+    const role = ['vendor', 'admin'].includes(userData?.role) ? userData.role : 'customer';
     const nextUser = {
       name: userData?.name || 'Ajeet Thapa',
       identifier: userData?.identifier || 'ajeet.thapa@email.com',
-      role: 'customer',
+      role,
     };
     setUser(nextUser);
     try {

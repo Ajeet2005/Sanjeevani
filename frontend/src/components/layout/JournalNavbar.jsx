@@ -24,7 +24,7 @@ export default function JournalNavbar() {
     <header className="bg-white border-b border-gray-200/80 sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 sm:h-20 flex items-center justify-between gap-4">
         {/* Left: Official Stethoscope Logo */}
-        <Link to="/blog" className="flex items-center gap-3 group flex-shrink-0 py-1" aria-label="Sanjeevani Health Journal">
+        <Link to="/" className="flex items-center gap-3 group flex-shrink-0 py-1" aria-label="Sanjeevani marketplace home">
           <SanjeevaniLogo className="h-11 sm:h-13 w-auto transition-transform duration-200 group-hover:scale-[1.02]" />
           <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-50 text-[var(--color-primary)] border border-blue-100 hidden sm:inline-block">
             Journal

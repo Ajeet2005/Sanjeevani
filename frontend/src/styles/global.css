@@ -69,6 +69,15 @@
   --transition-slow: 300ms ease;
 }
 
+@keyframes workspace-in {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes chart-draw {
+  to { stroke-dashoffset: 0; }
+}
+
 /* ─── Base Resets ─── */
 *,
 *::before,
@@ -305,4 +314,70 @@ html.dark .bg-\[\#BAE6FD\] .text-gray-600,
 html.dark .bg-\[\#FEF08A\] .text-gray-600,
 html.dark .bg-\[\#FBCFE8\] .text-gray-600 {
   color: #111827;
+}
+
+/* Vendor and Admin workspaces: keep dense dashboard surfaces readable in dark mode. */
+html.dark .workspace-app {
+  color-scheme: dark;
+  background-color: #0b1120;
+  color: #e2e8f0;
+}
+
+html.dark .workspace-app [class~="bg-white"],
+html.dark .workspace-app [class~="bg-white/95"] {
+  background-color: #111c2e !important;
+}
+
+html.dark .workspace-app [class~="bg-slate-50"],
+html.dark .workspace-app [class~="bg-slate-50/70"],
+html.dark .workspace-app [class~="bg-slate-50/80"],
+html.dark .workspace-app [class~="bg-slate-50/90"],
+html.dark .workspace-app [class~="bg-slate-100"] {
+  background-color: #172338 !important;
+}
+
+html.dark .workspace-app [class~="bg-blue-50"] {
+  background-color: rgb(30 64 125 / 32%) !important;
+}
+
+html.dark .workspace-app [class~="text-slate-900"],
+html.dark .workspace-app [class~="text-slate-800"] {
+  color: #f1f5f9 !important;
+}
+
+html.dark .workspace-app [class~="text-slate-700"],
+html.dark .workspace-app [class~="text-slate-600"] {
+  color: #cbd5e1 !important;
+}
+
+html.dark .workspace-app [class~="text-slate-500"] {
+  color: #a9b8cb !important;
+}
+
+html.dark .workspace-app [class~="text-slate-400"] {
+  color: #8b9bb1 !important;
+}
+
+html.dark .workspace-app [class~="border-slate-100"],
+html.dark .workspace-app [class~="border-slate-200"],
+html.dark .workspace-app [class~="border-slate-200/80"] {
+  border-color: #2a3a51 !important;
+}
+
+html.dark .workspace-app input,
+html.dark .workspace-app select,
+html.dark .workspace-app textarea {
+  background-color: #0e192a;
+  border-color: #33445d;
+  color: #e2e8f0;
+}
+
+html.dark .workspace-app input::placeholder,
+html.dark .workspace-app textarea::placeholder {
+  color: #8292a8;
+}
+
+html.dark .workspace-app [class*="from-blue-50"] {
+  --tw-gradient-from: #14243a !important;
+  --tw-gradient-to: #101827 !important;
 }

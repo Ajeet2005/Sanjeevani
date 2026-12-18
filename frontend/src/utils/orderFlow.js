@@ -30,7 +30,16 @@ export const ORDER_STATUS_BADGES = {
   Cancelled: 'border-red-200 bg-red-50 text-red-700',
 };
 
-const CANCELLABLE_STATUSES = new Set(['Processing', 'Confirmed']);
+const CANCELLABLE_STATUSES = new Set([
+  'Processing',
+  'Confirmed',
+  'Packed',
+  'In Transit',
+  'Out for Delivery',
+  'Awaiting Payment',
+  'Pending Verification',
+  'Payment Failed',
+]);
 
 export function getOrderItemStatus(order, item) {
   return item?.status || order?.status || 'Processing';

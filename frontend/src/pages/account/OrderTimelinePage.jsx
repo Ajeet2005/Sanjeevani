@@ -46,15 +46,15 @@ export default function OrderTimelinePage() {
         Back to order
       </Link>
 
-      <section className="relative min-h-[180px] overflow-hidden rounded-3xl border border-[#D5E2FB] bg-[#E8F0FF] shadow-sm sm:min-h-[195px]" aria-labelledby="timeline-heading">
+      <section className="relative min-h-[180px] overflow-hidden rounded-3xl border border-[#1A56DB]/35 bg-[#0C3C9C] shadow-sm sm:min-h-[195px]" aria-labelledby="timeline-heading">
         <img src={timelineBannerImg} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover object-right" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#F5F8FF]/98 via-[#F1F5FF]/88 to-[#EEF3FF]/12" aria-hidden="true" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0C3C9C]/98 via-[#1454C8]/88 to-[#1A56DB]/20" aria-hidden="true" />
         <div className="relative z-10 flex min-h-[180px] flex-wrap items-center justify-between gap-4 px-5 py-5 sm:min-h-[195px] sm:px-8">
           <div className="min-w-0">
-            <p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[var(--color-primary)]">Delivery updates</p>
-            <h1 id="timeline-heading" className="mt-1 font-[var(--font-heading)] text-xl font-extrabold text-[#0C2D7F] sm:text-2xl">Full Order Timeline</h1>
-            <p className="mt-1 whitespace-nowrap text-[11px] font-semibold text-gray-600">{order.id}</p>
-            {selectedItem && <p className="mt-0.5 line-clamp-1 text-[10px] font-medium text-gray-600">{selectedItem.name}</p>}
+            <p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-blue-100">Delivery updates</p>
+            <h1 id="timeline-heading" className="mt-1 font-[var(--font-heading)] text-xl font-extrabold text-white sm:text-2xl">Full Order Timeline</h1>
+            <p className="mt-1 whitespace-nowrap text-[11px] font-semibold text-blue-50">{order.id}</p>
+            {selectedItem && <p className="mt-0.5 line-clamp-1 text-[10px] font-medium text-blue-50">{selectedItem.name}</p>}
             <div className="mt-3 inline-flex items-center gap-2.5 rounded-xl border border-white/80 bg-white/85 px-3 py-2 shadow-xs backdrop-blur-sm">
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EAF1FF] text-[var(--color-primary)]" aria-hidden="true">
                 <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

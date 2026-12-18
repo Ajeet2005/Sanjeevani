@@ -4,6 +4,7 @@
  * Enforces Rx validation badge and Khalti payment integration readiness.
  */
 import { Link } from 'react-router-dom';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCart } from '../../context/CartContext.jsx';
 import { useCurrency } from '../../context/currencyStore.js';
@@ -13,12 +14,14 @@ export default function ProductCard({ product, className = '' }) {
   const { addToCart } = useCart();
   const { formatPrice } = useCurrency();
   const { t } = useTranslation();
+  const [added, setAdded] = useState(false);
 
   const handleAdd = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    if (product.requiresPrescription) return;
-    addToCart(product);
+    if (!addToCart(product)) return;
+    setAdded(true);
+    window.setTimeout(() => setAdded(false), 1400);
   };
 
   return (
@@ -75,7 +78,7 @@ export default function ProductCard({ product, className = '' }) {
             <span className="text-gray-800">{product.rating}</span>
             <span className="text-gray-400 font-normal">({product.reviewsCount})</span>
           </div>
-          {product.requiresPrescription && (
+          {(product.prescriptionRequired ?? product.requiresPrescription) && (
             <span
               className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900"
               title="Prescription Required"
@@ -101,24 +104,15 @@ export default function ProductCard({ product, className = '' }) {
             </div>
           </div>
 
-          {product.requiresPrescription ? (
-            <Link
-              to="/upload-prescription"
-              className="px-3 py-1.5 bg-amber-400 hover:bg-amber-500 text-gray-950 font-extrabold text-[11px] rounded-xl shadow-xs transition-colors flex items-center gap-1"
-            >
-              <span>{t('actions.uploadRx')}</span>
-            </Link>
-          ) : (
-            <button
+          <button
               onClick={handleAdd}
-              className="px-3 py-1.5 bg-[var(--color-primary)] hover:bg-blue-700 text-white font-extrabold text-[11px] rounded-xl shadow-xs transition-all flex items-center gap-1 active:scale-95"
+              className={`px-3 py-1.5 font-extrabold text-[11px] rounded-xl shadow-xs transition-all flex items-center gap-1 active:scale-95 ${added ? 'bg-[#1545B3] text-white' : 'bg-[var(--color-primary)] text-white hover:bg-blue-700'}`}
             >
-              <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              {added ? <span aria-hidden="true">✓</span> : <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13 5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
-              <span>{t('actions.add')}</span>
+              </svg>}
+              <span>{added ? 'Added' : t('actions.add')}</span>
             </button>
-          )}
         </div>
       </div>
     </div>

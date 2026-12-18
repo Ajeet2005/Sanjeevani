@@ -11,5 +11,6 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true, // Guarantees Vite ALWAYS stays on 5173 and never changes port
+    allowedHosts: ['.ngrok-free.dev', '.ngrok-free.app'],
   },
 });

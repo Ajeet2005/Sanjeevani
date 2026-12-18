@@ -21,6 +21,7 @@ import {
   MEDICINE_BRANDS,
   MEDICINE_TAGS,
 } from '../../data/medicines.js';
+import { getVendorCreatedProducts } from '../../data/productCatalog.js';
 
 const CATEGORY_PAGE_CONTENT = {
   '/medicines': {
@@ -181,7 +182,7 @@ export default function MedicinesPage() {
 
   // ─── Filter & Sort Products ───
   const filteredMedicines = useMemo(() => {
-    let list = [...MEDICINES];
+    let list = [...MEDICINES, ...getVendorCreatedProducts()];
 
     // Filter by Subcategories (Multiple selection support)
     if (selectedCategories.length > 0) {
@@ -762,22 +763,14 @@ export default function MedicinesPage() {
                             </div>
                           </div>
 
-                          {/* Action Button: Rx Upload or Add */}
-                          {medicine.requiresPrescription ? (
-                            <Link
-                              to="/upload-prescription"
-                              className="px-2.5 py-1.5 bg-amber-400 hover:bg-amber-500 text-gray-950 font-extrabold text-[11px] rounded-xl shadow-xs transition-colors flex items-center gap-1 cursor-pointer"
-                            >
-                              <span>Upload Rx</span>
-                            </Link>
-                          ) : (
-                            <button
+                          {/* Prescription medicines join the cart; their payment is gated at pharmacy review. */}
+                          <button
                               type="button"
                               onClick={(e) => handleAddToCart(medicine, e)}
                               aria-label={`Add ${medicine.name} to cart`}
                               className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold text-base transition-all duration-200 active:scale-90 shadow-xs cursor-pointer ${
                                 isJustAdded
-                                  ? 'bg-emerald-500 text-white scale-110'
+                                  ? 'bg-[#1A56DB] text-white scale-110'
                                   : 'bg-[var(--color-primary-50)] text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white'
                               }`}
                             >
@@ -790,8 +783,7 @@ export default function MedicinesPage() {
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13 5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                                 </svg>
                               )}
-                            </button>
-                          )}
+                          </button>
                         </div>
                       </div>
                     </div>

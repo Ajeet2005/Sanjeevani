@@ -4,10 +4,11 @@
  * Subtitle (italic): "Grow your business with us."
  */
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import AuthShell from '../../components/auth/AuthShell.jsx';
 import { IconInput, PasswordField, AUTH_ICONS } from '../../components/auth/AuthFields.jsx';
 import vendorLoginImg from '../../assets/images/auth/vendor-login.jpg';
+import { useAuth } from '../../context/authStore.js';
 
 export default function VendorLoginPage() {
   const [email, setEmail] = useState('');
@@ -15,6 +16,9 @@ export default function VendorLoginPage() {
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const { login } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -24,7 +28,9 @@ export default function VendorLoginPage() {
       return;
     }
     setError('');
-    setNotice('Vendor credentials validated in UI. Connect backend vendor authentication API to access your vendor dashboard.');
+    setNotice('');
+    login({ name: email.trim().split('@')[0], identifier: email.trim(), role: 'vendor' });
+    navigate(location.state?.from || '/vendor/dashboard', { replace: true });
   };
 
   return (

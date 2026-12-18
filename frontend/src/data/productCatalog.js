@@ -3,7 +3,7 @@
  * Aggregates Medicines, Nutrition & Supplements, and Deals of the Day
  * with gallery thumbnails, description, usage instructions, side effects, and reviews.
  */
-import { MEDICINES, MEDICINE_CATEGORIES } from './medicines.js';
+import { MEDICINES, MEDICINE_CATEGORIES, WELLNESS_ESSENTIALS } from './medicines.js';
 import { NUTRITION_PRODUCTS, NUTRITION_SUBCATEGORIES } from './nutritionProducts.js';
 import { DEALS_OF_THE_DAY } from './deals.js';
 
@@ -13,6 +13,17 @@ const GALLERY_POOL = [
   'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=600&auto=format&fit=crop&q=80',
   'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=600&auto=format&fit=crop&q=80',
 ];
+
+export const DEMO_PHARMACIES = [
+  { id: 'vendor-everest', name: 'Everest Community Pharmacy', location: 'Kathmandu', email: 'partners@everestpharmacy.example' },
+  { id: 'vendor-pokhara', name: 'Pokhara Family Medical', location: 'Pokhara', email: 'contact@pokharafamily.example' },
+  { id: 'vendor-biratnagar', name: 'Biratnagar Wellness Pharmacy', location: 'Biratnagar', email: 'partners@biratwellness.example' },
+];
+
+function pharmacyForProduct(product, index = 0) {
+  const numericId = Number(String(product.id).match(/\d+/)?.[0] || index);
+  return DEMO_PHARMACIES[numericId % DEMO_PHARMACIES.length];
+}
 
 function buildGallery(primaryImage) {
   const unique = [primaryImage, ...GALLERY_POOL].filter(Boolean);
@@ -28,8 +39,17 @@ function getNutritionCategoryLabel(catId) {
 }
 
 function normalizeMedicine(m) {
+  const vendor = pharmacyForProduct(m);
   return {
     ...m,
+    prescriptionRequired: Boolean(m.prescriptionRequired ?? m.requiresPrescription),
+    requiresPrescription: Boolean(m.prescriptionRequired ?? m.requiresPrescription),
+    vendorId: m.vendorId || vendor.id,
+    vendorName: m.vendorName || vendor.name,
+    vendorLocation: m.vendorLocation || vendor.location,
+    strength: m.strength || m.unit || '',
+    dosageForm: m.dosageForm || (m.unit?.toLowerCase().includes('capsule') ? 'Capsule' : m.unit?.toLowerCase().includes('syrup') ? 'Oral liquid' : 'Tablet'),
+    composition: m.composition || m.genericName || m.name,
     source: 'medicines',
     parentLabel: 'Medicines',
     parentPath: '/medicines',
@@ -51,9 +71,14 @@ function normalizeMedicine(m) {
 }
 
 function normalizeNutrition(n) {
+  const vendor = pharmacyForProduct(n);
   return {
     ...n,
+    prescriptionRequired: false,
     requiresPrescription: false,
+    vendorId: n.vendorId || vendor.id,
+    vendorName: n.vendorName || vendor.name,
+    vendorLocation: n.vendorLocation || vendor.location,
     source: 'nutrition',
     parentLabel: 'Supplements',
     parentPath: '/nutrition',
@@ -71,9 +96,36 @@ function normalizeNutrition(n) {
   };
 }
 
+function normalizeWellnessProduct(product) {
+  const vendor = pharmacyForProduct(product);
+  return {
+    ...product,
+    prescriptionRequired: false,
+    requiresPrescription: false,
+    vendorId: product.vendorId || vendor.id,
+    vendorName: product.vendorName || vendor.name,
+    vendorLocation: product.vendorLocation || vendor.location,
+    source: 'wellness',
+    parentLabel: 'Wellness Essentials',
+    parentPath: '/nutrition',
+    categoryLabel: product.category || 'Wellness Essentials',
+    summary: product.description || `${product.name} by ${product.brand}. Quality-assured wellness and home-care essentials.`,
+    gallery: buildGallery(product.image),
+    descriptionText: product.description || `${product.name} by ${product.brand}, supplied in ${product.unit} packaging from authorized distributors.`,
+    usageText: `Use according to the manufacturer's instructions on the packaging (${product.unit}). Store as directed on the label.`,
+    sideEffectsText: 'Review the product label and manufacturer information before use. Follow any handling and storage instructions included with the product.',
+  };
+}
+
 function normalizeDeal(d) {
+  const vendor = pharmacyForProduct(d);
   return {
     ...d,
+    prescriptionRequired: Boolean(d.prescriptionRequired ?? d.requiresPrescription),
+    requiresPrescription: Boolean(d.prescriptionRequired ?? d.requiresPrescription),
+    vendorId: d.vendorId || vendor.id,
+    vendorName: d.vendorName || vendor.name,
+    vendorLocation: d.vendorLocation || vendor.location,
     price: d.dealPrice,
     mrp: d.originalPrice,
     rating: d.rating || 4.8,
@@ -92,19 +144,68 @@ function normalizeDeal(d) {
   };
 }
 
-export const ALL_CATALOG_PRODUCTS = [
+const BASE_CATALOG_PRODUCTS = [
   ...MEDICINES.map(normalizeMedicine),
+  ...WELLNESS_ESSENTIALS.map(normalizeWellnessProduct),
   ...NUTRITION_PRODUCTS.map(normalizeNutrition),
   ...DEALS_OF_THE_DAY.map(normalizeDeal),
 ];
 
+export function getVendorCreatedProducts() {
+  if (typeof window === 'undefined') return [];
+  const products = [];
+  try {
+    for (let index = 0; index < window.localStorage.length; index += 1) {
+      const key = window.localStorage.key(index);
+      if (!key?.startsWith('sanjeevani_workspace_') || !key.endsWith('_vendorProducts')) continue;
+      const rows = JSON.parse(window.localStorage.getItem(key) || '[]');
+      if (!Array.isArray(rows)) continue;
+      rows.filter((row) => row?.id?.startsWith('VP-') && row.status === 'Active').forEach((row) => {
+        const pharmacy = DEMO_PHARMACIES.find((vendor) => vendor.id === row.vendorId) || DEMO_PHARMACIES[0];
+        products.push({
+          ...row,
+          source: 'vendor',
+          prescriptionRequired: Boolean(row.prescriptionRequired),
+          requiresPrescription: Boolean(row.prescriptionRequired),
+          vendorId: row.vendorId || pharmacy.id,
+          vendorName: row.vendorName || pharmacy.name,
+          vendorLocation: row.vendorLocation || pharmacy.location,
+          unit: row.unit || 'Per pack',
+          image: row.image || GALLERY_POOL[0],
+          rating: 0,
+          reviewsCount: 0,
+          parentLabel: 'Medicines',
+          parentPath: '/medicines',
+          categoryLabel: row.category || 'Medicines',
+          gallery: buildGallery(row.image || GALLERY_POOL[0]),
+          summary: `${row.name} supplied by ${row.vendorName || pharmacy.name}.`,
+          descriptionText: row.description || `${row.name} from ${row.brand || pharmacy.name}.`,
+          usageText: 'Follow the product label and any required pharmacy instructions.',
+          sideEffectsText: 'Review product packaging and seek guidance from authorised pharmacy staff when needed.',
+        });
+      });
+    }
+  } catch {
+    return products;
+  }
+  return products;
+}
+
+export function getAllCatalogProducts() {
+  const vendorProducts = getVendorCreatedProducts();
+  const vendorProductIds = new Set(vendorProducts.map((product) => product.id));
+  return [...BASE_CATALOG_PRODUCTS.filter((product) => !vendorProductIds.has(product.id)), ...vendorProducts];
+}
+
+export const ALL_CATALOG_PRODUCTS = BASE_CATALOG_PRODUCTS;
+
 export function getProductById(id) {
-  return ALL_CATALOG_PRODUCTS.find((item) => item.id === id) || null;
+  return getAllCatalogProducts().find((item) => item.id === id) || null;
 }
 
 export function getRelatedProducts(product, limit = 4) {
   if (!product) return [];
-  const others = ALL_CATALOG_PRODUCTS.filter((item) => item.id !== product.id);
+  const others = getAllCatalogProducts().filter((item) => item.id !== product.id);
   const sameCategory = others.filter(
     (item) => item.source === product.source && item.category === product.category
   );

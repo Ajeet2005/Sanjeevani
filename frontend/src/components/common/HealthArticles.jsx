@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getLatestPosts, urlFor } from '../../lib/sanity.js';
 
-export default function HealthArticles() {
+export default function HealthArticles({ fullWidth = false }) {
   const { t } = useTranslation();
   const [articles, setArticles] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -29,7 +29,7 @@ export default function HealthArticles() {
   }, []);
 
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" aria-label="Health Articles">
+    <section className={fullWidth ? 'w-full py-8' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8'} aria-label="Health Articles">
       <div className="flex items-center justify-between mb-6">
         <div>
           <h2 className="text-xl sm:text-2xl font-bold text-gray-900 font-[var(--font-heading)]">

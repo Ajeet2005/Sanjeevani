@@ -18,24 +18,24 @@ export default function WishlistPage() {
 
   return (
     <div className="space-y-5">
-      <section className="relative h-[180px] overflow-hidden rounded-3xl border border-blue-100 shadow-sm bg-[#DCEBFF]">
+      <section className="relative h-[180px] overflow-hidden rounded-3xl border border-[#1A56DB]/35 shadow-sm bg-[#0C3C9C]">
         <img
           src={wishlistBannerImg}
           alt=""
           aria-hidden="true"
           className="absolute inset-0 w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#EFF6FF]/90 via-[#EFF6FF]/65 to-transparent" aria-hidden="true" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0C3C9C]/98 via-[#1454C8]/88 to-[#1A56DB]/30" aria-hidden="true" />
         <div className="relative z-10 h-full flex items-center justify-between gap-4 px-5 sm:px-8">
           <div className="min-w-0">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/85 border border-blue-100 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary)]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-primary)]" aria-hidden="true" />
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/15 border border-white/25 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-blue-50">
+              <span className="w-1.5 h-1.5 rounded-full bg-white" aria-hidden="true" />
               {wishlist.length} {wishlist.length === 1 ? 'saved item' : 'saved items'}
             </div>
-            <h1 className="mt-2 text-2xl sm:text-[28px] font-extrabold text-[#0C2D7F] font-[var(--font-heading)]">
+            <h1 className="mt-2 text-2xl sm:text-[28px] font-extrabold text-white font-[var(--font-heading)]">
               My Wishlist
             </h1>
-            <p className="mt-1 max-w-xs text-xs sm:text-sm text-gray-700">
+            <p className="mt-1 max-w-xs text-xs sm:text-sm text-blue-50">
               Products and wellness essentials you saved for quick reordering.
             </p>
           </div>

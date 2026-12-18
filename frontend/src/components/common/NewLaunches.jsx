@@ -32,6 +32,8 @@ export default function NewLaunches({ title }) {
       ariaLabel={resolvedTitle}
       filters={MEDICINE_FILTERS}
       items={MEDICINES}
+      image="/images/showcase-medicines.jpg"
+      imageAlt="Pharmacist holding a Sanjeevani medicine delivery box with tablet blister packs"
       icon={
         <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M9 12h6m-3-3v6m-7.5 3.75h15A2.25 2.25 0 0021.75 16.5v-9A2.25 2.25 0 0019.5 5.25h-15A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z" />

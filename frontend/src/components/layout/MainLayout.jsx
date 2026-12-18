@@ -18,6 +18,7 @@ import BackToTopButton from '../common/BackToTopButton.jsx';
 function MainLayout() {
   const location = useLocation();
   const isJournalRoute = location.pathname.startsWith('/blog');
+  const isAccountRoute = location.pathname === '/account' || location.pathname.startsWith('/account/');
   const prevPathRef = useRef(location.pathname);
   const [routeLoading, setRouteLoading] = useState(false);
 
@@ -65,7 +66,7 @@ function MainLayout() {
         )}
       </main>
 
-      <Footer />
+      {!isAccountRoute && <Footer />}
       <BackToTopButton />
     </div>
   );

@@ -31,13 +31,13 @@ import ShopByHealthConcern from '../../components/common/ShopByHealthConcern.jsx
 import FeaturedOffersSection from '../../components/common/FeaturedOffersSection.jsx';
 import DealsManifestedBanner from '../../components/common/DealsManifestedBanner.jsx';
 import NewLaunches from '../../components/common/NewLaunches.jsx';
-import SpotlightProductFeature from '../../components/common/SpotlightProductFeature.jsx';
+import SpotlightProductFeature from '../../components/common/SponsoredFeaturedProductAd.jsx';
 import FreeDeliveryBanner from '../../components/common/FreeDeliveryBanner.jsx';
 import RentEquipmentSection from '../../components/common/RentEquipmentSection.jsx';
 import DealsOfTheDay from '../../components/common/DealsOfTheDay.jsx';
 import FeaturedBrands from '../../components/common/FeaturedBrands.jsx';
 import RentEquipmentPromoBanner from '../../components/common/RentEquipmentPromoBanner.jsx';
-import SpotlightProducts from '../../components/common/SpotlightProducts.jsx';
+import SpotlightProducts from '../../components/common/SponsoredSpotlightAds.jsx';
 import CategoryHealthBanners from '../../components/common/CategoryHealthBanners.jsx';
 import PersonalCareShowcase from '../../components/common/PersonalCareShowcase.jsx';
 import WellnessEssentials from '../../components/common/WellnessEssentials.jsx';

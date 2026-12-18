@@ -111,15 +111,15 @@ export default function ProfilePage() {
             aria-hidden="true"
             className="absolute inset-0 w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-white/50 via-white/10 to-transparent" aria-hidden="true" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0C3C9C]/95 via-[#1454C8]/72 to-[#1A56DB]/20" aria-hidden="true" />
           <div className="relative z-10 px-5 py-5 sm:px-7 sm:py-6">
-            <p className="text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.16em] text-[var(--color-primary)]">
+            <p className="text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.16em] text-blue-100">
               Your account
             </p>
-            <h1 id="profile-page-heading" className="mt-1 text-xl sm:text-2xl font-extrabold text-[#0C2D7F] font-[var(--font-heading)]">
+            <h1 id="profile-page-heading" className="mt-1 text-xl sm:text-2xl font-extrabold text-white font-[var(--font-heading)]">
               Personal Information
             </h1>
-            <p className="text-xs sm:text-sm text-gray-700 mt-0.5">
+            <p className="text-xs sm:text-sm text-blue-50 mt-0.5">
               Your account details at a glance
             </p>
           </div>

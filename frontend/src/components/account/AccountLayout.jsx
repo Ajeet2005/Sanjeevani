@@ -39,6 +39,15 @@ const ACCOUNT_NAV = [
     ),
   },
   {
+    to: '/account/prescriptions',
+    label: 'Prescriptions',
+    icon: (
+      <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.9} d="M8 3.75h5.25L19.5 10v9.75A1.5 1.5 0 0118 21.25H8a2 2 0 01-2-2v-13.5a2 2 0 012-2zM13 4v6h6M9 14h6m-6 3h6" />
+      </svg>
+    ),
+  },
+  {
     to: '/account/rentals',
     label: 'My Rentals',
     icon: (
@@ -53,6 +62,15 @@ const ACCOUNT_NAV = [
     icon: (
       <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.9} d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+      </svg>
+    ),
+  },
+  {
+    to: '/account/rewards',
+    label: 'Earn Points',
+    icon: (
+      <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.9} d="m12 3 2.7 5.47 6.03.88-4.36 4.25 1.03 6.01L12 16.77l-5.4 2.84 1.03-6.01-4.36-4.25 6.03-.88L12 3Z" />
       </svg>
     ),
   },
@@ -92,6 +110,15 @@ export default function AccountLayout() {
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
 
   if (!isAuthenticated) {
+    if (location.pathname === '/account/rewards') {
+      return (
+        <div className="min-h-screen bg-[var(--color-gray-50)] py-6 sm:py-8">
+          <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <Outlet />
+          </main>
+        </div>
+      );
+    }
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }
 

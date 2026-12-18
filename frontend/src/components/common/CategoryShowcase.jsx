@@ -9,50 +9,57 @@
 import { useRef, useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
+const PHOTO_MASK = 'linear-gradient(to bottom, transparent 0%, black 35%)';
+
+// Color tokens from the Sanjeevani category card spec
+// Card 01 BG #EAF1FF | Primary #1A66FF | Text #0F294A
+// Card 02 BG #E3F6F3 | Primary #00796B | Text #0B3B36
+// Card 03 BG #F1EAFE | Primary #7B1FA2 | Text #311042
+// Card 04 BG #FCE8EC | Primary #C2185B | Text #4A0D1D
 const THEME_STYLES = {
   blue: {
-    outerCard: 'bg-[#F5F9FF] border-blue-100/90',
-    panelBg: 'bg-[#E1EDFF]',
-    indexText: 'text-blue-700/75',
-    titleText: 'text-[#0C2D7F]',
-    pillIdle: 'bg-white text-blue-900/80 border border-blue-200/70 hover:border-blue-400',
-    pillActive: 'bg-[#1A56DB] text-white border border-[#1A56DB] shadow-xs',
-    iconCircle: 'bg-white/75 text-[#1A56DB]',
-    ctaBtn: 'bg-[#1A56DB] hover:bg-[#1548BE] text-white',
-    seeAllText: 'text-[#1A56DB]',
+    outerCard: 'bg-[#F5F9FF] border-[#D6E4FF]',
+    panelBg: 'bg-[#EAF1FF]',
+    indexText: 'text-[#1A66FF]',
+    titleText: 'text-[#0F294A]',
+    pillIdle: 'bg-white text-[#1A66FF] border border-[#1A66FF]/25 hover:border-[#1A66FF]',
+    pillActive: 'bg-[#1A66FF] text-white border border-[#1A66FF] shadow-xs',
+    iconCircle: 'bg-white/75 text-[#1A66FF]',
+    ctaBtn: 'bg-[#1A66FF] hover:bg-[#1557DB] text-white',
+    seeAllText: 'text-[#1A66FF]',
   },
   teal: {
-    outerCard: 'bg-[#F3FCFA] border-teal-100/90',
-    panelBg: 'bg-[#D7F5EE]',
-    indexText: 'text-teal-800/75',
-    titleText: 'text-teal-950',
-    pillIdle: 'bg-white text-teal-900/80 border border-teal-200/70 hover:border-teal-400',
-    pillActive: 'bg-teal-700 text-white border border-teal-700 shadow-xs',
-    iconCircle: 'bg-white/75 text-teal-700',
-    ctaBtn: 'bg-teal-700 hover:bg-teal-800 text-white',
-    seeAllText: 'text-teal-700',
+    outerCard: 'bg-[#F3FCFA] border-[#C7EDE6]',
+    panelBg: 'bg-[#E3F6F3]',
+    indexText: 'text-[#00796B]',
+    titleText: 'text-[#0B3B36]',
+    pillIdle: 'bg-white text-[#00796B] border border-[#00796B]/25 hover:border-[#00796B]',
+    pillActive: 'bg-[#00796B] text-white border border-[#00796B] shadow-xs',
+    iconCircle: 'bg-white/75 text-[#00796B]',
+    ctaBtn: 'bg-[#00796B] hover:bg-[#006357] text-white',
+    seeAllText: 'text-[#00796B]',
   },
   lavender: {
-    outerCard: 'bg-[#FAF7FF] border-purple-100/90',
-    panelBg: 'bg-[#EDE6FF]',
-    indexText: 'text-purple-800/75',
-    titleText: 'text-purple-950',
-    pillIdle: 'bg-white text-purple-900/80 border border-purple-200/70 hover:border-purple-400',
-    pillActive: 'bg-purple-700 text-white border border-purple-700 shadow-xs',
-    iconCircle: 'bg-white/75 text-purple-700',
-    ctaBtn: 'bg-purple-700 hover:bg-purple-800 text-white',
-    seeAllText: 'text-purple-700',
+    outerCard: 'bg-[#FAF7FF] border-[#E2D5FC]',
+    panelBg: 'bg-[#F1EAFE]',
+    indexText: 'text-[#7B1FA2]',
+    titleText: 'text-[#311042]',
+    pillIdle: 'bg-white text-[#7B1FA2] border border-[#7B1FA2]/25 hover:border-[#7B1FA2]',
+    pillActive: 'bg-[#7B1FA2] text-white border border-[#7B1FA2] shadow-xs',
+    iconCircle: 'bg-white/75 text-[#7B1FA2]',
+    ctaBtn: 'bg-[#7B1FA2] hover:bg-[#67188A] text-white',
+    seeAllText: 'text-[#7B1FA2]',
   },
   rose: {
-    outerCard: 'bg-[#FFF7F8] border-rose-100/90',
-    panelBg: 'bg-[#FFE4E8]',
-    indexText: 'text-rose-800/75',
-    titleText: 'text-rose-950',
-    pillIdle: 'bg-white text-rose-900/80 border border-rose-200/70 hover:border-rose-400',
-    pillActive: 'bg-rose-700 text-white border border-rose-700 shadow-xs',
-    iconCircle: 'bg-white/75 text-rose-700',
-    ctaBtn: 'bg-rose-700 hover:bg-rose-800 text-white',
-    seeAllText: 'text-rose-700',
+    outerCard: 'bg-[#FFF7F8] border-[#F8D0D8]',
+    panelBg: 'bg-[#FCE8EC]',
+    indexText: 'text-[#C2185B]',
+    titleText: 'text-[#4A0D1D]',
+    pillIdle: 'bg-white text-[#C2185B] border border-[#C2185B]/25 hover:border-[#C2185B]',
+    pillActive: 'bg-[#C2185B] text-white border border-[#C2185B] shadow-xs',
+    iconCircle: 'bg-white/75 text-[#C2185B]',
+    ctaBtn: 'bg-[#C2185B] hover:bg-[#A5144D] text-white',
+    seeAllText: 'text-[#C2185B]',
   },
 };
 
@@ -66,6 +73,8 @@ export default function CategoryShowcase({
   seeAllLink,
   theme = 'blue',
   icon,
+  image,
+  imageAlt,
   filters = [],
   items = [],
   renderItem,
@@ -73,6 +82,7 @@ export default function CategoryShowcase({
 }) {
   const styles = THEME_STYLES[theme] || THEME_STYLES.blue;
   const [activeFilterId, setActiveFilterId] = useState(filters[0]?.id || 'all');
+  const [imageFailed, setImageFailed] = useState(false);
   const scrollRef = useRef(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
@@ -120,9 +130,11 @@ export default function CategoryShowcase({
         <div className="flex flex-col lg:flex-row gap-5 lg:gap-6 items-stretch">
           {/* ─── Left Pastel Category Feature Panel ─── */}
           <div
-            className={`${styles.panelBg} rounded-2xl p-5 sm:p-6 lg:w-[260px] xl:w-[275px] flex-shrink-0 flex flex-col justify-between`}
+            className={`${styles.panelBg} rounded-2xl lg:w-[260px] xl:w-[275px] flex-shrink-0 flex flex-col justify-between relative overflow-hidden ${
+              image && !imageFailed ? '' : 'p-5 sm:p-6'
+            }`}
           >
-            <div>
+            <div className={image && !imageFailed ? 'relative z-10 p-5 sm:p-6 pb-2' : ''}>
               {indexLabel && (
                 <span className={`block text-[11px] font-bold tracking-widest uppercase mb-1.5 ${styles.indexText}`}>
                   {indexLabel}
@@ -156,24 +168,48 @@ export default function CategoryShowcase({
               )}
             </div>
 
-            {/* Centered Decorative Icon + Bottom CTA */}
-            <div className="mt-6 flex flex-col items-center">
-              {icon && (
-                <div className={`w-20 h-20 rounded-full flex items-center justify-center mb-5 shadow-2xs ${styles.iconCircle}`}>
-                  {icon}
+            {/* Full-bleed Seamless Category Visual + Overlaid Bottom CTA (or Fallback Icon) */}
+            {image && !imageFailed ? (
+              <div className="relative flex-1 min-h-[150px] flex flex-col justify-end -mt-2">
+                <img
+                  src={image}
+                  alt={imageAlt || categoryTitle}
+                  onError={() => setImageFailed(true)}
+                  className="absolute inset-0 w-full h-full object-cover object-top"
+                  style={{ maskImage: PHOTO_MASK, WebkitMaskImage: PHOTO_MASK }}
+                  loading="lazy"
+                />
+                <div className="relative z-10 px-5 sm:px-6 pb-5 sm:pb-6 pt-12">
+                  <Link
+                    to={ctaLink}
+                    className={`w-full py-2.5 px-4 rounded-full text-xs font-bold text-center inline-flex items-center justify-center gap-1.5 shadow-md transition-all active:scale-[0.98] ${styles.ctaBtn}`}
+                  >
+                    <span>{ctaLabel}</span>
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                    </svg>
+                  </Link>
                 </div>
-              )}
+              </div>
+            ) : (
+              <div className="mt-6 flex flex-col items-center">
+                {icon && (
+                  <div className={`w-20 h-20 rounded-full flex items-center justify-center mb-5 shadow-2xs ${styles.iconCircle}`}>
+                    {icon}
+                  </div>
+                )}
 
-              <Link
-                to={ctaLink}
-                className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold text-center inline-flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-[0.98] ${styles.ctaBtn}`}
-              >
-                <span>{ctaLabel}</span>
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                </svg>
-              </Link>
-            </div>
+                <Link
+                  to={ctaLink}
+                  className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold text-center inline-flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-[0.98] ${styles.ctaBtn}`}
+                >
+                  <span>{ctaLabel}</span>
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                  </svg>
+                </Link>
+              </div>
+            )}
           </div>
 
           {/* ─── Right Header + Strictly 3-Card Row Carousel ─── */}

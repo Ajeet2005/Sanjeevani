@@ -7,6 +7,17 @@ import { useState, useEffect, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { getAllPosts, urlFor } from '../../lib/sanity.js';
 
+const JOURNAL_CATEGORIES = [
+  'All Articles',
+  'Medicine & Pharmacy',
+  'Health & Wellness',
+  'Healthcare Awareness',
+  'Patient Safety',
+  'Home Healthcare',
+  'Elderly Care',
+  'Home Care Guides',
+];
+
 function formatDate(dateStr) {
   if (!dateStr) return '';
   return new Date(dateStr).toLocaleDateString('en-US', {
@@ -84,6 +95,20 @@ export default function BlogPage() {
     });
   }, [posts, selectedCategory, selectedTag, searchQuery]);
 
+  const pillCategories = useMemo(() => {
+    const list = [...JOURNAL_CATEGORIES];
+    categories.forEach((cat) => {
+      if (!list.includes(cat.title)) list.push(cat.title);
+    });
+    return list;
+  }, [categories]);
+
+  const activePill = selectedCategory === 'All' ? 'All Articles' : selectedCategory;
+
+  const handleCategoryPill = (category) => {
+    setSelectedCategory(category === 'All Articles' ? 'All' : category);
+  };
+
   const visibleCategories = showAllCats ? categories : categories.slice(0, 7);
   const hasFilters = selectedCategory !== 'All' || selectedTag !== '' || searchQuery !== '';
 
@@ -96,47 +121,95 @@ export default function BlogPage() {
   return (
     <div className="bg-[#F8FAFC] min-h-screen py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        {/* ─── Top Journal Hero Card ─── */}
-        <div className="bg-white rounded-3xl border border-gray-200/80 p-6 sm:p-8 shadow-xs">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-gray-100">
-            <div className="max-w-xl">
-              <span className="text-[11px] font-bold uppercase tracking-widest text-[var(--color-primary)]">
-                Sanjeevani Health Journal
-              </span>
-              <h1 className="text-2xl sm:text-4xl font-extrabold text-gray-900 font-[var(--font-heading)] mt-1.5 leading-tight">
+        {/* ─── Sanjeevani Health Journal Banner ─── */}
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#F8FAFC] via-[#F1F5F9] to-[#E8F0FE] border border-slate-200/80 shadow-sm">
+          {/* Background Decorative Waves & Medical Graphics (Sanjeevani Deep Blue #0F3D8A) */}
+          <svg
+            className="absolute right-0 top-0 h-full w-3/5 pointer-events-none"
+            viewBox="0 0 600 300"
+            fill="none"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            {/* Main Sweeping Deep Sanjeevani Blue Wave */}
+            <path
+              d="M140 300 C 260 280, 380 140, 600 60 L 600 160 C 420 210, 310 295, 220 300 Z"
+              fill="#0F3D8A"
+            />
+            {/* Secondary Lighter Blue Accent Wave */}
+            <path
+              d="M80 300 C 210 270, 340 110, 600 10 L 600 45 C 360 130, 240 280, 120 300 Z"
+              fill="#1E56B0"
+              opacity="0.85"
+            />
+            {/* Soft Background Wash */}
+            <path
+              d="M280 300 C 390 250, 480 180, 600 150 L 600 300 Z"
+              fill="#DCE7F9"
+            />
+
+            {/* Subtle Medical Plus Icons */}
+            <path
+              d="M360 45 H372 V33 H382 V45 H394 V55 H382 V67 H372 V55 H360 Z"
+              fill="#CBD8EE"
+            />
+            <path
+              d="M250 110 H258 V102 H264 V110 H272 V116 H264 V124 H258 V116 H250 Z"
+              fill="#D8E3F5"
+            />
+
+            {/* Subtle ECG Heartbeat Line */}
+            <path
+              d="M270 155 H310 L320 135 L332 175 L344 125 L356 165 L365 155 H410"
+              stroke="#CBD8EE"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+
+          {/* Top Content Area */}
+          <div className="relative z-10 flex flex-col md:flex-row items-center justify-between px-8 md:px-12 pt-10 pb-6 md:py-0 md:min-h-[230px]">
+            {/* Left Text Block */}
+            <div className="max-w-xl text-left py-4">
+              <p className="text-xs md:text-sm font-bold tracking-wider uppercase text-[#0F3D8A] mb-2.5">
+                SANJEEVANI HEALTH JOURNAL
+              </p>
+              <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 leading-tight tracking-tight font-[var(--font-heading)]">
                 Practical guides for smarter everyday healthcare
               </h1>
             </div>
-            <p className="text-sm text-gray-500 max-w-md leading-relaxed">
-              Verified guides on medicine safety, home medical equipment, nutrition, and preventive wellness for families across Nepal.
-            </p>
+
+            {/* Right Doctor Image Cutout */}
+            <div className="relative mt-4 md:mt-0 md:self-end flex-shrink-0">
+              <img
+                src="/images/sanjeevani-doctor.png"
+                alt="Sanjeevani Healthcare Doctor"
+                className="h-48 md:h-56 w-auto object-contain object-bottom drop-shadow-sm"
+              />
+            </div>
           </div>
 
-          {/* Horizontal Category Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-5">
-            <button
-              type="button"
-              onClick={() => setSelectedCategory('All')}
-              className={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${selectedCategory === 'All'
-                  ? 'bg-[var(--color-primary)] text-white shadow-xs'
-                  : 'bg-white border border-gray-200 text-gray-700 hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]'
-                }`}
-            >
-              All articles
-            </button>
-            {categories.map((cat) => (
-              <button
-                key={cat.title}
-                type="button"
-                onClick={() => setSelectedCategory(cat.title)}
-                className={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${selectedCategory === cat.title
-                    ? 'bg-[var(--color-primary)] text-white shadow-xs'
-                    : 'bg-white border border-gray-200 text-gray-700 hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]'
-                  }`}
-              >
-                {cat.title}
-              </button>
-            ))}
+          {/* Bottom Category Filter Bar */}
+          <div className="relative z-10 bg-white/95 backdrop-blur-sm border-t border-slate-200/80 px-6 md:px-10 py-3">
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+              {pillCategories.map((category) => {
+                const isActive = activePill === category;
+                return (
+                  <button
+                    key={category}
+                    type="button"
+                    onClick={() => handleCategoryPill(category)}
+                    className={`whitespace-nowrap px-4 py-1.5 rounded-full text-xs md:text-sm font-medium transition-all cursor-pointer ${isActive
+                        ? 'bg-[#0F3D8A] text-white shadow-sm'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'
+                      }`}
+                  >
+                    {category}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 

@@ -237,6 +237,10 @@ export default function Navbar() {
                         className="flex items-center gap-3 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-blue-50 hover:text-[var(--color-primary)] transition-colors"
                         onClick={() => setAccountOpen(false)}
                       >
+                        <svg className="h-4 w-4 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                          <circle cx="12" cy="8" r="3.5" strokeWidth="1.8" />
+                          <path d="M5 20a7 7 0 0 1 14 0" strokeWidth="1.8" strokeLinecap="round" />
+                        </svg>
                         <span>My Profile</span>
                       </Link>
                       <div className="my-1 border-t border-gray-100" />
@@ -593,9 +597,6 @@ export default function Navbar() {
                     >
                       Reset All Settings
                     </button>
-                    <span className="text-[10px] text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                      WCAG AA Ready
-                    </span>
                   </div>
                 </div>
               )}

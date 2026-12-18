@@ -9,19 +9,18 @@
  * - Standard Rs. 150 Delivery Fee, Total, and "All taxes included"
  * - Khalti "Proceed to Pay" button (static until backend payment integration)
  */
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useCart } from '../../context/CartContext.jsx';
 import { useCurrency } from '../../context/currencyStore.js';
 import { useAuth } from '../../context/authStore.js';
+import { useAccount } from '../../context/accountStore.js';
+import { usePrescriptions } from '../../context/prescriptionStore.js';
+import { isPremiumSubscriber, validateAndCalculatePromo } from '../../utils/promoEngine.js';
+import { markRewardCouponUsed, readRewards } from '../../utils/rewardsStore.js';
 
 const STANDARD_DELIVERY_FEE = 150;
-
-const PROMO_CODES = {
-  SANJEEVANI10: { type: 'percent', value: 10, label: '10% off subtotal' },
-  KHALTI10: { type: 'percent', value: 10, label: '10% Khalti partner discount' },
-  HEALTH50: { type: 'flat', value: 50, label: 'Rs. 50 instant discount' },
-};
+const FREE_DELIVERY_THRESHOLD = 1000;
 
 const NEPAL_CITIES = [
   'Kathmandu',
@@ -39,14 +38,25 @@ const FALLBACK_IMG =
 
 export default function CheckoutPage() {
   const location = useLocation();
-  const { cartItems, updateQuantity } = useCart();
+  const { cartItems, updateQuantity, removeManyFromCart } = useCart();
   const { formatPrice } = useCurrency();
   const { user } = useAuth();
+  const { createOrder, subscription } = useAccount();
+  const { createTasks } = usePrescriptions();
+  const isPlusMember = isPremiumSubscriber(subscription);
+  const rewardCoupons = useMemo(
+    () => readRewards(user?.identifier).coupons.filter((coupon) => !coupon.used),
+    [user?.identifier],
+  );
 
   const initialBuyNow = location.state?.buyNowItem || null;
   const [buyNowItem, setBuyNowItem] = useState(initialBuyNow);
 
-  const items = buyNowItem ? [buyNowItem] : cartItems;
+  const checkoutItemIds = location.state?.cartItemIds;
+  const checkoutCartItems = useMemo(() => Array.isArray(checkoutItemIds)
+    ? cartItems.filter((item) => checkoutItemIds.includes(item.id))
+    : cartItems, [cartItems, checkoutItemIds]);
+  const items = useMemo(() => buyNowItem ? [buyNowItem] : checkoutCartItems, [buyNowItem, checkoutCartItems]);
 
   // Delivery Address state (static saved view by default with Edit toggle)
   const [editingAddress, setEditingAddress] = useState(false);
@@ -67,9 +77,99 @@ export default function CheckoutPage() {
   });
 
   // Promo code state
-  const [promoInput, setPromoInput] = useState('');
-  const [appliedPromo, setAppliedPromo] = useState(null);
+  const [promoInput, setPromoInput] = useState(location.state?.appliedPromo?.code || '');
+  const [appliedPromo, setAppliedPromo] = useState(location.state?.appliedPromo || null);
   const [promoError, setPromoError] = useState('');
+  const [prescriptionDocuments, setPrescriptionDocuments] = useState([]);
+  const [prescriptionNotes, setPrescriptionNotes] = useState('');
+  const [uploadError, setUploadError] = useState('');
+  const [uploading, setUploading] = useState(false);
+  const [checkoutNotice, setCheckoutNotice] = useState('');
+
+  const baseDeliveryFee = useMemo(() => {
+    const groups = new Map();
+    items.forEach((item) => {
+      const prescriptionRequired = Boolean(item.prescriptionRequired ?? item.requiresPrescription);
+      const vendorId = item.vendorId || 'vendor-everest';
+      const key = `${vendorId}:${prescriptionRequired ? 'prescription' : 'standard'}`;
+      if (!groups.has(key)) groups.set(key, 0);
+      groups.set(key, groups.get(key) + Number(item.price || 0) * Number(item.quantity || 1));
+    });
+    return [...groups.values()].reduce(
+      (sum, groupSubtotal) => sum + (groupSubtotal >= FREE_DELIVERY_THRESHOLD ? 0 : STANDARD_DELIVERY_FEE),
+      0,
+    );
+  }, [items]);
+
+  const promoEvaluation = useMemo(() => {
+    if (!appliedPromo?.code) return null;
+    return validateAndCalculatePromo({
+      code: appliedPromo.code,
+      items,
+      deliveryFee: baseDeliveryFee,
+      isPremium: isPlusMember,
+      formatPrice,
+      rewardCoupons,
+    });
+  }, [appliedPromo, items, baseDeliveryFee, isPlusMember, formatPrice, rewardCoupons]);
+
+  const activePromoResult = promoEvaluation?.valid ? promoEvaluation : null;
+
+  const orderGroups = useMemo(() => {
+    const groups = new Map();
+    items.forEach((item) => {
+      const prescriptionRequired = Boolean(item.prescriptionRequired ?? item.requiresPrescription);
+      const vendorId = item.vendorId || 'vendor-everest';
+      const vendorName = item.vendorName || 'Everest Community Pharmacy';
+      const key = `${vendorId}:${prescriptionRequired ? 'prescription' : 'standard'}`;
+      if (!groups.has(key)) groups.set(key, { key, vendorId, vendorName, prescriptionRequired, items: [] });
+      groups.get(key).items.push(item);
+    });
+
+    const rawGroups = [...groups.values()].map((group) => {
+      const groupSubtotal = group.items.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 1), 0);
+      const groupDeliveryFee = groupSubtotal >= FREE_DELIVERY_THRESHOLD ? 0 : STANDARD_DELIVERY_FEE;
+      return { ...group, subtotal: groupSubtotal, deliveryFee: groupDeliveryFee };
+    });
+
+    const eligibleSet = new Set(activePromoResult?.eligibleItemIds || []);
+    const totalEligibleSubtotal = rawGroups.reduce(
+      (sum, g) => sum + g.items.filter((i) => eligibleSet.has(i.id)).reduce((s, i) => s + Number(i.price || 0) * Number(i.quantity || 1), 0),
+      0,
+    );
+
+    let remainingDiscount = activePromoResult?.discountAmount || 0;
+    let remainingDeliveryWaiver = activePromoResult?.deliveryWaiver || 0;
+
+    return rawGroups.map((group, idx) => {
+      const groupEligibleSubtotal = group.items
+        .filter((i) => eligibleSet.has(i.id))
+        .reduce((s, i) => s + Number(i.price || 0) * Number(i.quantity || 1), 0);
+
+      let groupDiscount = 0;
+      if (remainingDiscount > 0 && totalEligibleSubtotal > 0 && groupEligibleSubtotal > 0) {
+        groupDiscount =
+          idx === rawGroups.length - 1
+            ? Math.min(groupEligibleSubtotal, remainingDiscount)
+            : Math.min(groupEligibleSubtotal, Math.round((activePromoResult.discountAmount * groupEligibleSubtotal) / totalEligibleSubtotal));
+        remainingDiscount = Math.max(0, remainingDiscount - groupDiscount);
+      }
+
+      let deliveryFee = group.deliveryFee;
+      if (remainingDeliveryWaiver > 0 && deliveryFee > 0) {
+        const waived = Math.min(deliveryFee, remainingDeliveryWaiver);
+        deliveryFee -= waived;
+        remainingDeliveryWaiver -= waived;
+      }
+
+      return { ...group, discount: groupDiscount, deliveryFee };
+    });
+  }, [items, activePromoResult]);
+  const standardGroups = orderGroups.filter((group) => !group.prescriptionRequired);
+  const prescriptionGroups = orderGroups.filter((group) => group.prescriptionRequired);
+  const prescriptionItems = prescriptionGroups.flatMap((group) => group.items);
+  const associatedProductIds = new Set(prescriptionDocuments.flatMap((document) => document.associatedProductIds));
+  const prescriptionItemsReady = prescriptionItems.every((item) => associatedProductIds.has(item.id));
 
   const handleQtyChange = (itemId, nextQty) => {
     const safeQty = Math.max(1, Math.min(20, nextQty));
@@ -82,28 +182,120 @@ export default function CheckoutPage() {
 
   const handleApplyPromo = (e) => {
     e.preventDefault();
-    const code = promoInput.trim().toUpperCase();
-    if (!code) {
-      setPromoError('Please enter a promo code.');
+    const result = validateAndCalculatePromo({
+      code: promoInput,
+      items,
+      deliveryFee: baseDeliveryFee,
+      isPremium: isPlusMember,
+      formatPrice,
+      rewardCoupons,
+    });
+    if (!result.valid) {
+      setPromoError(result.error);
       return;
     }
-    const matched = PROMO_CODES[code];
-    if (!matched) {
-      setPromoError('Invalid promo code. Try SANJEEVANI10 or KHALTI10.');
-      return;
-    }
-    setAppliedPromo({ code, ...matched });
+    setAppliedPromo(result.promo);
+    setPromoInput(result.promo.code);
     setPromoError('');
   };
 
-  const subtotal = items.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 1), 0);
-  const discountAmount = appliedPromo
-    ? appliedPromo.type === 'percent'
-      ? Math.round((subtotal * appliedPromo.value) / 100)
-      : Math.min(subtotal, appliedPromo.value)
-    : 0;
-  const deliveryFee = items.length > 0 ? STANDARD_DELIVERY_FEE : 0;
-  const total = Math.max(0, subtotal - discountAmount + deliveryFee);
+  const subtotal = orderGroups.reduce((sum, group) => sum + group.subtotal, 0);
+  const discountAmount = orderGroups.reduce((sum, group) => sum + group.discount, 0);
+  const deliveryFee = orderGroups.reduce((sum, group) => sum + group.deliveryFee, 0);
+  const total = orderGroups.reduce((sum, group) => sum + Math.max(0, group.subtotal - group.discount + group.deliveryFee), 0);
+
+  const addPrescriptionFiles = (files) => {
+    setUploadError('');
+    const acceptedFiles = Array.from(files || []);
+    const invalidType = acceptedFiles.find((file) => !['image/jpeg', 'image/png', 'application/pdf'].includes(file.type));
+    const oversized = acceptedFiles.find((file) => file.size > 10 * 1024 * 1024);
+    if (invalidType) { setUploadError(`${invalidType.name} is not a supported file. Choose JPG, PNG, or PDF.`); return; }
+    if (oversized) { setUploadError(`${oversized.name} is larger than the 10 MB limit.`); return; }
+    setUploading(true);
+    window.setTimeout(() => {
+      setPrescriptionDocuments((current) => [...current, ...acceptedFiles.map((file) => ({
+        id: `DOC-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        file,
+        name: file.name,
+        type: file.type,
+        size: file.size,
+        url: URL.createObjectURL(file),
+        associatedProductIds: [],
+      }))]);
+      setUploading(false);
+    }, 450);
+  };
+
+  const handlePlaceOrderGroups = () => {
+    if (prescriptionItems.length > 0 && !prescriptionItemsReady) {
+      setCheckoutNotice('Upload a prescription and associate it with every prescription-required medicine before continuing.');
+      return;
+    }
+    const readyRxGroups = prescriptionItemsReady ? prescriptionGroups : [];
+    const submittedGroups = [...standardGroups, ...readyRxGroups];
+    if (!submittedGroups.length) {
+      setCheckoutNotice('Upload a prescription for each prescription-required medicine to submit its order group.');
+      return;
+    }
+    const now = new Date();
+    const createdOrderIds = [];
+    const processedProductIds = [];
+    submittedGroups.forEach((group, index) => {
+      const groupId = `ORD-${now.getFullYear()}-${Date.now().toString().slice(-5)}${index}`;
+      const groupItems = group.items.map((item) => ({
+        id: item.id,
+        name: item.name,
+        brand: item.brand || group.vendorName,
+        qty: Number(item.quantity || 1),
+        price: Number(item.price || 0),
+        image: item.image,
+        vendorId: group.vendorId,
+        vendorName: group.vendorName,
+        prescriptionRequired: group.prescriptionRequired,
+        strength: item.strength || item.unit || '',
+        dosageForm: item.dosageForm || 'Not specified',
+        composition: item.composition || item.genericName || item.name,
+        status: group.prescriptionRequired ? 'Pending Verification' : 'Awaiting Payment',
+      }));
+      const groupTotal = Math.max(0, group.subtotal - group.discount + group.deliveryFee);
+      const order = {
+        id: groupId,
+        groupType: group.prescriptionRequired ? 'Prescription required' : 'Standard purchase',
+        vendorId: group.vendorId,
+        vendorName: group.vendorName,
+        date: now.toLocaleString('en-NP'),
+        status: group.prescriptionRequired ? 'Pending Verification' : 'Awaiting Payment',
+        paymentMethod: 'Khalti Digital Wallet',
+        paymentStatus: group.prescriptionRequired ? 'Awaiting Verification' : 'Awaiting Payment',
+        prescriptionStatus: group.prescriptionRequired ? 'Pending Verification' : '',
+        subtotal: group.subtotal,
+        deliveryFee: group.deliveryFee,
+        discount: group.discount,
+        total: groupTotal,
+        deliveryAddress: `${address.street}, ${address.city}`,
+        recipientName: address.fullName,
+        deliveryPhone: address.phone,
+        billingName: contactInfo.name,
+        billingPhone: contactInfo.phone,
+        billingAddress: `${address.street}, ${address.city}`,
+        items: groupItems,
+      };
+      createOrder(order);
+      createdOrderIds.push(groupId);
+      processedProductIds.push(...group.items.map((item) => item.id));
+      if (group.prescriptionRequired) {
+        const groupDocuments = prescriptionDocuments.filter((document) => group.items.some((item) => document.associatedProductIds.includes(item.id)));
+        createTasks({ order, customer: { id: user?.identifier || contactInfo.email, name: contactInfo.name, email: user?.identifier || contactInfo.email }, items: group.items, documents: groupDocuments, notes: prescriptionNotes });
+      }
+    });
+    if (activePromoResult?.promo?.source === 'rewards') {
+      markRewardCouponUsed(user?.identifier, activePromoResult.promo.code);
+    }
+    if (!buyNowItem) removeManyFromCart(processedProductIds);
+    setCheckoutNotice('Your order has been submitted. You can follow its progress in My Orders.');
+    if (prescriptionItemsReady) setPrescriptionDocuments([]);
+    if (typeof window !== 'undefined') window.sessionStorage.setItem('sanjeevani_recent_order_ids', JSON.stringify(createdOrderIds));
+  };
 
   if (items.length === 0) {
     return (
@@ -341,6 +533,39 @@ export default function CheckoutPage() {
                 ))}
               </div>
             </section>
+
+            {prescriptionItems.length > 0 && (
+              <section className="rounded-2xl border border-amber-200 bg-white p-5 shadow-xs sm:p-6" aria-labelledby="prescription-upload-heading">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-lg text-amber-900" aria-hidden="true">℞</span>
+                  <div><h2 id="prescription-upload-heading" className="font-[var(--font-heading)] text-base font-extrabold text-gray-900">Prescription documents</h2><p className="mt-1 text-xs leading-5 text-gray-600">Attach a valid document and select the medicine or medicines it covers. Each supplying pharmacy reviews only its own items.</p></div>
+                </div>
+                <label
+                  onDragOver={(event) => event.preventDefault()}
+                  onDrop={(event) => { event.preventDefault(); addPrescriptionFiles(event.dataTransfer.files); }}
+                  className="mt-4 flex cursor-pointer flex-col items-center rounded-xl border-2 border-dashed border-blue-200 bg-blue-50/60 px-4 py-5 text-center transition hover:border-blue-400"
+                >
+                  <span className="text-sm font-bold text-[#1A56DB]">Drop prescription files here or browse</span>
+                  <span className="mt-1 text-[11px] text-gray-500">JPG, JPEG, PNG, or PDF · up to 10 MB per file</span>
+                  <input type="file" multiple accept="image/jpeg,image/png,application/pdf,.jpg,.jpeg,.png,.pdf" className="sr-only" onChange={(event) => { addPrescriptionFiles(event.target.files); event.target.value = ''; }} />
+                </label>
+                {uploading && <p role="status" className="mt-3 text-xs font-semibold text-blue-700">Adding document…</p>}
+                {uploadError && <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">{uploadError}</p>}
+                {prescriptionDocuments.map((document) => (
+                  <div key={document.id} className="mt-3 rounded-xl border border-gray-200 p-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="min-w-0"><p className="truncate text-xs font-bold text-gray-800">{document.name}</p><p className="text-[10px] text-gray-500">{(document.size / (1024 * 1024)).toFixed(2)} MB · Upload complete</p></div>
+                      <button type="button" onClick={() => { URL.revokeObjectURL(document.url); setPrescriptionDocuments((current) => current.filter((file) => file.id !== document.id)); }} className="text-xs font-bold text-red-600 hover:underline">Remove</button>
+                    </div>
+                    {document.type === 'application/pdf' ? <iframe title={`Preview ${document.name}`} src={document.url} className="mt-3 h-44 w-full rounded-lg border border-gray-100" /> : <img src={document.url} alt={`Preview of ${document.name}`} className="mt-3 max-h-48 max-w-full rounded-lg border border-gray-100 object-contain" />}
+                    <fieldset className="mt-3"><legend className="text-[11px] font-bold text-gray-700">Associate this document with</legend><div className="mt-2 space-y-2">{prescriptionItems.map((item) => <label key={item.id} className="flex items-start gap-2 text-xs text-gray-700"><input type="checkbox" checked={document.associatedProductIds.includes(item.id)} onChange={(event) => setPrescriptionDocuments((current) => current.map((file) => file.id !== document.id ? file : { ...file, associatedProductIds: event.target.checked ? [...file.associatedProductIds, item.id] : file.associatedProductIds.filter((id) => id !== item.id) }))} className="mt-0.5 accent-[#1A56DB]" /><span>{item.name} <span className="text-gray-400">· {item.vendorName}</span></span></label>)}</div></fieldset>
+                  </div>
+                ))}
+                {prescriptionDocuments.length > 0 && <label className="mt-3 block text-xs font-semibold text-gray-700">Optional note for the pharmacy<textarea value={prescriptionNotes} onChange={(event) => setPrescriptionNotes(event.target.value)} rows="2" maxLength="500" className="mt-1.5 w-full rounded-xl border border-gray-200 p-3 text-sm" placeholder="Add a note about this document" /></label>}
+                <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-[11px] leading-5 text-amber-900">Prescription orders remain unpaid until authorised pharmacy staff review and approve every included medicine. Each medicine must be associated with at least one document.</p>
+                <p className="mt-2 text-[10px] text-gray-400">Demo privacy: document files stay in this browser session and are never written to localStorage.</p>
+              </section>
+            )}
           </div>
 
           {/* ─── Right Column: Invoice & Contact, Promo Code, Totals, Proceed to Pay ─── */}
@@ -432,11 +657,16 @@ export default function CheckoutPage() {
                     </svg>
                   </div>
                   <div>
-                    <h2 className="text-sm sm:text-base font-extrabold text-gray-900 font-[var(--font-heading)] leading-tight">
-                      Apply Promo Code
-                    </h2>
+                    <div className="flex items-center justify-between gap-2">
+                      <h2 className="text-sm sm:text-base font-extrabold text-gray-900 font-[var(--font-heading)] leading-tight">
+                        Apply Promo Code
+                      </h2>
+                      <Link to="/offers" className="text-[11px] font-bold text-[var(--color-primary)] hover:underline">
+                        View Offers →
+                      </Link>
+                    </div>
                     <p className="text-xs text-gray-500 mt-0.5">
-                      Grab the best deals!
+                      One promo code per order · excludes deposits
                     </p>
                   </div>
                 </div>
@@ -449,7 +679,7 @@ export default function CheckoutPage() {
                       setPromoInput(e.target.value);
                       if (promoError) setPromoError('');
                     }}
-                    placeholder="ENTER CODE (E.G. SANJEEVANI10)"
+                    placeholder="ENTER CODE (E.G. HEALTH15)"
                     aria-label="Promo code"
                     className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl border border-blue-200/80 bg-white text-xs text-gray-900 placeholder:text-gray-400 focus:border-[var(--color-primary)] focus:outline-none uppercase"
                   />
@@ -467,10 +697,26 @@ export default function CheckoutPage() {
                   </p>
                 )}
 
-                {appliedPromo && (
+                {appliedPromo && promoEvaluation && !promoEvaluation.valid && (
+                  <div className="mt-2.5 flex items-center justify-between bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-xs text-amber-900" role="alert">
+                    <span>{promoEvaluation.error}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAppliedPromo(null);
+                        setPromoInput('');
+                      }}
+                      className="font-bold text-amber-800 hover:underline cursor-pointer ml-2 shrink-0"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                )}
+
+                {activePromoResult && (
                   <div className="mt-2.5 flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-xs text-emerald-800">
                     <span>
-                      <strong>{appliedPromo.code}</strong> applied ({appliedPromo.label})
+                      <strong>{activePromoResult.promo.code}</strong> applied ({activePromoResult.promo.label})
                     </span>
                     <button
                       type="button"
@@ -501,11 +747,20 @@ export default function CheckoutPage() {
                     </span>
                   </div>
 
-                  {discountAmount > 0 && (
+                  {discountAmount > 0 && activePromoResult && (
                     <div className="flex items-center justify-between text-emerald-600">
-                      <span>Promo Discount ({appliedPromo.code})</span>
+                      <span>Promo Discount ({activePromoResult.promo.code})</span>
                       <span className="font-bold font-mono tabular-nums">
                         − {formatPrice(discountAmount)}
+                      </span>
+                    </div>
+                  )}
+
+                  {activePromoResult?.deliveryWaiver > 0 && (
+                    <div className="flex items-center justify-between text-emerald-600">
+                      <span>Free Delivery ({activePromoResult.promo.code})</span>
+                      <span className="font-bold font-mono tabular-nums">
+                        − {formatPrice(activePromoResult.deliveryWaiver)}
                       </span>
                     </div>
                   )}
@@ -513,7 +768,7 @@ export default function CheckoutPage() {
                   <div className="flex items-center justify-between text-gray-600">
                     <span>Delivery Fee (Standard)</span>
                     <span className="font-semibold font-mono tabular-nums text-gray-900">
-                      {formatPrice(deliveryFee)}
+                      {deliveryFee === 0 ? 'Free' : formatPrice(deliveryFee)}
                     </span>
                   </div>
                 </div>
@@ -539,12 +794,21 @@ export default function CheckoutPage() {
               </div>
 
               {/* Proceed to Pay */}
+              {checkoutNotice && (
+                <div role="status" aria-live="polite" className="mt-4 rounded-xl border border-blue-100 bg-blue-50 px-3.5 py-3 text-xs leading-5 text-blue-900">
+                  <p>{checkoutNotice}</p>
+                  <div className="mt-2 flex flex-wrap gap-3 font-bold"><Link to="/account/orders" className="text-[#1A56DB] hover:underline">View orders</Link>{prescriptionGroups.length > 0 && <Link to="/account/prescriptions" className="text-[#1A56DB] hover:underline">Track prescriptions</Link>}</div>
+                </div>
+              )}
               <button
                 type="button"
-                className="w-full mt-5 py-3.5 px-6 bg-[var(--color-primary)] hover:bg-[var(--color-primary-600)] text-white font-bold text-sm rounded-xl shadow-sm transition-colors flex items-center justify-center cursor-pointer"
+                onClick={handlePlaceOrderGroups}
+                disabled={prescriptionItems.length > 0 && !prescriptionItemsReady}
+                className="w-full mt-5 py-3.5 px-6 bg-[var(--color-primary)] hover:bg-[var(--color-primary-600)] disabled:cursor-not-allowed disabled:opacity-50 text-white font-bold text-sm rounded-xl shadow-sm transition-colors flex items-center justify-center cursor-pointer"
               >
-                Proceed to Pay
+                Proceed with Checkout
               </button>
+              <p className="mt-2 text-center text-[10px] leading-4 text-gray-500">Prescription medicines are reviewed by the supplying pharmacy before payment becomes available.</p>
             </section>
           </div>
         </div>

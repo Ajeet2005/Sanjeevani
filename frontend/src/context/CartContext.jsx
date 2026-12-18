@@ -3,27 +3,37 @@
  * Opens in-page blurred LoginModal when an unauthenticated user clicks Add to Cart,
  * and automatically completes adding the item once they sign in.
  */
-import { createContext, useContext, useState, useCallback } from 'react';
+import { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { useAuth } from './authStore.js';
+import { getProductById } from '../data/productCatalog.js';
 
 const CartContext = createContext(null);
+const CART_STORAGE_KEY = 'sanjeevani_purchase_cart_v2';
 
 export function CartProvider({ children }) {
-  const [cartItems, setCartItems] = useState([]);
+  const [cartItems, setCartItems] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || '[]');
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  });
   const { isAuthenticated, openAuthModal } = useAuth();
 
   const appendItem = useCallback((product, qty = 1) => {
     const increment = Math.max(1, Number(qty) || 1);
+    const catalogProduct = getProductById(product.id) || product;
     setCartItems((prev) => {
-      const existing = prev.find((item) => item.id === product.id);
+      const existing = prev.find((item) => item.id === catalogProduct.id);
       if (existing) {
         return prev.map((item) =>
-          item.id === product.id
+          item.id === catalogProduct.id
             ? { ...item, quantity: item.quantity + increment }
             : item
         );
       }
-      return [...prev, { ...product, quantity: increment }];
+      return [...prev, { ...catalogProduct, quantity: increment }];
     });
   }, []);
 
@@ -53,12 +63,25 @@ export function CartProvider({ children }) {
     setCartItems((prev) => prev.filter((item) => item.id !== productId));
   }, []);
 
+  const removeManyFromCart = useCallback((productIds) => {
+    const ids = new Set(productIds);
+    setCartItems((prev) => prev.filter((item) => !ids.has(item.id)));
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
+    } catch {
+      // Keep the in-memory cart usable when browser storage is unavailable.
+    }
+  }, [cartItems]);
+
   /** Total number of items in cart (for badge display) */
   const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
     <CartContext.Provider
-      value={{ cartItems, cartCount, addToCart, updateQuantity, removeFromCart }}
+      value={{ cartItems, cartCount, addToCart, updateQuantity, removeFromCart, removeManyFromCart }}
     >
       {children}
     </CartContext.Provider>

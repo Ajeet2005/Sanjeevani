@@ -7,11 +7,13 @@
 import { useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { getProductById, getProductReviews, getRelatedProducts } from '../../data/productCatalog.js';
+import { formatValidDate, getApplicableOffersForProduct } from '../../utils/promoEngine.js';
 import { useCart } from '../../context/CartContext.jsx';
 import { useCurrency } from '../../context/currencyStore.js';
 import ProductCard from '../../components/common/ProductCard.jsx';
 import HealthArticles from '../../components/common/HealthArticles.jsx';
 import WishlistHeartButton from '../../components/common/WishlistHeartButton.jsx';
+import PromoCodeBarcode from '../../components/common/PromoCodeBarcode.jsx';
 
 const FALLBACK_IMG =
   'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=600&auto=format&fit=crop&q=80';
@@ -67,6 +69,7 @@ function ProductDetailContent({ id }) {
   const reviews = getProductReviews(product);
   const relatedProducts = getRelatedProducts(product, 4);
   const isOutOfStock = product.inStock === false || product.stock === 0 || product.stockQuantity === 0;
+  const { promoCodes: applicablePromoCodes } = getApplicableOffersForProduct(product);
 
   const handleImageMouseMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -84,7 +87,6 @@ function ProductDetailContent({ id }) {
   };
 
   const handleAddToCart = () => {
-    if (product.requiresPrescription) return;
     const ok = addToCart(product, quantity);
     if (!ok) return;
     setAddedFeedback(true);
@@ -92,7 +94,6 @@ function ProductDetailContent({ id }) {
   };
 
   const handleBuyNow = () => {
-    if (product.requiresPrescription) return;
     navigate('/checkout', {
       state: {
         buyNowItem: {
@@ -105,7 +106,7 @@ function ProductDetailContent({ id }) {
 
   return (
     <div className="bg-[var(--color-gray-50)] min-h-screen py-6 sm:py-8">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-white rounded-3xl border border-gray-100 shadow-xs p-5 sm:p-8">
           {/* ─── Top 2-Column Product Overview ─── */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
@@ -296,7 +297,7 @@ function ProductDetailContent({ id }) {
                     Out of Stock
                   </span>
                 )}
-                {product.requiresPrescription && (
+                {(product.prescriptionRequired ?? product.requiresPrescription) && (
                   <span className="inline-flex items-center gap-1 bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold px-3 py-1 rounded-full">
                     <span>℞</span>
                     <span>Rx Required</span>
@@ -335,47 +336,16 @@ function ProductDetailContent({ id }) {
 
               {/* Primary & Secondary Action Buttons */}
               <div className="mt-6 space-y-3">
-                {product.requiresPrescription ? (
-                  <>
-                    <Link
-                      to="/upload-prescription"
-                      className="w-full py-3.5 px-6 bg-[var(--color-primary)] hover:bg-[var(--color-primary-600)] text-white font-bold text-sm rounded-xl shadow-xs transition-all flex items-center justify-center gap-2"
-                    >
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                      </svg>
-                      <span>Upload Prescription to Order</span>
-                    </Link>
-                    <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5">
-                      This medicine requires a valid prescription verified by a licensed Sanjeevani partner pharmacist.
-                    </p>
-                  </>
-                ) : (
-                  <>
-                    <button
-                      type="button"
-                      onClick={handleAddToCart}
-                      className={`w-full py-3.5 px-6 font-bold text-sm rounded-xl shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                        addedFeedback
-                          ? 'bg-emerald-600 text-white'
-                          : 'bg-[var(--color-primary)] hover:bg-[var(--color-primary-600)] text-white'
-                      }`}
-                    >
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-                      </svg>
-                      <span>{addedFeedback ? 'Added to Cart ✓' : 'Add to Cart'}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleBuyNow}
-                      className="w-full py-3.5 px-6 bg-white border border-gray-200 hover:border-[var(--color-primary)] text-gray-900 hover:text-[var(--color-primary)] font-bold text-sm rounded-xl transition-colors cursor-pointer"
-                    >
-                      Buy Now
-                    </button>
-                  </>
-                )}
+                <button
+                  type="button"
+                  onClick={handleAddToCart}
+                  className={`w-full py-3.5 px-6 font-bold text-sm rounded-xl shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer ${addedFeedback ? 'bg-[#1545B3] text-white' : 'bg-[var(--color-primary)] hover:bg-[var(--color-primary-600)] text-white'}`}
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+                  <span>{addedFeedback ? 'Added to Cart ✓' : 'Add to Cart'}</span>
+                </button>
+                {product.prescriptionRequired && <p className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">Add this medicine to your cart. A valid prescription must be submitted during checkout and reviewed by the supplying pharmacy before payment.</p>}
+                <button type="button" onClick={handleBuyNow} className="w-full rounded-xl border border-gray-200 bg-white px-6 py-3.5 text-sm font-bold text-gray-900 transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]">Buy Now</button>
               </div>
             </div>
           </div>
@@ -418,6 +388,51 @@ function ProductDetailContent({ id }) {
               </div>
             </div>
           </div>
+
+          {/* ─── 3 Compact Promo Cards in One Row (After Trust Cards) ─── */}
+          {applicablePromoCodes.length > 0 && (
+            <div className="mt-6">
+              <div className="mb-3 flex items-center justify-between">
+                <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                  Available Promo Codes
+                </h2>
+                <Link to="/offers" className="text-xs font-bold text-[#1A56DB] hover:underline">
+                  View all offers →
+                </Link>
+              </div>
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                {applicablePromoCodes.slice(0, 3).map((promo) => (
+                  <article
+                    key={promo.id}
+                    className="relative flex min-h-[86px] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs transition hover:border-blue-200 hover:shadow-xs"
+                  >
+                    <div className="relative flex w-16 shrink-0 flex-col items-center justify-center bg-gradient-to-br from-[#1A56DB] to-[#123D94] px-1.5 text-center text-white">
+                      <span aria-hidden="true" className="absolute -left-1.5 top-1/2 h-3 w-3 -translate-y-1/2 rounded-full bg-white" />
+                      <span className="font-[var(--font-heading)] text-sm font-black leading-none">{promo.stubValue}</span>
+                      <span className="mt-0.5 text-[9px] font-bold uppercase tracking-wider text-blue-100">{promo.stubSub}</span>
+                    </div>
+                    <div className="relative flex items-center" aria-hidden="true">
+                      <div className="h-full border-l border-dashed border-slate-200" />
+                    </div>
+                    <div className="flex min-w-0 flex-1 flex-col justify-between p-2.5">
+                      <div>
+                        <p className="truncate text-xs font-extrabold text-slate-900">{promo.title}</p>
+                        <p className="mt-0.5 truncate text-[10px] text-slate-500">
+                          Min {formatPrice(promo.minPurchase)} · Exp {formatValidDate(promo.validUntil)}
+                        </p>
+                      </div>
+                      <div className="mt-2 flex min-w-0 items-center justify-between gap-2">
+                        <span className="text-[10px] font-semibold text-slate-500">Promo code</span>
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 items-center border-l border-dashed border-slate-200 bg-slate-50/50">
+                      <PromoCodeBarcode code={promo.code} compact />
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* ─── Bottom 4-Tab Section: Description | Usage Instructions | Side Effects | Reviews ─── */}
           <div className="mt-8">

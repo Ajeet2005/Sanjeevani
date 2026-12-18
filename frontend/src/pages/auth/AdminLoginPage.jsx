@@ -5,6 +5,8 @@
  * Security: Does NOT expose public links or tabs to Admin Registration.
  */
 import { useState } from 'react';
+import { useAuth } from '../../context/authStore.js';
+import { useLocation, useNavigate } from 'react-router-dom';
 import AuthShell from '../../components/auth/AuthShell.jsx';
 import { IconInput, PasswordField, AUTH_ICONS } from '../../components/auth/AuthFields.jsx';
 import adminLoginImg from '../../assets/images/auth/admin-login.jpg';
@@ -15,6 +17,9 @@ export default function AdminLoginPage() {
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const { login } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -24,7 +29,9 @@ export default function AdminLoginPage() {
       return;
     }
     setError('');
-    setNotice('Admin credentials validated in UI. Connect backend /api/admin/login endpoint to authenticate.');
+    setNotice('');
+    login({ name: email.trim().split('@')[0], identifier: email.trim(), role: 'admin' });
+    navigate(location.state?.from || '/admin/dashboard', { replace: true });
   };
 
   return (

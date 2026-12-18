@@ -190,24 +190,38 @@ const DEFAULT_ACCOUNT_DATA = {
   rentals: [
     {
       id: 'RNT-2026-412',
+      equipmentId: 'eq-2',
       equipmentName: '5L Medical Oxygen Concentrator (Low-Noise)',
       vendor: 'MedCare Rentals Kathmandu',
-      startDate: 'Dec 02, 2026',
-      endDate: 'Dec 12, 2026',
+      vendorEmail: 'rentals@medcare.example',
+      startDate: 'Dec 10, 2026',
+      endDate: 'Dec 20, 2026',
       durationDays: 10,
       ratePerDay: 450,
+      weeklyRate: 2700,
+      monthlyRate: 9500,
       rentalCost: 4500,
       refundableDeposit: 5000,
       depositStatus: 'Held (100% Refundable)',
       paymentMethod: 'Khalti Digital Wallet',
+      paymentStatus: 'Paid',
       status: 'Active',
-      returnTracking: 'Scheduled pickup on Dec 12, 2026 (10:00 AM – 2:00 PM)',
+      returnTracking: 'Expected return by Dec 20, 2026',
+      deliveryOption: 'Delivery',
+      deliveryAddress: 'New Baneshwor, Ward 10, Kathmandu',
       image: 'https://images.unsplash.com/photo-1584362917165-526a968579e8?w=300&auto=format&fit=crop&q=80',
+      timeline: [
+        { label: 'Booking confirmed', date: 'Dec 09, 2026' },
+        { label: 'Equipment delivered', date: 'Dec 10, 2026' },
+        { label: 'Rental active', date: 'Dec 10, 2026' },
+      ],
     },
     {
       id: 'RNT-2026-388',
+      equipmentId: 'eq-1',
       equipmentName: 'Foldable Lightweight Aluminum Wheelchair',
       vendor: 'Lalitpur Mobility Aid Center',
+      vendorEmail: 'rentals@mobilitycare.example',
       startDate: 'Nov 05, 2026',
       endDate: 'Nov 15, 2026',
       durationDays: 10,
@@ -216,9 +230,18 @@ const DEFAULT_ACCOUNT_DATA = {
       refundableDeposit: 3000,
       depositStatus: 'Refunded via Khalti',
       paymentMethod: 'Khalti Digital Wallet',
-      status: 'Returned',
-      returnTracking: 'Picked up & inspected on Nov 15, 2026 · Deposit cleared',
+      paymentStatus: 'Paid',
+      status: 'Completed',
+      actualReturnDate: 'Nov 15, 2026',
+      returnTracking: 'Picked up and inspected on Nov 15, 2026',
       image: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=300&auto=format&fit=crop&q=80',
+      timeline: [
+        { label: 'Booking confirmed', date: 'Nov 04, 2026' },
+        { label: 'Equipment delivered', date: 'Nov 05, 2026' },
+        { label: 'Return requested', date: 'Nov 14, 2026' },
+        { label: 'Equipment returned', date: 'Nov 15, 2026' },
+        { label: 'Deposit refunded via Khalti', date: 'Nov 16, 2026' },
+      ],
     },
   ],
   wishlist: [
@@ -315,6 +338,9 @@ export function AccountProvider({ children }) {
         savedAccount = {
           ...savedAccount,
           orders: hydrateSeededOrders(savedAccount.orders),
+          rentals: Array.isArray(savedAccount.rentals)
+            ? savedAccount.rentals
+            : DEFAULT_ACCOUNT_DATA.rentals,
         };
         const savedProfile = savedAccount.profile;
         const isSeededAjeetProfile =
@@ -480,6 +506,39 @@ export function AccountProvider({ children }) {
     }));
   }, []);
 
+  const createOrder = useCallback((order) => {
+    setAccount((previous) => ({ ...previous, orders: [order, ...previous.orders] }));
+    return order;
+  }, []);
+
+  const updateOrder = useCallback((orderId, updates) => {
+    setAccount((previous) => ({
+      ...previous,
+      orders: previous.orders.map((order) => order.id === orderId ? { ...order, ...updates } : order),
+    }));
+  }, []);
+
+  const removeOrderItem = useCallback((orderId, itemId) => {
+    setAccount((previous) => ({
+      ...previous,
+      orders: previous.orders.map((order) => {
+        if (order.id !== orderId || order.paymentStatus === 'Paid') return order;
+        const items = order.items.filter((item) => item.id !== itemId);
+        const subtotal = items.reduce((total, item) => total + Number(item.price || 0) * Number(item.qty || 1), 0);
+        const deliveryFee = items.length ? (subtotal >= 1000 ? 0 : 150) : 0;
+        return {
+          ...order,
+          items,
+          subtotal,
+          deliveryFee,
+          total: subtotal + deliveryFee,
+          status: items.length ? order.status : 'Cancelled',
+          paymentStatus: items.length ? order.paymentStatus : 'Cancelled',
+        };
+      }),
+    }));
+  }, []);
+
   const cancelOrder = useCallback((orderId, reason, itemId) => {
     setAccount((prev) => ({
       ...prev,
@@ -538,6 +597,48 @@ export function AccountProvider({ children }) {
     }));
   }, []);
 
+  const createRental = useCallback((rental) => {
+    const id = `RNT-${new Date().getFullYear()}-${Date.now().toString().slice(-6)}`;
+    const createdRental = {
+      ...rental,
+      id,
+      status: 'Confirmed',
+      paymentStatus: 'Paid',
+      paymentMethod: 'Khalti Digital Wallet',
+      depositStatus: 'Held (100% Refundable)',
+      timeline: [
+        { label: 'Booking requested', date: new Date().toISOString() },
+        { label: 'Payment confirmed via Khalti', date: new Date().toISOString() },
+        { label: 'Booking confirmed', date: new Date().toISOString() },
+      ],
+    };
+    setAccount((previous) => ({
+      ...previous,
+      rentals: [createdRental, ...(previous.rentals || [])],
+    }));
+    return createdRental;
+  }, []);
+
+  const updateRental = useCallback((rentalId, updates) => {
+    setAccount((previous) => ({
+      ...previous,
+      rentals: (previous.rentals || []).map((rental) =>
+        rental.id === rentalId ? { ...rental, ...updates } : rental
+      ),
+    }));
+  }, []);
+
+  const submitRentalReview = useCallback((rentalId, rating, comment) => {
+    setAccount((previous) => ({
+      ...previous,
+      rentals: (previous.rentals || []).map((rental) =>
+        rental.id === rentalId && ['Completed', 'Returned'].includes(rental.status) && !rental.review
+          ? { ...rental, review: { rating, comment, date: new Date().toISOString() } }
+          : rental
+      ),
+    }));
+  }, []);
+
   const toggleWishlist = useCallback((product) => {
     setAccount((prev) => {
       const exists = prev.wishlist.some((w) => w.id === product.id);
@@ -591,8 +692,14 @@ export function AccountProvider({ children }) {
         updateAddress,
         deleteAddress,
         setDefaultAddress,
+        createOrder,
+        updateOrder,
+        removeOrderItem,
         cancelOrder,
         submitProductReview,
+        createRental,
+        updateRental,
+        submitRentalReview,
         toggleWishlist,
         removeFromWishlist,
         updateSubscriptionStatus,

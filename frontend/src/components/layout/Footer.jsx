@@ -1,192 +1,191 @@
 /*
- * Footer.jsx — Site footer
- * 4-column layout with links, contact info, Khalti badge, disclaimer.
+ * Footer.jsx — Split-background Sanjeevani footer.
+ * Left side: white curved panel with brand, quick links, and support.
+ * Right side: Sanjeevani blue gradient with about, contact, payment, and medical team cutout.
+ * Bottom: deep navy copyright bar.
  */
-import { Link } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
+import { Link, useLocation } from 'react-router-dom';
 import { useTheme } from '../../context/themeStore.js';
+import SanjeevaniLogo from '../common/SanjeevaniLogo.jsx';
+import './Footer.css';
+
+const QUICK_LINKS = [
+  { label: 'Home', to: '/' },
+  { label: 'Shop', to: '/medicines' },
+  { label: 'Rentals', to: '/equipment' },
+  { label: 'Premium Membership', to: '/plus' },
+  { label: 'Blog', to: '/blog' },
+];
+
+const SUPPORT_LINKS = [
+  { label: 'FAQs', to: '/support' },
+  { label: 'Shipping & Delivery', to: '/shipping-delivery' },
+  { label: 'Returns & Refunds', to: '/returns-refunds' },
+  { label: 'Track Order', to: '/track-order' },
+  { label: 'Contact Us', to: '/contact' },
+];
+
+const ABOUT_LINKS = [
+  { label: 'Our Mission', to: '/' },
+  { label: 'Our Impact', to: '/' },
+  { label: 'Partner with Us', to: '/vendors' },
+  { label: 'Careers', to: '/' },
+  { label: 'Terms & Conditions', to: '/' },
+];
+
+const SOCIAL_LINKS = [
+  {
+    name: 'Facebook',
+    href: 'https://facebook.com',
+    path: 'M12 2.04c-5.5 0-10 4.49-10 10.02 0 5 3.66 9.15 8.44 9.9v-7H7.9v-2.9h2.54V9.85c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.23.19 2.23.19v2.47h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.45 2.9h-2.33v7a10 10 0 0 0 8.44-9.9c0-5.53-4.5-10.02-10-10.02z',
+  },
+  {
+    name: 'LinkedIn',
+    href: 'https://linkedin.com',
+    path: 'M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z',
+  },
+  {
+    name: 'X',
+    href: 'https://x.com',
+    path: 'M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z',
+  },
+];
 
 function Footer() {
-  const { t } = useTranslation();
-  const { theme, setTheme } = useTheme();
+  const { pathname } = useLocation();
+  const { isDark, toggleTheme } = useTheme();
+  const isHome = pathname === '/';
+
   return (
-    <footer className="bg-[var(--color-gray-900)] text-[var(--color-gray-300)]" role="contentinfo">
-      {/* Main footer content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
+    <footer
+      className={`sjv-footer${isHome ? '' : ' sjv-footer--contained'}`}
+      role="contentinfo"
+    >
+      {/* Curved white left half */}
+      <div className="sjv-white-curve" aria-hidden="true" />
 
-          {/* Column 1: About */}
-          <div>
-            <div className="flex items-center gap-2 mb-4">
-              <div className="w-8 h-8 bg-[var(--color-primary)] rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-sm">S</span>
-              </div>
-              <span className="text-lg font-bold text-white font-[var(--font-heading)]">Sanjeevani</span>
-            </div>
-            <p className="text-sm leading-relaxed mb-4">
-              {t('footer.tagline')}
-            </p>
-            {/* QR Code placeholder — static for now */}
-            <div className="mt-4 p-3 bg-white rounded-lg inline-block">
-              <div className="w-20 h-20 bg-[var(--color-gray-200)] rounded flex items-center justify-center">
-                <span className="text-[9px] text-[var(--color-gray-500)] text-center leading-tight">
-                  QR Code<br />Coming Soon
-                </span>
-              </div>
-            </div>
-            <p className="text-[11px] text-[var(--color-gray-500)] mt-2">{t('footer.scanVisit')}</p>
-
-            {/* Light / Dark Mode Toggle (Icon-only pill) */}
-            <div className="mt-3">
-              <div
-                className="inline-flex items-center gap-1 p-1 rounded-xl bg-[var(--color-gray-800)] border border-gray-700/80"
-                role="group"
-                aria-label="Theme switcher"
-              >
-                <button
-                  type="button"
-                  onClick={() => setTheme('light')}
-                  aria-label={t('nav.lightMode')}
-                  aria-pressed={theme === 'light'}
-                  title={t('nav.lightMode')}
-                  className={`p-1.5 rounded-lg transition-all cursor-pointer ${theme === 'light'
-                    ? 'bg-white text-gray-900 shadow-xs'
-                    : 'text-gray-400 hover:text-white'
-                    }`}
-                >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTheme('dark')}
-                  aria-label={t('nav.darkMode')}
-                  aria-pressed={theme === 'dark'}
-                  title={t('nav.darkMode')}
-                  className={`p-1.5 rounded-lg transition-all cursor-pointer ${theme === 'dark'
-                    ? 'bg-slate-700 text-amber-300 shadow-xs'
-                    : 'text-gray-400 hover:text-white'
-                    }`}
-                >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                  </svg>
-                </button>
-              </div>
-            </div>
+      <div className="sjv-container">
+        {/* Column 1: Brand & Socials */}
+        <div className="sjv-col-left">
+          <Link to="/" className="sjv-brand-row" aria-label="Sanjeevani Home">
+            <SanjeevaniLogo className="sjv-brand-logo" />
+          </Link>
+          <p className="sjv-tagline">
+            Healthcare Made Easier, Every Day.<br />
+            Your health, our priority.
+          </p>
+          <div className="sjv-socials">
+            {SOCIAL_LINKS.map((social) => (
+              <a key={social.name} href={social.href} target="_blank" rel="noopener noreferrer" aria-label={social.name}>
+                <svg width={social.name === 'X' ? 15 : 16} height={social.name === 'X' ? 15 : 16} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d={social.path} />
+                </svg>
+              </a>
+            ))}
           </div>
 
-          {/* Column 2: Quick Links */}
-          <div>
-            <h3 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">{t('footer.quickLinks')}</h3>
-            <ul className="space-y-2.5">
-              {[
-                { label: 'Medicines', href: '/medicines' },
-                { label: 'Equipment Rental', href: '/equipment' },
-                { label: 'Upload Prescription', href: '/upload-prescription' },
-                { label: 'Find Vendors', href: '/vendors' },
-                { label: 'Offers & Deals', href: '/medicines' },
-                { label: 'Sanjeevani Plus', href: '/plus' },
-                { label: 'Blog', href: '/blog' },
-              ].map((link) => (
-                <li key={link.href + link.label}>
-                  <Link
-                    to={link.href}
-                    className="text-sm hover:text-white hover:pl-1 transition-all duration-200"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          {/* Light / Dark mode toggle */}
+          <button
+            type="button"
+            className="sjv-theme-toggle"
+            onClick={toggleTheme}
+            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-pressed={isDark}
+          >
+            <span className={`sjv-theme-opt${isDark ? '' : ' is-active'}`}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+              </svg>
+            </span>
+            <span className={`sjv-theme-opt${isDark ? ' is-active' : ''}`}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+            </span>
+          </button>
+        </div>
+
+        {/* Column 2: Quick Links */}
+        <div className="sjv-col-left">
+          <h3 className="sjv-heading-dark">Quick Links</h3>
+          <ul className="sjv-links-dark">
+            {QUICK_LINKS.map((link) => (
+              <li key={link.label}><Link to={link.to}>{link.label}</Link></li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Column 3: Support */}
+        <div className="sjv-col-left">
+          <h3 className="sjv-heading-dark">Support</h3>
+          <ul className="sjv-links-dark">
+            {SUPPORT_LINKS.map((link) => (
+              <li key={link.label}><Link to={link.to}>{link.label}</Link></li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Column 4: About Us */}
+        <div className="sjv-col-right">
+          <h3 className="sjv-heading-light">About Us</h3>
+          <ul className="sjv-links-light">
+            {ABOUT_LINKS.map((link) => (
+              <li key={link.label}><Link to={link.to}>{link.label}</Link></li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Column 5: Need Help? */}
+        <div className="sjv-col-right">
+          <h3 className="sjv-heading-light">Need Help?</h3>
+          <div className="sjv-contact-list">
+            <a className="sjv-contact-item" href="tel:+97715970432">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" />
+              </svg>
+              <span>+977-1-5970432</span>
+            </a>
+            <a className="sjv-contact-item" href="mailto:support@sanjeevani.com">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <path d="m22 7-10 6L2 7" />
+              </svg>
+              <span>support@sanjeevani.com</span>
+            </a>
+            <span className="sjv-contact-item">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              <span>Kathmandu, Nepal</span>
+            </span>
           </div>
+        </div>
 
-          {/* Column 3: Customer Service */}
-          <div>
-            <h3 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">{t('footer.customerService')}</h3>
-            <ul className="space-y-2.5">
-              {[
-                'About Us',
-                'Contact Us',
-                'FAQs',
-                'Shipping Policy',
-                'Return & Refund Policy',
-                'Privacy Policy',
-                'Terms & Conditions',
-              ].map((label) => (
-                <li key={label}>
-                  <button className="text-sm hover:text-white hover:pl-1 transition-all duration-200 text-left">
-                    {label}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Column 4: Contact */}
-          <div>
-            <h3 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">{t('footer.contactUs')}</h3>
-            <ul className="space-y-3">
-              <li className="flex items-start gap-2.5">
-                <svg className="w-4 h-4 mt-0.5 flex-shrink-0 text-[var(--color-primary-300)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-                <span className="text-sm">Kathmandu, Nepal</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <svg className="w-4 h-4 mt-0.5 flex-shrink-0 text-[var(--color-primary-300)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
-                <span className="text-sm">support@sanjeevani.com.np</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <svg className="w-4 h-4 mt-0.5 flex-shrink-0 text-[var(--color-primary-300)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
-                <span className="text-sm">01-XXXXXXX</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <svg className="w-4 h-4 mt-0.5 flex-shrink-0 text-[var(--color-primary-300)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                <span className="text-sm">8:00 AM – 10:00 PM, 7 days</span>
-              </li>
-            </ul>
-
-            {/* Social media icons */}
-            <div className="flex items-center gap-3 mt-6">
-              {['Facebook', 'Instagram', 'Twitter'].map((social) => (
-                <button
-                  key={social}
-                  className="w-9 h-9 rounded-full bg-[var(--color-gray-800)] hover:bg-[var(--color-primary)] transition-colors duration-200 flex items-center justify-center"
-                  aria-label={`Follow us on ${social}`}
-                >
-                  <span className="text-xs font-bold text-white">{social[0]}</span>
-                </button>
-              ))}
+        {/* Column 6: Secure Payment + Medical Team Image */}
+        <div className="sjv-col-right sjv-col-doctor">
+          <div className="sjv-payment-box">
+            <h3 className="sjv-heading-light">Secure Payment via Khalti</h3>
+            <div className="sjv-khalti-badge">
+              <span className="sjv-khalti-icon" aria-hidden="true">K</span>
+              <span className="sjv-khalti-text">Khalti</span>
             </div>
           </div>
+          <img
+            src="/images/footer-team.png"
+            alt="Group of four Sanjeevani doctors in white coats with stethoscopes"
+            className="sjv-doctor-img"
+            width="460"
+            height="323"
+            loading="lazy"
+          />
         </div>
       </div>
 
-      {/* Bottom bar */}
-      <div className="border-t border-[var(--color-gray-800)]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            {/* Copyright */}
-            <p className="text-xs text-[var(--color-gray-500)]">
-              © {new Date().getFullYear()} Sanjeevani. {t('footer.rights')}
-            </p>
-
-            {/* Payment badge */}
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-[var(--color-gray-500)]">{t('footer.securePayment')}</span>
-              <div className="bg-[#5C2D91] text-white text-xs font-bold px-3 py-1 rounded">
-                Khalti
-              </div>
-            </div>
-          </div>
-
-          {/* Platform disclaimer */}
-          <p className="text-[11px] text-[var(--color-gray-600)] mt-4 text-center leading-relaxed max-w-3xl mx-auto">
-            Sanjeevani is a marketplace platform that connects customers to licensed, verified vendors.
-            We do not provide medical advice, diagnosis, or treatment. All medicines are dispensed by
-            licensed pharmacies. Always consult your healthcare provider before starting any medication.
-          </p>
-        </div>
+      {/* Bottom navy copyright bar */}
+      <div className="sjv-bottom-bar">
+        &copy; 2026 Sanjeevani. All rights reserved.
       </div>
     </footer>
   );

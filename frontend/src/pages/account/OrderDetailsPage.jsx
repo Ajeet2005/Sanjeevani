@@ -4,13 +4,14 @@
 import { useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useAccount } from '../../context/accountStore.js';
+import { usePrescriptions } from '../../context/prescriptionStore.js';
 import { useCurrency } from '../../context/currencyStore.js';
 import CancelOrderDialog from '../../components/account/CancelOrderDialog.jsx';
 import InvoiceDownloadAction from '../../components/account/InvoiceDownloadAction.jsx';
 import OrderProgressSummary from '../../components/account/OrderProgressSummary.jsx';
 import SanjeevaniLogo from '../../components/common/SanjeevaniLogo.jsx';
-import orderDetailsBannerImg from '../../assets/images/account/order-details-banner.svg';
-import orderItemsStaticArt from '../../assets/images/account/order-items-static-art.svg';
+import orderDetailsBannerImg from '../../assets/images/account/orders-banner.svg';
+import orderItemsDeliveryImg from '../../assets/images/account/order-items-delivery.svg';
 import { downloadOrderDocument } from '../../utils/orderDocuments.js';
 import {
   ORDER_STATUS_BADGES,
@@ -68,59 +69,19 @@ function DetailSection({ title, children, className = '' }) {
   );
 }
 
-const MAX_REVIEW_IMAGES = 3;
-const MAX_REVIEW_IMAGE_DATA_LENGTH = 400_000;
-
-async function compressReviewImage(file) {
-  if (!file.type.startsWith('image/')) {
-    throw new Error('Choose an image file to attach.');
-  }
-  if (file.size > 8 * 1024 * 1024) {
-    throw new Error('Each photo must be smaller than 8 MB.');
-  }
-
-  const objectUrl = URL.createObjectURL(file);
-  try {
-    const image = new Image();
-    image.src = objectUrl;
-    await image.decode();
-
-    const scale = Math.min(1, 1280 / Math.max(image.naturalWidth, image.naturalHeight));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-    const context = canvas.getContext('2d');
-    if (!context) throw new Error('This photo could not be processed. Try another image.');
-
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
-    if (dataUrl.length > MAX_REVIEW_IMAGE_DATA_LENGTH) {
-      throw new Error('This photo is still too large after compression. Choose a smaller image.');
-    }
-
-    return { name: file.name, dataUrl };
-  } finally {
-    URL.revokeObjectURL(objectUrl);
-  }
-}
-
 export default function OrderDetailsPage() {
   const { orderId } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { account, cancelOrder, submitProductReview } = useAccount();
+  const { account, cancelOrder, updateOrder, removeOrderItem } = useAccount();
+  const { prescriptions, markItemRemoved } = usePrescriptions();
   const { formatPrice } = useCurrency();
   const order = account.orders.find((item) => item.id === orderId);
   const selectedItem = order?.items.find((item) => item.id === searchParams.get('item')) || order?.items[0];
   const selectedOrder = order && getOrderItemProgress(order, selectedItem);
   const [activeTab, setActiveTab] = useState('items');
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
-  const [reviewTarget, setReviewTarget] = useState(null);
-  const [rating, setRating] = useState(5);
-  const [comment, setComment] = useState('');
-  const [reviewImages, setReviewImages] = useState([]);
-  const [reviewError, setReviewError] = useState('');
-  const [isProcessingReviewImages, setIsProcessingReviewImages] = useState(false);
   const [documentNotice, setDocumentNotice] = useState('');
+  const [paymentDialogOpen, setPaymentDialogOpen] = useState(false);
   const tabRefs = useRef([]);
   const progressRef = useRef(null);
   const itemTouchStartX = useRef(null);
@@ -142,6 +103,11 @@ export default function OrderDetailsPage() {
   const isSelectedItemDelivered = Boolean(selectedItem && getOrderItemStatus(order, selectedItem) === 'Delivered');
   const selectedItemIndex = Math.max(0, order.items.findIndex((item) => item.id === selectedItem?.id));
   const cancellableItems = order.items.filter((item) => canCancelOrder(order, item));
+  const selectedPrescription = prescriptions.find((record) => record.orderGroupId === order.id && record.productId === selectedItem?.id);
+  const orderPrescriptionRecords = prescriptions.filter((record) => record.orderGroupId === order.id && order.items.some((item) => item.id === record.productId));
+  const canPayOrder = ['Awaiting Payment', 'Failed', 'Payment Failed'].includes(order.paymentStatus)
+    && (order.groupType !== 'Prescription required' || (orderPrescriptionRecords.length > 0 && orderPrescriptionRecords.every((record) => ['Approved', 'Item Removed'].includes(record.status))))
+    && order.items.length > 0;
   const progressNotice = ORDER_PROGRESS_NOTICES[selectedOrder.status] || {
     title: 'Your order progress has been updated.',
     message: 'Check the progress section above for the latest details.',
@@ -202,6 +168,28 @@ export default function OrderDetailsPage() {
     }
   };
 
+  const simulatePayment = (result) => {
+    if (result === 'success') {
+      updateOrder(order.id, { paymentStatus: 'Paid', paymentMethod: 'Khalti Digital Wallet', paymentDate: new Date().toLocaleString('en-NP'), transactionId: `KHL-DEMO-${Date.now().toString().slice(-8)}`, status: 'Processing' });
+      setDocumentNotice('Khalti demo payment succeeded. This order is now awaiting vendor fulfilment.');
+    } else if (result === 'failure') {
+      updateOrder(order.id, { paymentStatus: 'Failed', status: 'Payment Failed', lastPaymentAttempt: new Date().toISOString() });
+      setDocumentNotice('Payment failed. Your order remains saved and you can retry from My Orders.');
+    }
+    setPaymentDialogOpen(false);
+  };
+
+  const removeRejectedItem = () => {
+    if (!selectedPrescription || selectedPrescription.status !== 'Rejected' || order.paymentStatus === 'Paid') return;
+    removeOrderItem(order.id, selectedItem.id);
+    markItemRemoved(selectedItem.id, account.profile.fullName);
+    const remainingTasks = orderPrescriptionRecords.filter((record) => record.productId !== selectedItem.id);
+    if (remainingTasks.length && remainingTasks.every((record) => record.status === 'Approved' || record.status === 'Item Removed')) {
+      updateOrder(order.id, { paymentStatus: 'Awaiting Payment', status: 'Awaiting Payment', prescriptionStatus: 'Approved' });
+    }
+    setDocumentNotice(`${selectedItem.name} was removed from this unpaid order. Its total has been recalculated.`);
+  };
+
   const handleCancel = (reason, itemIds) => {
     const requestedIds = new Set(itemIds);
     const itemsToCancel = order.items.filter(
@@ -219,44 +207,6 @@ export default function OrderDetailsPage() {
     );
   };
 
-  const handleReviewSubmit = (event) => {
-    event.preventDefault();
-    if (!reviewTarget || !comment.trim() || isProcessingReviewImages) return;
-    submitProductReview(order.id, reviewTarget.itemId, rating, comment.trim(), reviewImages);
-    setReviewTarget(null);
-    setComment('');
-    setRating(5);
-    setReviewImages([]);
-    setReviewError('');
-  };
-
-  const handleReviewImageSelection = async (event) => {
-    const selectedFiles = Array.from(event.target.files || []);
-    event.target.value = '';
-    if (selectedFiles.length === 0) return;
-
-    const remainingSlots = MAX_REVIEW_IMAGES - reviewImages.length;
-    if (remainingSlots <= 0) {
-      setReviewError(`You can attach up to ${MAX_REVIEW_IMAGES} photos.`);
-      return;
-    }
-
-    const filesToProcess = selectedFiles.slice(0, remainingSlots);
-    setReviewError(selectedFiles.length > remainingSlots ? `You can attach up to ${MAX_REVIEW_IMAGES} photos.` : '');
-    setIsProcessingReviewImages(true);
-    try {
-      const compressedImages = [];
-      for (const file of filesToProcess) {
-        compressedImages.push(await compressReviewImage(file));
-      }
-      setReviewImages((current) => [...current, ...compressedImages].slice(0, MAX_REVIEW_IMAGES));
-    } catch (error) {
-      setReviewError(error instanceof Error ? error.message : 'The selected photo could not be added.');
-    } finally {
-      setIsProcessingReviewImages(false);
-    }
-  };
-
   return (
     <div className="space-y-4 sm:space-y-5">
       <Link to="/account/orders" className="inline-flex items-center gap-2 text-xs font-bold text-[var(--color-primary)] hover:underline">
@@ -267,22 +217,22 @@ export default function OrderDetailsPage() {
       </Link>
 
       <section
-        className="relative min-h-[190px] overflow-hidden rounded-3xl border border-[#D5E2FB] bg-[#E7EEFF] shadow-sm sm:min-h-[205px]"
+        className="relative min-h-[190px] overflow-hidden rounded-3xl border border-[#1A56DB]/35 bg-[#0C3C9C] shadow-sm sm:min-h-[205px]"
         aria-labelledby="order-details-heading"
       >
         <img src={orderDetailsBannerImg} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover object-[80%_center]" />
-        <div className="absolute inset-y-0 left-0 w-4/5 bg-gradient-to-r from-[#F5F8FF]/98 via-[#EEF4FF]/82 to-transparent sm:inset-0 sm:w-full sm:from-[#F5F8FF]/96 sm:via-[#EEF4FF]/84 sm:to-[#EAF1FF]/10" aria-hidden="true" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0C3C9C]/98 via-[#1454C8]/88 to-[#1A56DB]/20" aria-hidden="true" />
         <span className={`absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[10px] font-bold ${ORDER_STATUS_BADGES[selectedOrder.status] || 'border-blue-200 bg-blue-50 text-[var(--color-primary)]'}`}>
           <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
           {selectedOrder.status}
         </span>
         <div className="relative z-10 flex min-h-[190px] flex-wrap items-center justify-between gap-5 px-5 py-5 sm:min-h-[205px] sm:px-8">
           <div className="min-w-0">
-            <p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[var(--color-primary)]">Order details</p>
-            <h1 id="order-details-heading" className="mt-1 break-all font-[var(--font-heading)] text-xl font-extrabold text-[#0C2D7F] sm:text-2xl">
+            <p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-blue-100">Order details</p>
+            <h1 id="order-details-heading" className="mt-1 break-all font-[var(--font-heading)] text-xl font-extrabold text-white sm:text-2xl">
               Order #{order.id}
             </h1>
-            <p className="mt-1 text-[11px] text-gray-600 sm:text-xs">
+            <p className="mt-1 text-[11px] text-blue-50 sm:text-xs">
               Placed {order.date} · {order.items.length} {order.items.length === 1 ? 'item' : 'items'}
             </p>
             <div className="mt-3 inline-flex max-w-full items-center gap-2 rounded-xl border border-white/80 bg-white/80 px-3 py-2 shadow-xs backdrop-blur-sm">
@@ -298,6 +248,11 @@ export default function OrderDetailsPage() {
               </span>
             </div>
           </div>
+          <aside className="relative z-10 min-w-[170px] rounded-xl border border-white/80 bg-white/85 p-3 shadow-sm backdrop-blur-sm">
+            {order.vendorName && <p className="mt-1 max-w-[200px] truncate text-[10px] text-slate-600">{order.vendorName}</p>}
+            {order.groupType && <p className="mt-1 text-[10px] font-semibold text-[#1A56DB]">{order.groupType}</p>}
+            {canPayOrder && <button type="button" onClick={() => setPaymentDialogOpen(true)} className="mt-3 w-full rounded-lg bg-[#5C2D91] px-3 py-2 text-[11px] font-extrabold text-white">{order.paymentStatus === 'Failed' ? 'Retry Khalti' : 'Pay with Khalti'}</button>}
+          </aside>
         </div>
       </section>
 
@@ -314,6 +269,8 @@ export default function OrderDetailsPage() {
           backTo={`/orders/${encodeURIComponent(order.id)}${selectedItem ? `?item=${encodeURIComponent(selectedItem.id)}` : ''}`}
         />
       </div>
+
+      {order.groupType === 'Prescription required' && selectedPrescription && <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs"><div><p className="font-bold text-amber-900">Prescription · {selectedPrescription.status} · {selectedItem.name}</p>{selectedPrescription.remarks && <p className="mt-1 text-amber-800">{selectedPrescription.remarks}</p>}</div><div className="flex gap-2"><Link to="/account/prescriptions" className="rounded-lg border border-amber-300 bg-white px-3 py-2 font-bold text-amber-900">Track prescription</Link>{selectedPrescription.status === 'Rejected' && order.paymentStatus !== 'Paid' && <button type="button" onClick={removeRejectedItem} className="rounded-lg bg-rose-600 px-3 py-2 font-bold text-white">Remove item</button>}</div></section>}
 
       <div className="flex min-h-[82px] items-center gap-4 rounded-2xl border border-[#C7D9FC] bg-gradient-to-r from-[#E8F0FF] via-[#F1F6FF] to-[#E3EDFF] px-4 py-4 shadow-sm sm:min-h-[92px] sm:px-6" role="status" aria-live="polite">
         <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] text-white shadow-sm sm:h-11 sm:w-11" aria-hidden="true">
@@ -390,8 +347,23 @@ export default function OrderDetailsPage() {
           aria-labelledby="order-tab-items"
           hidden={activeTab !== 'items'}
           tabIndex={0}
-          className="p-4 sm:p-6"
+          className="grid gap-4 p-4 sm:p-6 lg:grid-cols-[minmax(230px,0.82fr)_minmax(0,1.68fr)]"
         >
+          <aside className="relative flex min-h-[220px] flex-col overflow-hidden rounded-2xl bg-gradient-to-br from-[#0C2D7F] via-[#1245B8] to-[#1A56DB] p-5 text-white shadow-xs sm:min-h-[250px] sm:p-6">
+            <span className="absolute -right-10 -top-12 h-36 w-36 rounded-full border border-white/10" aria-hidden="true" />
+            <span className="absolute -right-2 top-6 h-24 w-24 rounded-full border border-white/10" aria-hidden="true" />
+            <div className="relative z-10 max-w-[250px]">
+              <p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-blue-100">Order items</p>
+              <h2 className="mt-1.5 font-[var(--font-heading)] text-xl font-extrabold leading-tight sm:text-2xl">
+                Your order, clearly listed
+              </h2>
+              <p className="mt-2 text-xs leading-5 text-blue-100 sm:text-[13px]">
+                Review each product, quantity, and price together in one place.
+              </p>
+            </div>
+            <img src={orderItemsDeliveryImg} alt="" aria-hidden="true" className="relative z-10 mt-auto h-28 w-full object-contain sm:h-36" />
+          </aside>
+
           <DetailSection title={null}>
             <div
               role="group"
@@ -407,17 +379,8 @@ export default function OrderDetailsPage() {
               onTouchCancel={() => {
                 itemTouchStartX.current = null;
               }}
-              className="grid grid-cols-[88px_minmax(0,1fr)] items-stretch gap-2.5 touch-pan-y sm:grid-cols-[150px_minmax(0,1fr)] sm:gap-4"
+              className="min-w-0 touch-pan-y"
             >
-              <aside className="relative flex min-h-[104px] items-center justify-center overflow-hidden rounded-2xl bg-[#EDF4FF] p-1 sm:min-h-[116px] sm:p-2">
-                <img
-                  src={orderItemsStaticArt}
-                  alt=""
-                  aria-hidden="true"
-                  className="h-full w-full object-contain"
-                />
-              </aside>
-
               <div className="min-w-0">
                 <header className="mb-2 flex min-h-7 items-center justify-between gap-2">
                   <h2 className="min-w-0 font-[var(--font-heading)] text-[11px] font-extrabold leading-4 text-[#0C2D7F] sm:text-sm">
@@ -511,48 +474,21 @@ export default function OrderDetailsPage() {
                   </div>
                 )}
 
-                {isSelectedItemDelivered && (
-                  selectedItem.review ? (
-                    <span
-                      className="mt-1 inline-flex items-center gap-1 text-[9px] font-bold text-emerald-700"
-                      aria-label={`${selectedItem.review.rating} out of 5 stars, reviewed`}
-                    >
-                      <span className="text-amber-500" aria-hidden="true">
-                        {'★'.repeat(Math.max(0, Math.min(5, Number(selectedItem.review.rating) || 0)))}
-                      </span>
-                      Reviewed
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setReviewTarget({ itemId: selectedItem.id, name: selectedItem.name });
-                        setReviewError('');
-                      }}
-                      className="mt-1 text-[9px] font-bold text-[var(--color-primary)] hover:underline"
-                    >
-                      Write a review
-                    </button>
-                  )
-                )}
               </div>
             </div>
-            {selectedItem && canCancelOrder(order, selectedItem) && (
-              <div className="mt-4 flex justify-center border-t border-gray-100 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setCancelDialogOpen(true)}
-                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-red-700"
-                >
-                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 9l6 6m0-6-6 6m12-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  Cancel Order
-                </button>
-              </div>
-            )}
           </DetailSection>
 
+          {cancellableItems.length > 0 && (
+            <section className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-blue-100 bg-gradient-to-r from-[#F5F8FF] to-white px-4 py-4 sm:px-5 lg:col-start-2" aria-label="Order cancellation">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-white text-[#1A56DB] shadow-sm" aria-hidden="true">
+                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M12 8v4l2.5 2.5M21 12a9 9 0 11-18 0 9 9 0 0118 0Z" /></svg>
+                </span>
+                <div><h3 className="text-xs font-extrabold text-[#10234A] sm:text-sm">Need to cancel this order?</h3><p className="mt-1 text-[11px] leading-4 text-gray-500">You can request cancellation for items that have not been delivered.</p></div>
+              </div>
+              <button type="button" onClick={() => setCancelDialogOpen(true)} className="inline-flex min-h-10 items-center justify-center rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-red-700">Cancel Order</button>
+            </section>
+          )}
         </div>
 
         <div
@@ -825,117 +761,7 @@ export default function OrderDetailsPage() {
         />
       )}
 
-      {reviewTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4" role="dialog" aria-modal="true" aria-labelledby="review-heading">
-          <form onSubmit={handleReviewSubmit} className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-6">
-            <h2 id="review-heading" className="font-[var(--font-heading)] text-base font-extrabold text-gray-900">Review this product</h2>
-            <p className="mt-1 line-clamp-2 text-xs text-gray-500">{reviewTarget.name}</p>
-            <fieldset className="mt-4">
-              <legend className="text-xs font-semibold text-gray-700">Rating</legend>
-              <div className="mt-1.5 flex items-center gap-1" role="group" aria-label="Product rating">
-                {[1, 2, 3, 4, 5].map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    aria-label={`${value} ${value === 1 ? 'star' : 'stars'}`}
-                    aria-pressed={rating === value}
-                    onClick={() => setRating(value)}
-                    className="rounded-md p-1 transition-transform hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-primary)]"
-                  >
-                    <svg
-                      className={`h-7 w-7 ${value <= rating ? 'fill-amber-400 text-amber-400' : 'fill-transparent text-gray-300'}`}
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      aria-hidden="true"
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" d="m12 3 2.7 5.47 6.03.88-4.36 4.25 1.03 6.01L12 16.77l-5.4 2.84 1.03-6.01-4.36-4.25 6.03-.88L12 3z" />
-                    </svg>
-                  </button>
-                ))}
-                <span className="ml-2 text-[11px] font-semibold text-gray-500" aria-live="polite">{rating} of 5</span>
-              </div>
-            </fieldset>
-            <label className="mt-3 block text-xs font-semibold text-gray-700">
-              Your review
-              <textarea
-                value={comment}
-                onChange={(event) => setComment(event.target.value)}
-                placeholder="Share your thoughts on product quality, packaging, and your shopping experience."
-                required
-                rows={4}
-                className="mt-1.5 w-full resize-none rounded-xl border border-gray-200 px-3 py-2 text-sm font-normal placeholder:text-gray-400 focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-blue-100"
-              />
-            </label>
-            <div className="mt-4">
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-xs font-semibold text-gray-700">Add product photos <span className="font-normal text-gray-400">(optional)</span></p>
-                <label
-                  htmlFor="review-photo-upload"
-                  className={`cursor-pointer rounded-lg border px-3 py-1.5 text-[10px] font-bold transition-colors ${
-                    isProcessingReviewImages || reviewImages.length >= MAX_REVIEW_IMAGES
-                      ? 'pointer-events-none border-gray-100 text-gray-400'
-                      : 'border-blue-100 text-[var(--color-primary)] hover:bg-blue-50'
-                  }`}
-                >
-                  {isProcessingReviewImages ? 'Preparing…' : 'Choose photos'}
-                </label>
-              </div>
-              <input
-                id="review-photo-upload"
-                type="file"
-                accept="image/*"
-                multiple
-                disabled={isProcessingReviewImages || reviewImages.length >= MAX_REVIEW_IMAGES}
-                onChange={handleReviewImageSelection}
-                className="sr-only"
-              />
-              <p className="mt-1 text-[10px] text-gray-400">Up to 3 photos, compressed and saved in this browser.</p>
-              {reviewImages.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {reviewImages.map((image, index) => (
-                    <div key={`${image.name}-${index}`} className="relative h-16 w-16 overflow-hidden rounded-lg border border-gray-200 bg-gray-50">
-                      <img src={image.dataUrl} alt={`Review photo ${index + 1}`} className="h-full w-full object-cover" />
-                      <button
-                        type="button"
-                        aria-label={`Remove review photo ${index + 1}`}
-                        onClick={() => setReviewImages((current) => current.filter((_, photoIndex) => photoIndex !== index))}
-                        className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-slate-900/75 text-xs font-bold text-white"
-                      >
-                        ×
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-              {reviewError && <p role="alert" className="mt-2 text-[10px] font-semibold text-red-600">{reviewError}</p>}
-            </div>
-            <div className="mt-5 flex justify-end gap-2">
-              <button
-                type="button"
-                disabled={isProcessingReviewImages}
-                onClick={() => {
-                  setReviewTarget(null);
-                  setComment('');
-                  setRating(5);
-                  setReviewImages([]);
-                  setReviewError('');
-                }}
-                className="rounded-xl border border-gray-200 px-4 py-2 text-xs font-bold text-gray-700 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={!comment.trim() || isProcessingReviewImages}
-                className="rounded-xl bg-[var(--color-primary)] px-4 py-2 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Submit Review
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+      {paymentDialogOpen && <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/55 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setPaymentDialogOpen(false); }}><section role="dialog" aria-modal="true" aria-labelledby="order-khalti-title" className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl"><div className="flex items-center gap-3"><span className="rounded-lg bg-[#5C2D91] px-2.5 py-1.5 text-xs font-extrabold text-white">Khalti</span><div><h2 id="order-khalti-title" className="text-sm font-extrabold text-slate-900">Pay order {order.id}</h2><p className="mt-0.5 text-xs text-slate-500">{formatPrice(order.total)} · demo payment only</p></div></div><p className="mt-4 rounded-xl bg-blue-50 p-3 text-xs leading-5 text-blue-900">Choose a simulated payment result. The order is fulfilled only after successful payment.</p><div className="mt-4 grid gap-2"><button type="button" onClick={() => simulatePayment('success')} className="rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white">Simulate successful payment</button><button type="button" onClick={() => simulatePayment('failure')} className="rounded-xl border border-rose-200 px-4 py-2.5 text-xs font-bold text-rose-700">Simulate payment failure</button><button type="button" onClick={() => setPaymentDialogOpen(false)} className="rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-bold text-slate-600">Cancel and pay later</button></div></section></div>}
     </div>
   );
 }
