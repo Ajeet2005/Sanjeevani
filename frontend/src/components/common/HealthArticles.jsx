@@ -29,20 +29,20 @@ export default function HealthArticles({ fullWidth = false }) {
   }, []);
 
   return (
-    <section className={fullWidth ? 'w-full py-8' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8'} aria-label="Health Articles">
-      <div className="flex items-center justify-between mb-6">
+    <section className={fullWidth ? 'w-full py-5' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6'} aria-label="Health Articles">
+      <div className="flex items-center justify-between mb-4">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-gray-900 font-[var(--font-heading)]">
+          <h2 className="text-lg sm:text-xl font-bold text-gray-900 font-[var(--font-heading)]">
             {t('sections.articlesTitle')}
           </h2>
-          <p className="text-xs sm:text-sm text-gray-500">
+          <p className="text-[11px] sm:text-xs text-gray-500">
             {t('sections.articlesSubtitle')}
           </p>
         </div>
 
         <Link
           to="/blog"
-          className="text-xs sm:text-sm font-bold text-[var(--color-primary)] hover:underline flex items-center gap-1"
+          className="text-xs font-bold text-[var(--color-primary)] hover:underline flex items-center gap-1"
         >
           <span>{t('sections.viewAll')}</span>
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -52,11 +52,11 @@ export default function HealthArticles({ fullWidth = false }) {
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="bg-white rounded-2xl border border-gray-100 overflow-hidden animate-pulse">
-              <div className="w-full h-44 bg-gray-100" />
-              <div className="p-4 space-y-2.5">
+              <div className="w-full aspect-[16/9] bg-gray-100" />
+              <div className="p-3 space-y-2">
                 <div className="h-3 w-16 bg-gray-100 rounded" />
                 <div className="h-4 w-full bg-gray-100 rounded" />
                 <div className="h-3 w-4/5 bg-gray-100 rounded" />
@@ -72,54 +72,46 @@ export default function HealthArticles({ fullWidth = false }) {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {articles.map((art) => {
             const imgUrl = art.featuredImage ? urlFor(art.featuredImage)?.width(600).height(400).url() : null;
-            const categoryLabel = art.categories?.[0]?.title || 'Health Guide';
             return (
               <Link
                 key={art._id}
                 to={`/blog/${encodeURIComponent((art.slug || '').trim())}`}
-                className="group bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-xs hover:shadow-md transition-all duration-300 flex flex-col justify-between"
+                className="group flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white transition-shadow duration-300 hover:shadow-md"
               >
-                <div>
-                  <div className="w-full h-44 bg-blue-50 overflow-hidden relative">
-                    {imgUrl ? (
-                      <img
-                        src={imgUrl}
-                        alt={art.featuredImage?.alt || art.title}
-                        loading="lazy"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-[var(--color-primary)]/40 text-xs font-semibold">
-                        Sanjeevani Journal
-                      </div>
-                    )}
-                    <span className="absolute bottom-2.5 left-2.5 bg-[var(--color-primary)] text-white text-[10px] font-bold px-2.5 py-1 rounded-md shadow-xs">
-                      {categoryLabel}
-                    </span>
-                  </div>
-
-                  <div className="p-4">
-                    <span className="text-[10px] text-gray-400 font-medium">
-                      {art.readingTime ? `${art.readingTime} min read` : 'Health Guide'}
-                    </span>
-                    <h3 className="text-sm font-bold text-gray-900 mt-1 line-clamp-2 group-hover:text-[var(--color-primary)] transition-colors">
-                      {art.title}
-                    </h3>
-                    {art.excerpt && (
-                      <p className="text-xs text-gray-500 mt-1.5 line-clamp-2 leading-relaxed">
-                        {art.excerpt}
-                      </p>
-                    )}
-                  </div>
+                <div className="aspect-[16/9] w-full overflow-hidden border-b border-gray-100 bg-blue-50">
+                  {imgUrl ? (
+                    <img
+                      src={imgUrl}
+                      alt={art.featuredImage?.alt || art.title}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-xs font-semibold text-[var(--color-primary)]/40">
+                      Sanjeevani Journal
+                    </div>
+                  )}
                 </div>
 
-                <div className="p-4 pt-0">
-                  <span className="text-xs font-bold text-[var(--color-primary)] flex items-center gap-1 group-hover:gap-2 transition-all">
+                <div className="flex flex-1 flex-col p-3">
+                  <span className="text-[10px] font-medium text-gray-400">
+                    {art.readingTime ? `${art.readingTime} min read` : 'Health Guide'}
+                  </span>
+                  <h3 className="mt-1 line-clamp-2 text-[13px] font-bold text-gray-900 transition-colors group-hover:text-[var(--color-primary)]">
+                    {art.title}
+                  </h3>
+                  {art.excerpt && (
+                    <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-gray-500">
+                      {art.excerpt}
+                    </p>
+                  )}
+
+                  <span className="mt-auto flex items-center gap-1 pt-3 text-[11px] font-bold text-[var(--color-primary)] transition-all group-hover:gap-2">
                     <span>Read guide</span>
-                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                     </svg>
                   </span>

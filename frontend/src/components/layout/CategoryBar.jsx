@@ -6,6 +6,7 @@
 import { useRef, useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import LocationSelector from '../common/LocationSelector.jsx';
 
 /* Category data with inline SVG icon descriptions */
 const CATEGORIES = [
@@ -112,59 +113,62 @@ function CategoryBar() {
 
   return (
     <div className="bg-white border-b border-[var(--color-gray-100)] relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-        {/* Left scroll arrow */}
-        {canScrollLeft && (
-          <button
-            onClick={() => scroll(-1)}
-            className="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white/90 shadow-md rounded-full p-1.5 hover:bg-white transition-colors"
-            aria-label="Scroll categories left"
-          >
-            <svg className="w-4 h-4 text-[var(--color-gray-600)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
-          </button>
-        )}
+      <div className="max-w-7xl mx-auto flex items-center gap-2 px-4 sm:px-6 lg:px-8">
+        <div className="relative min-w-0 flex-1">
+          {canScrollLeft && (
+            <button
+              onClick={() => scroll(-1)}
+              className="absolute left-0 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/90 p-1 shadow-md transition-colors hover:bg-white"
+              aria-label="Scroll categories left"
+            >
+              <svg className="h-3.5 w-3.5 text-[var(--color-gray-600)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
+            </button>
+          )}
 
-        {/* Scrollable category strip */}
-        <div
-          ref={scrollRef}
-          onScroll={checkScroll}
-          className="flex items-center gap-1 overflow-x-auto no-scrollbar py-2"
-          role="tablist"
-          aria-label="Product categories"
-        >
-          {CATEGORIES.map((cat) => {
-            const isActive = location.pathname === cat.href;
-            return (
-              <Link
-                key={cat.id}
-                to={cat.href}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm whitespace-nowrap flex-shrink-0 transition-all duration-200 group ${
-                  isActive
-                    ? 'text-[var(--color-primary)] bg-[var(--color-primary-50)] ring-1 ring-[var(--color-primary)]/20 font-bold shadow-xs'
-                    : 'text-[var(--color-gray-600)] hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-50)] font-medium'
-                }`}
-                role="tab"
-                aria-selected={isActive}
-              >
-                <span className={`transition-colors duration-200 ${isActive ? 'text-[var(--color-primary)]' : 'text-[var(--color-gray-400)] group-hover:text-[var(--color-primary)]'}`}>
-                  {cat.icon}
-                </span>
-                {t(`categories.${cat.id}`)}
-              </Link>
-            );
-          })}
+          <div
+            ref={scrollRef}
+            onScroll={checkScroll}
+            className="flex w-full items-center justify-start gap-2 overflow-x-auto no-scrollbar py-0.5"
+            role="tablist"
+            aria-label="Product categories"
+          >
+            {CATEGORIES.map((cat) => {
+              const isActive = location.pathname === cat.href;
+              return (
+                <Link
+                  key={cat.id}
+                  to={cat.href}
+                  className={`flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1 text-sm transition-all duration-200 group ${
+                    isActive
+                      ? 'text-[var(--color-primary)] bg-[var(--color-primary-50)] ring-1 ring-[var(--color-primary)]/20 font-bold shadow-xs'
+                      : 'text-[var(--color-gray-600)] hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-50)] font-medium'
+                  }`}
+                  role="tab"
+                  aria-selected={isActive}
+                >
+                  <span className={`[&>svg]:h-[18px] [&>svg]:w-[18px] transition-colors duration-200 ${isActive ? 'text-[var(--color-primary)]' : 'text-[var(--color-gray-400)] group-hover:text-[var(--color-primary)]'}`}>
+                    {cat.icon}
+                  </span>
+                  {t(`categories.${cat.id}`)}
+                </Link>
+              );
+            })}
+          </div>
+
+          {canScrollRight && (
+            <button
+              onClick={() => scroll(1)}
+              className="absolute right-0 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/90 p-1 shadow-md transition-colors hover:bg-white"
+              aria-label="Scroll categories right"
+            >
+              <svg className="h-3.5 w-3.5 text-[var(--color-gray-600)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+            </button>
+          )}
         </div>
 
-        {/* Right scroll arrow */}
-        {canScrollRight && (
-          <button
-            onClick={() => scroll(1)}
-            className="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white/90 shadow-md rounded-full p-1.5 hover:bg-white transition-colors"
-            aria-label="Scroll categories right"
-          >
-            <svg className="w-4 h-4 text-[var(--color-gray-600)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
-          </button>
-        )}
+        <div className="ml-auto flex-shrink-0">
+          <LocationSelector compact />
+        </div>
       </div>
     </div>
   );

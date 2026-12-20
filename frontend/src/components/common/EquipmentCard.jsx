@@ -48,21 +48,92 @@ export function EquipmentPlaceholder({ category }) {
   );
 }
 
-export default function EquipmentCard({ item, className = '', showSecondaryAction = false }) {
+export default function EquipmentCard({ item, className = '', showSecondaryAction = false, compact = false }) {
   const { formatPrice } = useCurrency();
   const { t } = useTranslation();
   const [imageError, setImageError] = useState(false);
+
+  if (compact) {
+    return (
+      <div className={`${className || 'w-[240px] sm:w-[260px] flex-shrink-0'} bg-white border border-gray-100 rounded-2xl p-3 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col group relative select-none`}>
+        <div className="relative">
+          <div className="absolute left-2 right-2 top-2 z-10 flex min-h-8 items-center justify-between gap-2">
+            <span className="truncate max-w-[140px] whitespace-nowrap rounded-lg border border-blue-200 bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-[var(--color-primary)]">
+              {item.category}
+            </span>
+            <WishlistHeartButton
+              product={{ ...item, wishlistType: 'rental' }}
+              className="h-7 w-7 flex-shrink-0"
+            />
+          </div>
+
+          <Link
+            to={`/equipment/${item.id}`}
+            className="w-full h-40 sm:h-44 rounded-xl p-2 bg-white border border-gray-50 flex items-center justify-center overflow-hidden my-1 shadow-inner group-hover:scale-105 transition-transform duration-300"
+          >
+            {imageError ? (
+              <EquipmentPlaceholder category={item.category} />
+            ) : (
+              <img
+                src={item.image}
+                alt={item.name}
+                loading="lazy"
+                className="h-full w-full rounded-lg object-cover"
+                onError={() => setImageError(true)}
+              />
+            )}
+          </Link>
+        </div>
+
+        <div className="flex flex-col mt-2 flex-1">
+          <div>
+            <Link to={`/equipment/${item.id}`} className="block">
+              <h3 className="text-sm font-extrabold text-gray-900 line-clamp-1 group-hover:text-[var(--color-primary)] transition-colors font-[var(--font-heading)]">
+                {item.name}
+              </h3>
+            </Link>
+            <p className="text-xs text-gray-500 mt-1 line-clamp-2 leading-relaxed">
+              {item.description}
+            </p>
+          </div>
+
+          <div className="mt-3 pt-2.5 border-t border-gray-200">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-base font-black text-[var(--color-primary)] font-[var(--font-heading)] whitespace-nowrap">
+                {formatPrice(item.ratePerDay)}
+              </span>
+              <span className="text-xs font-medium text-gray-500 whitespace-nowrap">
+                Per Day
+              </span>
+            </div>
+
+            <Link
+              to={`/equipment/${item.id}`}
+              className="mt-2.5 block w-full py-2 font-extrabold text-xs rounded-xl shadow-xs transition-all active:scale-95 bg-[var(--color-primary)] text-white hover:bg-blue-700 text-center"
+            >
+              Rent
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const showConditionPill = item.condition && item.condition.length <= 24;
+
   return (
     <div className={`${className || 'w-[280px] sm:w-[300px]'} flex-shrink-0 bg-white border border-gray-100 rounded-3xl p-4 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group select-none`}>
       
-      {/* Category & Condition Badge */}
-      <div className="flex items-center justify-between mb-2">
-        <span className="bg-blue-50 text-[var(--color-primary)] text-[10px] font-bold px-2.5 py-0.5 rounded-lg border border-blue-200">
+      {/* Category & Condition Badge (single-line, no collision) */}
+      <div className="flex items-center justify-between gap-2 mb-2 min-w-0">
+        <span className="bg-blue-50 text-[var(--color-primary)] text-[10px] font-bold px-2.5 py-0.5 rounded-lg border border-blue-200 whitespace-nowrap truncate">
           {item.category}
         </span>
-        <span className="text-[10px] text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-          ✓ {item.condition}
-        </span>
+        {showConditionPill && (
+          <span className="text-[10px] text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 whitespace-nowrap flex-shrink-0">
+            ✓ {item.condition}
+          </span>
+        )}
       </div>
 
       {/* Image Container */}
@@ -106,7 +177,7 @@ export default function EquipmentCard({ item, className = '', showSecondaryActio
         </div>
 
         {/* Pricing block: Daily rent + Refundable deposit */}
-        <div className="mt-4 pt-3 border-t border-gray-100 bg-gray-50/80 p-3 rounded-2xl space-y-1">
+        <div className="mt-4 pt-3 border-t border-gray-200 bg-gray-50/80 p-3 rounded-2xl space-y-1">
           <div className="flex items-center justify-between">
             <span className="text-xs text-gray-500 font-medium">{t('actions.rentalRate')}</span>
             <span className="text-sm font-black text-[var(--color-primary)] font-[var(--font-heading)]">

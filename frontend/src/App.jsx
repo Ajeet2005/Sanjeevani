@@ -8,12 +8,17 @@ import { CartProvider } from './context/CartContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import { CurrencyProvider } from './context/CurrencyContext.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
+import { MessagingProvider } from './context/MessagingContext.jsx';
+import { CommerceProvider } from './context/CommerceContext.jsx';
 import { AdvertisingProvider } from './context/AdvertisingContext.jsx';
 import { AccountProvider } from './context/AccountContext.jsx';
 import { PrescriptionProvider } from './context/PrescriptionContext.jsx';
+import { ProductEngagementProvider } from './context/ProductEngagementContext.jsx';
 import MainLayout from './components/layout/MainLayout.jsx';
 import LoadingSpinner from './components/ui/LoadingSpinner.jsx';
 import LoginModal from './components/auth/LoginModal.jsx';
+import NetworkStatusBanner from './components/common/NetworkStatusBanner.jsx';
+import ScrollRestoration from './components/common/ScrollRestoration.jsx';
 
 // ─── Eager-loaded (home page — always needed) ───
 import HomePage from './pages/public/HomePage.jsx';
@@ -47,9 +52,13 @@ const RentalConfirmationPage = lazy(() => import('./pages/account/RentalConfirma
 const WishlistPage = lazy(() => import('./pages/account/WishlistPage.jsx'));
 const SubscriptionPage = lazy(() => import('./pages/account/SubscriptionPage.jsx'));
 const NotificationsPage = lazy(() => import('./pages/account/NotificationsPage.jsx'));
+const CustomerMessagesPage = lazy(() => import('./pages/account/CustomerMessagesPage.jsx'));
+const CustomerSupportPage = lazy(() => import('./pages/account/CustomerSupportPage.jsx'));
+const ReturnRequestsPage = lazy(() => import('./pages/account/ReturnRequestsPage.jsx'));
 const SecurityPage = lazy(() => import('./pages/account/SecurityPage.jsx'));
 const RewardsPage = lazy(() => import('./pages/account/RewardsPage.jsx'));
 const MedicinesPage = lazy(() => import('./pages/public/MedicinesPage.jsx'));
+const SearchResultsPage = lazy(() => import('./pages/public/SearchResultsPage.jsx'));
 const NutritionSupplementsPage = lazy(() => import('./pages/public/NutritionSupplementsPage.jsx'));
 const EquipmentPage = lazy(() => import('./pages/public/EquipmentPage.jsx'));
 const EquipmentDetailsPage = lazy(() => import('./pages/public/EquipmentDetailsPage.jsx'));
@@ -63,11 +72,19 @@ const SanjeevaniPlusPage = lazy(() => import('./pages/public/SanjeevaniPlusPage.
 const OffersPage = lazy(() => import('./pages/public/OffersPage.jsx'));
 const ProductDetailPage = lazy(() => import('./pages/public/ProductDetailPage.jsx'));
 const ContactPage = lazy(() => import('./pages/public/ContactPage.jsx'));
+const VendorMessagesPage = lazy(() => import('./pages/workspace/VendorMessagesPage.jsx'));
+const AdminSupportInboxPage = lazy(() => import('./pages/workspace/AdminSupportInboxPage.jsx'));
+const ReturnsManagementPage = lazy(() => import('./pages/workspace/ReturnsManagementPage.jsx'));
+const VendorEarningsPage = lazy(() => import('./pages/workspace/VendorEarningsPage.jsx'));
+const AdminPayoutsPage = lazy(() => import('./pages/workspace/AdminPayoutsPage.jsx'));
+const VendorProductQuestionsPage = lazy(() => import('./pages/workspace/VendorProductQuestionsPage.jsx'));
+const VendorDeliveryRequestsPage = lazy(() => import('./pages/workspace/VendorDeliveryRequestsPage.jsx'));
 const SupportCenterPage = lazy(() => import('./pages/public/SupportCenterPage.jsx'));
 const ShippingDeliveryFAQ = lazy(() => import('./pages/public/ShippingDeliveryFAQ.jsx'));
 const ReturnsRefundsFAQ = lazy(() => import('./pages/public/ReturnsRefundsFAQ.jsx'));
 const TrackOrderFAQ = lazy(() => import('./pages/public/TrackOrderFAQ.jsx'));
 const NotFoundPage = lazy(() => import('./pages/public/NotFoundPage.jsx'));
+const SharedWishlistPage = lazy(() => import('./pages/public/SharedWishlistPage.jsx'));
 
 function LegacyOrderDetailsRedirect() {
   const { orderId } = useParams();
@@ -80,10 +97,15 @@ function App() {
       <CurrencyProvider>
         <AdvertisingProvider>
         <AuthProvider>
+          <MessagingProvider>
           <AccountProvider>
+          <CommerceProvider>
+          <ProductEngagementProvider>
           <PrescriptionProvider>
             <CartProvider>
               <LoginModal />
+              <NetworkStatusBanner />
+              <ScrollRestoration />
               <Suspense fallback={<LoadingSpinner />}>
               <Routes>
               {/* Standalone Customer, Vendor, and Admin Authentication Routes */}
@@ -103,11 +125,16 @@ function App() {
                 <Route path="dashboard" element={<WorkspacePage workspace="vendor" page="dashboard" />} />
                 <Route path="products" element={<WorkspacePage workspace="vendor" page="products" />} />
                 <Route path="orders" element={<WorkspacePage workspace="vendor" page="orders" />} />
+                <Route path="delivery-requests" element={<VendorDeliveryRequestsPage />} />
                 <Route path="prescriptions" element={<PrescriptionVerificationPage />} />
                 <Route path="rentals" element={<WorkspacePage workspace="vendor" page="rentals" />} />
                 <Route path="inventory" element={<WorkspacePage workspace="vendor" page="inventory" />} />
                 <Route path="promotions" element={<WorkspacePage workspace="vendor" page="promotions" />} />
                 <Route path="reviews" element={<WorkspacePage workspace="vendor" page="reviews" />} />
+                <Route path="messages/:conversationId?" element={<VendorMessagesPage />} />
+                <Route path="product-questions" element={<VendorProductQuestionsPage />} />
+                <Route path="returns" element={<ReturnsManagementPage workspaceRole="vendor" />} />
+                <Route path="earnings" element={<VendorEarningsPage />} />
                 <Route path="analytics" element={<WorkspacePage workspace="vendor" page="analytics" />} />
                 <Route path="profile" element={<WorkspacePage workspace="vendor" page="profile" />} />
                 <Route path="profile/store" element={<WorkspacePage workspace="vendor" page="profile/store" />} />
@@ -128,6 +155,9 @@ function App() {
                 <Route path="payments" element={<WorkspacePage workspace="admin" page="payments" />} />
                 <Route path="advertisements" element={<WorkspacePage workspace="admin" page="advertisements" />} />
                 <Route path="reports" element={<WorkspacePage workspace="admin" page="reports" />} />
+                <Route path="support/:conversationId?" element={<AdminSupportInboxPage />} />
+                <Route path="returns" element={<ReturnsManagementPage workspaceRole="admin" />} />
+                <Route path="payouts" element={<AdminPayoutsPage />} />
                 <Route path="analytics" element={<WorkspacePage workspace="admin" page="analytics" />} />
                 <Route path="profile" element={<WorkspacePage workspace="admin" page="profile" />} />
                 <Route path="profile/access" element={<WorkspacePage workspace="admin" page="profile/access" />} />
@@ -140,6 +170,8 @@ function App() {
               {/* All marketplace pages use the main layout (header + footer) */}
               <Route element={<MainLayout />}>
                 <Route path="/" element={<HomePage />} />
+                <Route path="/search" element={<SearchResultsPage />} />
+                <Route path="/wishlist/shared" element={<SharedWishlistPage />} />
                 <Route path="/medicines" element={<MedicinesPage />} />
                 <Route path="/nutrition" element={<NutritionSupplementsPage />} />
                 <Route path="/health-devices" element={<MedicinesPage />} />
@@ -169,6 +201,9 @@ function App() {
                   <Route index element={<ProfilePage />} />
                   <Route path="addresses" element={<AddressesPage />} />
                   <Route path="orders" element={<OrdersPage />} />
+                  <Route path="returns" element={<ReturnRequestsPage />} />
+                  <Route path="messages/:conversationId?" element={<CustomerMessagesPage />} />
+                  <Route path="support/:conversationId?" element={<CustomerSupportPage />} />
                   <Route path="prescriptions" element={<CustomerPrescriptionsPage />} />
                   <Route path="rewards" element={<RewardsPage />} />
                   <Route path="orders/:orderId" element={<LegacyOrderDetailsRedirect />} />
@@ -188,7 +223,10 @@ function App() {
             </Suspense>
           </CartProvider>
           </PrescriptionProvider>
+          </ProductEngagementProvider>
+          </CommerceProvider>
           </AccountProvider>
+          </MessagingProvider>
         </AuthProvider>
         </AdvertisingProvider>
       </CurrencyProvider>

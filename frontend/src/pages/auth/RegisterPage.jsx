@@ -4,11 +4,12 @@
  * Subtitle (italic): "Join Sanjeevani for a healthier tomorrow."
  * Includes interactive OTP verification UI step after form validation.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AuthShell from '../../components/auth/AuthShell.jsx';
 import { IconInput, PasswordField, AUTH_ICONS } from '../../components/auth/AuthFields.jsx';
 import customerRegisterImg from '../../assets/images/auth/customer-register.jpg';
+import { DEMO_OTP, DEMO_OTP_LIFETIME_MS, DEMO_OTP_MAX_ATTEMPTS, isDemoOtpExpired, isDemoOtpValid } from '../../utils/demoOtp.js';
 
 export default function RegisterPage() {
   const [form, setForm] = useState({
@@ -22,6 +23,16 @@ export default function RegisterPage() {
   const [step, setStep] = useState('form'); // 'form' | 'otp' | 'verified'
   const [otp, setOtp] = useState('');
   const [error, setError] = useState('');
+  const [otpSentAt, setOtpSentAt] = useState(null);
+  const [otpNow, setOtpNow] = useState(0);
+  const [otpAttempts, setOtpAttempts] = useState(0);
+  const [otpNotice, setOtpNotice] = useState('');
+
+  useEffect(() => {
+    if (step !== 'otp') return undefined;
+    const timer = window.setInterval(() => setOtpNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [step]);
 
   const handleField = (key) => (e) => {
     const val = key === 'agreeTerms' ? e.target.checked : e.target.value;
@@ -48,6 +59,11 @@ export default function RegisterPage() {
       return;
     }
     setError('');
+    const sentAt = Date.now();
+    setOtpSentAt(sentAt);
+    setOtpNow(sentAt);
+    setOtpAttempts(0);
+    setOtpNotice('');
     setStep('otp');
   };
 
@@ -57,9 +73,38 @@ export default function RegisterPage() {
       setError('Please enter the 6-digit verification OTP.');
       return;
     }
+    if (isDemoOtpExpired(otpSentAt, otpNow)) {
+      setError('This demo OTP has expired. Resend a code to try again.');
+      return;
+    }
+    if (otpAttempts >= DEMO_OTP_MAX_ATTEMPTS) {
+      setError('Too many incorrect attempts. Resend a new demo code to continue.');
+      return;
+    }
+    if (!isDemoOtpValid(otp, otpSentAt, otpNow)) {
+      const attempts = otpAttempts + 1;
+      setOtpAttempts(attempts);
+      setError(attempts >= DEMO_OTP_MAX_ATTEMPTS
+        ? 'Too many incorrect attempts. Resend a new demo code to continue.'
+        : `That code is incorrect. ${DEMO_OTP_MAX_ATTEMPTS - attempts} attempts remaining.`);
+      return;
+    }
     setError('');
     setStep('verified');
   };
+
+  const handleResendOtp = () => {
+    const sentAt = Date.now();
+    setOtpSentAt(sentAt);
+    setOtpNow(sentAt);
+    setOtpAttempts(0);
+    setOtp('');
+    setError('');
+    setOtpNotice('A new demo OTP is ready.');
+  };
+
+  const otpExpired = isDemoOtpExpired(otpSentAt, otpNow);
+  const otpSecondsRemaining = Math.max(0, Math.ceil((otpSentAt + DEMO_OTP_LIFETIME_MS - otpNow) / 1000));
 
   return (
     <AuthShell
@@ -100,9 +145,16 @@ export default function RegisterPage() {
               Verify Your Phone Number
             </h2>
             <p className="text-xs sm:text-sm text-gray-500 mt-1">
-              Enter the 6-digit OTP sent to <span className="font-semibold text-gray-800">{form.phone}</span>
+              Enter the demo OTP for <span className="font-semibold text-gray-800">{form.phone}</span>
             </p>
           </div>
+
+          <div className="mb-4 rounded-xl border border-blue-100 bg-blue-50 px-3.5 py-3 text-xs text-blue-900">
+            Demo code: <span className="font-extrabold tracking-wider">{DEMO_OTP}</span>
+            <span className="ml-1">· {otpExpired ? 'Expired' : `Expires in ${Math.floor(otpSecondsRemaining / 60)}:${String(otpSecondsRemaining % 60).padStart(2, '0')}`}</span>
+          </div>
+
+          {otpNotice && <p role="status" className="mb-3 text-xs font-semibold text-emerald-700">{otpNotice}</p>}
 
           {error && (
             <div className="mb-4 rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs font-medium text-red-700" role="alert">
@@ -124,14 +176,19 @@ export default function RegisterPage() {
 
             <button
               type="submit"
-              className="w-full py-2.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-600)] text-white font-bold text-sm rounded-xl shadow-sm transition-all cursor-pointer"
+              disabled={otpExpired || otpAttempts >= DEMO_OTP_MAX_ATTEMPTS}
+              className="w-full py-2.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-600)] text-white font-bold text-sm rounded-xl shadow-sm transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
             >
               Verify &amp; Complete Registration
             </button>
 
+            <button type="button" onClick={handleResendOtp} className="w-full py-2 text-xs font-bold text-[var(--color-primary)] hover:underline">
+              Resend OTP
+            </button>
+
             <button
               type="button"
-              onClick={() => { setStep('form'); setError(''); }}
+              onClick={() => { setStep('form'); setError(''); setOtpNotice(''); }}
               className="w-full py-2 text-xs font-semibold text-gray-500 hover:text-gray-800 cursor-pointer"
             >
               ← Edit registration details

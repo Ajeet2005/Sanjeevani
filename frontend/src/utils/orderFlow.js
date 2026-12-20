@@ -34,11 +34,16 @@ const CANCELLABLE_STATUSES = new Set([
   'Processing',
   'Confirmed',
   'Packed',
-  'In Transit',
-  'Out for Delivery',
   'Awaiting Payment',
   'Pending Verification',
   'Payment Failed',
+]);
+
+const CANCELLATION_SUPPORT_STATUSES = new Set([
+  'In Transit',
+  'Out for Delivery',
+  'Shipped',
+  'Dispatched',
 ]);
 
 export function getOrderItemStatus(order, item) {
@@ -71,6 +76,56 @@ export function isOrderFullyDelivered(order) {
 export function canCancelOrder(order, item) {
   const status = item ? getOrderItemStatus(order, item) : order?.status;
   return Boolean(status && CANCELLABLE_STATUSES.has(status));
+}
+
+export function canRequestCancellationSupport(order, item) {
+  const status = item ? getOrderItemStatus(order, item) : order?.status;
+  return Boolean(status && CANCELLATION_SUPPORT_STATUSES.has(status));
+}
+
+export function canReviewOrderItem(order, item) {
+  return Boolean(item?.id && getOrderItemStatus(order, item) === 'Delivered');
+}
+
+export function updateOrderItemReview(orders, orderId, itemId, review) {
+  const rating = Number(review?.rating);
+  const comment = String(review?.comment || '').trim();
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5 || !comment) {
+    return { orders, updated: false };
+  }
+
+  let updated = false;
+  const nextOrders = orders.map((order) => {
+    if (order.id !== orderId) return order;
+    return {
+      ...order,
+      items: order.items.map((item) => {
+        if (item.id !== itemId || !canReviewOrderItem(order, item)) return item;
+        updated = true;
+        return { ...item, review: { ...item.review, ...review, rating, comment } };
+      }),
+    };
+  });
+  return { orders: updated ? nextOrders : orders, updated };
+}
+
+export function updateOrderItemVendorReply(orders, orderId, itemId, vendorId, reply) {
+  const text = String(reply || '').trim();
+  if (!vendorId || !text) return { orders, updated: false };
+
+  let updated = false;
+  const nextOrders = orders.map((order) => {
+    if (order.id !== orderId) return order;
+    return {
+      ...order,
+      items: order.items.map((item) => {
+        if (item.id !== itemId || !item.review || !canReviewOrderItem(order, item) || (item.vendorId || order.vendorId) !== vendorId) return item;
+        updated = true;
+        return { ...item, review: { ...item.review, reply: text, repliedAt: new Date().toISOString() } };
+      }),
+    };
+  });
+  return { orders: updated ? nextOrders : orders, updated };
 }
 
 export function getOrderTimelineIndex(order) {
@@ -123,9 +178,42 @@ export function getOrderDeliveryDate(order) {
     return { label: 'Delivered on', value: order.actualDeliveryDate };
   }
   if (order?.expectedDeliveryDate) {
-    return { label: 'Estimated delivery', value: order.expectedDeliveryDate };
+    return { label: 'Estimated delivery date', value: order.expectedDeliveryDate };
   }
-  return { label: 'Delivery date', value: 'Not available' };
+
+  const orderDateText = String(order?.date || '').trim();
+  const numericDate = orderDateText.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})/);
+  let orderDate = null;
+
+  if (numericDate) {
+    const first = Number(numericDate[1]);
+    const second = Number(numericDate[2]);
+    const year = Number(numericDate[3]);
+    const day = first > 12 || second <= 12 ? first : second;
+    const month = first > 12 || second <= 12 ? second : first;
+    orderDate = new Date(year, month - 1, day);
+  } else if (orderDateText) {
+    const parsedDate = new Date(orderDateText);
+    if (!Number.isNaN(parsedDate.getTime())) {
+      orderDate = new Date(parsedDate.getFullYear(), parsedDate.getMonth(), parsedDate.getDate());
+    }
+  }
+
+  if (!orderDate || Number.isNaN(orderDate.getTime())) {
+    return { label: 'Estimated delivery date', value: '2–4 days after order' };
+  }
+
+  const estimatedStart = new Date(orderDate);
+  estimatedStart.setDate(estimatedStart.getDate() + 2);
+  const estimatedEnd = new Date(orderDate);
+  estimatedEnd.setDate(estimatedEnd.getDate() + 4);
+  const dateOptions = { day: 'numeric', month: 'short', year: 'numeric' };
+  const formatDate = (date) => date.toLocaleDateString('en-US', dateOptions);
+
+  return {
+    label: 'Estimated delivery date',
+    value: `${formatDate(estimatedStart)} – ${formatDate(estimatedEnd)}`,
+  };
 }
 
 export function getTimelineEvent(order, key) {

@@ -39,6 +39,35 @@ const ACCOUNT_NAV = [
     ),
   },
   {
+    to: '/account/returns',
+    label: 'Returns & Refunds',
+    icon: (
+      <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.9} d="M4 7.5h16M6.5 4.5h11A1.5 1.5 0 0 1 19 6v14H5V6a1.5 1.5 0 0 1 1.5-1.5ZM8 12h8m-8 3.5h5" />
+      </svg>
+    ),
+  },
+  {
+    to: '/account/messages',
+    label: 'Messages',
+    icon: (
+      <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.9} d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6a7.5 7.5 0 1 1 17-3.5Z" />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.9} d="M8 11h8M8 14.5h5" />
+      </svg>
+    ),
+  },
+  {
+    to: '/account/support',
+    label: 'Sanjeevani Support',
+    icon: (
+      <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.9} d="M4 13v-2a8 8 0 0 1 16 0v2" />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.9} d="M4 13h3v6H6a2 2 0 0 1-2-2v-4Zm16 0h-3v6h1a2 2 0 0 0 2-2v-4Zm-8 7h3" />
+      </svg>
+    ),
+  },
+  {
     to: '/account/prescriptions',
     label: 'Prescriptions',
     icon: (

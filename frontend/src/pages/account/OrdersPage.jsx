@@ -15,6 +15,7 @@ import {
   getOrderContactDetails,
   getOrderItemProgress,
   getOrderItemStatus,
+  canReviewOrderItem,
   isOrderFullyDelivered,
 } from '../../utils/orderFlow.js';
 
@@ -180,8 +181,12 @@ export default function OrdersPage() {
   const filteredOrders = getSortedOrders(getFilteredOrders(orders, activeFilter), sortOrder);
 
   const openReviewForOrder = (order) => {
-    const item = order.items?.find((entry) => !entry.review) || order.items?.[0];
-    if (!item) return;
+    const eligibleItems = order.items?.filter((item) => canReviewOrderItem(order, item)) || [];
+    const item = eligibleItems.find((entry) => !entry.review) || eligibleItems[0];
+    if (!item) {
+      setDocumentNotice('Reviews are available after an order item has been delivered.');
+      return;
+    }
     setReviewTarget({ order, itemId: item.id });
   };
 
@@ -195,7 +200,10 @@ export default function OrdersPage() {
   };
 
   const handleSubmitReview = (orderId, itemId, rating, comment) => {
-    submitProductReview(orderId, itemId, rating, comment);
+    if (!submitProductReview(orderId, itemId, rating, comment)) {
+      setDocumentNotice('Only delivered order items can be reviewed.');
+      return;
+    }
     setReviewTarget(null);
     setDocumentNotice('Thank you. Your review was saved.');
   };
@@ -205,6 +213,7 @@ export default function OrdersPage() {
     markItemRemoved(item.id, account.profile.fullName);
     setDocumentNotice(`${item.name} was removed from ${order.id}; the unpaid total has been recalculated.`);
   };
+
 
   const handleDownloadInvoice = (order, item) => {
     if (!item || getOrderItemStatus(order, item) !== 'Delivered') return;
@@ -456,13 +465,11 @@ export default function OrdersPage() {
                           <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-blue-100">Order reference</p>
                           <h2 className="mt-1 whitespace-nowrap font-[var(--font-heading)] text-[13px] font-extrabold tracking-tight sm:text-sm">#{order.id}</h2>
                           <p className="mt-1 text-[10px] text-blue-100">Placed {order.date}</p>
-                          {order.vendorName && <p className="mt-1 text-[10px] font-semibold text-white">{order.vendorName}</p>}
-                          {order.groupType && <span className="mt-2 inline-flex rounded-full bg-white/15 px-2 py-1 text-[9px] font-bold text-white">{order.groupType}</span>}
                           <div className="mt-3 border-t border-white/20 pt-3">
                             <p className="text-[9px] font-bold uppercase tracking-wider text-blue-100">Total Amount</p>
                             <p className="mt-1 font-[var(--font-heading)] text-2xl font-black">{formatPrice(order.total)}</p>
                           </div>
-                          <div className="mt-4">
+                          <div className="mt-6">
                             <InvoiceDownloadAction
                               available={invoiceAvailable}
                               onClick={() => handleDownloadInvoice(order, selectedItem)}

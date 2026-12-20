@@ -4,7 +4,10 @@
  * Domain note: copy avoids medical advice / consultations; pharmacists give
  * prescription and order support only.
  */
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../../context/authStore.js';
+import { useMessaging } from '../../context/messagingStore.js';
 
 const BRAND = '#1C57B8';
 
@@ -107,6 +110,44 @@ function ContactIcon({ children }) {
 }
 
 export default function ContactPage() {
+  const { user } = useAuth();
+  const { createSupportConversation } = useMessaging();
+  const [feedback, setFeedback] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (isSubmitting) return;
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
+    setIsSubmitting(true);
+    setFeedback(null);
+    try {
+      await new Promise((resolve) => window.setTimeout(resolve, 140));
+      const name = String(form.get('name') || '').trim();
+      const email = String(form.get('email') || '').trim();
+      const phone = String(form.get('phone') || '').trim();
+      const role = String(form.get('role') || 'General Visitor');
+      const subject = String(form.get('subject') || 'General enquiry');
+      const orderId = String(form.get('orderId') || '').trim();
+      const message = String(form.get('message') || '').trim();
+      if (!name || !email || !message) throw new Error('Please complete all required fields.');
+      const id = createSupportConversation({
+        category: subject,
+        relatedReference: orderId,
+        firstMessage: message,
+        contact: { name, email, phone, role },
+      });
+      if (!id) throw new Error('We could not save your request. Please try again.');
+      formElement.reset();
+      setFeedback({ type: 'success', text: `Your demo support request was saved in this browser. Reference: ${id}.` });
+    } catch (error) {
+      setFeedback({ type: 'error', text: error.message || 'Your request could not be submitted. Please try again.' });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-white">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
@@ -223,7 +264,14 @@ export default function ContactPage() {
               Fill out the form below and our team will get back to you within 2 hours.
             </p>
 
-            <form className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2" onSubmit={(e) => e.preventDefault()}>
+            {feedback && (
+              <p role={feedback.type === 'error' ? 'alert' : 'status'} className={`mt-5 rounded-xl border px-3.5 py-3 text-xs font-semibold ${feedback.type === 'error' ? 'border-red-200 bg-red-50 text-red-800' : 'border-emerald-200 bg-emerald-50 text-emerald-800'}`}>
+                {feedback.text}
+                {feedback.type === 'success' && user?.role === 'customer' && <span> Open <Link to="/account/support" className="underline">your support conversations</Link> to continue the demo chat.</span>}
+              </p>
+            )}
+
+            <form className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2" onSubmit={handleSubmit}>
               <div>
                 <label htmlFor="contact-name" className="mb-1.5 block text-sm font-semibold text-[#0F172A]">
                   Full Name<span className="text-[#1C57B8]">*</span>
@@ -298,9 +346,10 @@ export default function ContactPage() {
               <div className="sm:col-span-2">
                 <button
                   type="submit"
+                  disabled={isSubmitting}
                   className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#1C57B8] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#164696] focus:outline-none focus:ring-2 focus:ring-[#1C57B8]/30"
                 >
-                  Send Message
+                  {isSubmitting ? 'Sending…' : 'Send Message'}
                   <span aria-hidden="true">→</span>
                 </button>
                 <p className="mt-4 text-xs leading-relaxed text-[#64748B]">

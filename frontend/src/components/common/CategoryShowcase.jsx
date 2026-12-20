@@ -2,14 +2,14 @@
  * CategoryShowcase.jsx — Reusable Category Showcase Section
  * Reference UI layout:
  * - Outer softly tinted container matching category color (lighter shade of left panel)
- * - Left pastel-tinted feature panel: index counter, title, interactive filter pills,
- *   centered soft circular SVG icon, and Explore CTA
+ * - Left pastel-tinted feature panel: index counter, title, category image, and Explore CTA
+ * - Interactive filter pills stay in a shared row above the product cards
  * - Right header + strictly 3-column paged product carousel (no 4th card peeking/clipped)
  */
 import { useRef, useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
-const PHOTO_MASK = 'linear-gradient(to bottom, transparent 0%, black 35%)';
+const PHOTO_MASK = 'linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.85) 18%, black 32%)';
 
 // Color tokens from the Sanjeevani category card spec
 // Card 01 BG #EAF1FF | Primary #1A66FF | Text #0F294A
@@ -75,6 +75,10 @@ export default function CategoryShowcase({
   icon,
   image,
   imageAlt,
+  imageFrameClassName = 'inset-x-0 bottom-0 h-[70%]',
+  imageClassName = 'object-cover object-[center_40%]',
+  compactCta = false,
+  compactProducts = false,
   filters = [],
   items = [],
   renderItem,
@@ -123,164 +127,149 @@ export default function CategoryShowcase({
 
   return (
     <section
-      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4"
+      className={`mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 ${compactProducts ? 'py-2 sm:py-2.5' : 'py-4'}`}
       aria-label={ariaLabel || sectionTitle}
     >
-      <div className={`${styles.outerCard} rounded-3xl border shadow-[0_4px_24px_rgba(15,23,42,0.04)] p-4 sm:p-5 lg:p-6`}>
-        <div className="flex flex-col lg:flex-row gap-5 lg:gap-6 items-stretch">
+      <div className={`${styles.outerCard} rounded-3xl border shadow-[0_4px_24px_rgba(15,23,42,0.04)] ${compactProducts ? 'p-4 sm:p-5' : 'p-4 sm:p-5 lg:p-6'}`}>
+        {/* ─── Full-Width Top Header (spans above left card + product carousel) ─── */}
+        <div className={`flex items-start sm:items-center justify-between gap-3 ${compactProducts ? 'mb-3.5' : 'mb-4'}`}>
+          <div>
+            <h3 className="line-clamp-2 text-lg font-extrabold leading-snug text-gray-900 font-[var(--font-heading)] sm:text-xl">
+              {sectionTitle}
+            </h3>
+            {sectionSubtitle && (
+              <p className="mt-0.5 line-clamp-2 text-xs text-gray-500 sm:text-sm">{sectionSubtitle}</p>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2.5 flex-shrink-0">
+            <Link
+              to={seeAllLink || ctaLink}
+              className={`text-xs font-bold hover:underline inline-flex items-center gap-1 ${styles.seeAllText}`}
+            >
+              <span>See all</span>
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+              </svg>
+            </Link>
+
+            {/* Inline top-right carousel controls */}
+            <div className="hidden sm:flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => scrollByPage(-1)}
+                disabled={!canScrollLeft}
+                aria-label={`Scroll ${categoryTitle} left`}
+                className={`w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center transition-all ${
+                  canScrollLeft
+                    ? 'bg-white text-gray-700 hover:border-gray-300 hover:shadow-xs cursor-pointer'
+                    : 'bg-white/60 text-gray-300 cursor-default'
+                }`}
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollByPage(1)}
+                disabled={!canScrollRight}
+                aria-label={`Scroll ${categoryTitle} right`}
+                className={`w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center transition-all ${
+                  canScrollRight
+                    ? 'bg-white text-gray-700 hover:border-gray-300 hover:shadow-xs cursor-pointer'
+                    : 'bg-white/60 text-gray-300 cursor-default'
+                }`}
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {filters.length > 0 && (
+          <div className="mb-4 flex gap-1.5 overflow-x-auto no-scrollbar" role="tablist" aria-label={`${categoryTitle} filters`}>
+            {filters.map((filter) => {
+              const isActive = activeFilterId === filter.id;
+              return (
+                <button
+                  key={filter.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => handleFilterClick(filter.id)}
+                  className={`shrink-0 rounded-full px-3 py-1 text-[10.5px] font-semibold transition-colors sm:text-xs ${
+                    isActive ? styles.pillActive : styles.pillIdle
+                  }`}
+                >
+                  {filter.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        <div className="flex flex-col lg:flex-row gap-4 items-stretch">
           {/* ─── Left Pastel Category Feature Panel ─── */}
           <div
-            className={`${styles.panelBg} rounded-2xl lg:w-[260px] xl:w-[275px] flex-shrink-0 flex flex-col justify-between relative overflow-hidden ${
-              image && !imageFailed ? '' : 'p-5 sm:p-6'
+            className={`${styles.panelBg} relative flex min-h-[340px] flex-shrink-0 flex-col overflow-hidden rounded-2xl lg:min-h-[360px] lg:w-[288px] xl:w-[300px] ${
+              image && !imageFailed ? '' : 'p-4 sm:p-5'
             }`}
           >
-            <div className={image && !imageFailed ? 'relative z-10 p-5 sm:p-6 pb-2' : ''}>
-              {indexLabel && (
-                <span className={`block text-[11px] font-bold tracking-widest uppercase mb-1.5 ${styles.indexText}`}>
-                  {indexLabel}
-                </span>
-              )}
-              <h2 className={`text-xl sm:text-2xl font-extrabold font-[var(--font-heading)] leading-tight ${styles.titleText}`}>
-                {categoryTitle}
-              </h2>
-
-              {/* Interactive Sub-Category Filter Pills */}
-              {filters.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 mt-4" role="tablist" aria-label={`${categoryTitle} filters`}>
-                  {filters.map((filter) => {
-                    const isActive = activeFilterId === filter.id;
-                    return (
-                      <button
-                        key={filter.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        onClick={() => handleFilterClick(filter.id)}
-                        className={`text-[11px] font-semibold px-3 py-1 rounded-full transition-all cursor-pointer ${
-                          isActive ? styles.pillActive : styles.pillIdle
-                        }`}
-                      >
-                        {filter.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            {/* Full-bleed Seamless Category Visual + Overlaid Bottom CTA (or Fallback Icon) */}
-            {image && !imageFailed ? (
-              <div className="relative flex-1 min-h-[150px] flex flex-col justify-end -mt-2">
+            {/* Full-bleed Seamless Category Visual behind top text & bottom CTA */}
+            {image && !imageFailed && (
+              <div className={`pointer-events-none absolute ${imageFrameClassName}`}>
                 <img
                   src={image}
                   alt={imageAlt || categoryTitle}
                   onError={() => setImageFailed(true)}
-                  className="absolute inset-0 w-full h-full object-cover object-top"
+                  className={`h-full w-full ${imageClassName}`}
                   style={{ maskImage: PHOTO_MASK, WebkitMaskImage: PHOTO_MASK }}
                   loading="lazy"
                 />
-                <div className="relative z-10 px-5 sm:px-6 pb-5 sm:pb-6 pt-12">
-                  <Link
-                    to={ctaLink}
-                    className={`w-full py-2.5 px-4 rounded-full text-xs font-bold text-center inline-flex items-center justify-center gap-1.5 shadow-md transition-all active:scale-[0.98] ${styles.ctaBtn}`}
-                  >
-                    <span>{ctaLabel}</span>
-                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                    </svg>
-                  </Link>
-                </div>
               </div>
-            ) : (
-              <div className="mt-6 flex flex-col items-center">
-                {icon && (
-                  <div className={`w-20 h-20 rounded-full flex items-center justify-center mb-5 shadow-2xs ${styles.iconCircle}`}>
-                    {icon}
-                  </div>
-                )}
+            )}
 
-                <Link
-                  to={ctaLink}
-                  className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold text-center inline-flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-[0.98] ${styles.ctaBtn}`}
-                >
-                  <span>{ctaLabel}</span>
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                  </svg>
-                </Link>
+            <div className={image && !imageFailed ? 'relative z-10 p-4 sm:p-5' : ''}>
+              {indexLabel && (
+                <span className={`block text-[11px] font-bold tracking-widest uppercase mb-1 ${styles.indexText}`}>
+                  {indexLabel}
+                </span>
+              )}
+              <h2 className={`text-lg sm:text-[19px] font-extrabold font-[var(--font-heading)] leading-tight tracking-tight ${styles.titleText}`}>
+                {categoryTitle}
+              </h2>
+              <Link
+                to={ctaLink}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-full text-center font-bold shadow-md transition-all active:scale-[0.98] ${compactCta ? 'mt-2 w-fit px-3 py-1 text-[10.5px]' : 'mt-3 w-full px-4 py-2.5 text-xs'} ${styles.ctaBtn}`}
+              >
+                <span>{ctaLabel}</span>
+                <svg className={compactCta ? 'h-3 w-3' : 'h-3.5 w-3.5'} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                </svg>
+              </Link>
+            </div>
+
+            {(!image || imageFailed) && icon && (
+              <div className={`relative z-10 mx-auto my-auto flex h-20 w-20 items-center justify-center rounded-full shadow-2xs ${styles.iconCircle}`}>
+                {icon}
               </div>
             )}
           </div>
 
-          {/* ─── Right Header + Strictly 3-Card Row Carousel ─── */}
-          <div className="flex-1 min-w-0 flex flex-col justify-between">
-            <div className="flex items-start sm:items-center justify-between gap-3 mb-4">
-              <div>
-                <h3 className="text-lg sm:text-xl font-extrabold text-gray-900 font-[var(--font-heading)] leading-snug">
-                  {sectionTitle}
-                </h3>
-                {sectionSubtitle && (
-                  <p className="text-xs text-gray-500 mt-0.5">{sectionSubtitle}</p>
-                )}
-              </div>
-
-              <div className="flex items-center gap-2.5 flex-shrink-0">
-                <Link
-                  to={seeAllLink || ctaLink}
-                  className={`text-xs font-bold hover:underline inline-flex items-center gap-1 ${styles.seeAllText}`}
-                >
-                  <span>See all</span>
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                  </svg>
-                </Link>
-
-                {/* Inline top-right carousel controls */}
-                <div className="hidden sm:flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => scrollByPage(-1)}
-                    disabled={!canScrollLeft}
-                    aria-label={`Scroll ${categoryTitle} left`}
-                    className={`w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center transition-all ${
-                      canScrollLeft
-                        ? 'bg-white text-gray-700 hover:border-gray-300 hover:shadow-xs cursor-pointer'
-                        : 'bg-white/60 text-gray-300 cursor-default'
-                    }`}
-                  >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M15 19l-7-7 7-7" />
-                    </svg>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => scrollByPage(1)}
-                    disabled={!canScrollRight}
-                    aria-label={`Scroll ${categoryTitle} right`}
-                    className={`w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center transition-all ${
-                      canScrollRight
-                        ? 'bg-white text-gray-700 hover:border-gray-300 hover:shadow-xs cursor-pointer'
-                        : 'bg-white/60 text-gray-300 cursor-default'
-                    }`}
-                  >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 5l7 7-7 7" />
-                    </svg>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Strictly 3 equal cards visible on desktop (1 on mobile, 2 on tablet) — zero half-cut card */}
+          {/* ─── Right Strictly 3-Card Row Carousel ─── */}
+          <div className="flex-1 min-w-0 flex">
             <div
               ref={scrollRef}
               onScroll={updateScrollState}
-              className="flex gap-4 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory pb-1 pt-0.5 flex-1 items-stretch"
+              className="flex gap-4 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory w-full pb-0.5 pt-0.5 items-stretch"
             >
               {filteredItems.map((item, idx) => (
                 <div
                   key={item.id || idx}
-                  className="w-full sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2rem)/3)] flex-shrink-0 snap-start"
+                  className="h-full w-full flex-shrink-0 snap-start sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2rem)/3)]"
                 >
                   {renderItem(item)}
                 </div>

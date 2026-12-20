@@ -30,6 +30,7 @@ export default function BlogPostPage() {
   const [fetchError, setFetchError] = useState('');
   const [copied, setCopied] = useState(false);
   const [activeId, setActiveId] = useState('');
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -85,7 +86,7 @@ export default function BlogPostPage() {
     return () => {
       active = false;
     };
-  }, [slug]);
+  }, [slug, retryCount]);
 
   // Extract H2 headings from PortableText body for dynamic Table of Contents
   const bodyBlocks = post?.body;
@@ -264,6 +265,11 @@ export default function BlogPostPage() {
         <p className="text-xs text-gray-400 mt-2 font-mono">
           Requested slug: {slug}
         </p>
+        {fetchError && (
+          <button type="button" onClick={() => setRetryCount((current) => current + 1)} className="mt-5 rounded-xl bg-[var(--color-primary)] px-5 py-2.5 text-xs font-bold text-white hover:bg-[var(--color-primary-600)]">
+            Try loading the article again
+          </button>
+        )}
 
         {relatedPosts.length > 0 && (
           <div className="mt-8 text-left max-w-md mx-auto bg-gray-50 border border-gray-200/80 rounded-2xl p-4">

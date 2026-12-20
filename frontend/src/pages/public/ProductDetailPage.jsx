@@ -4,7 +4,7 @@
  * 4-thumbnail image gallery, Quantity stepper, Add to Cart / Buy Now (or Rx upload),
  * 3 trust cards, and 4 tabs: Description, Usage Instructions, Side Effects, Reviews.
  */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { getProductById, getProductReviews, getRelatedProducts } from '../../data/productCatalog.js';
 import { formatValidDate, getApplicableOffersForProduct } from '../../utils/promoEngine.js';
@@ -14,6 +14,12 @@ import ProductCard from '../../components/common/ProductCard.jsx';
 import HealthArticles from '../../components/common/HealthArticles.jsx';
 import WishlistHeartButton from '../../components/common/WishlistHeartButton.jsx';
 import PromoCodeBarcode from '../../components/common/PromoCodeBarcode.jsx';
+import ShareLinkMenu from '../../components/common/ShareLinkMenu.jsx';
+import ProductQuestionsSection from '../../components/product/ProductQuestionsSection.jsx';
+import { useAuth } from '../../context/authStore.js';
+import { useMessaging } from '../../context/messagingStore.js';
+import { useAccount } from '../../context/accountStore.js';
+import { canReviewOrderItem } from '../../utils/orderFlow.js';
 
 const FALLBACK_IMG =
   'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=600&auto=format&fit=crop&q=80';
@@ -32,6 +38,9 @@ export default function ProductDetailPage() {
 
 function ProductDetailContent({ id }) {
   const navigate = useNavigate();
+  const { user, openAuthModal } = useAuth();
+  const { startVendorConversation } = useMessaging();
+  const { account } = useAccount();
   const product = getProductById(id);
   const { addToCart } = useCart();
   const { formatPrice } = useCurrency();
@@ -42,6 +51,15 @@ function ProductDetailContent({ id }) {
   const [addedFeedback, setAddedFeedback] = useState(false);
   const [zoomActive, setZoomActive] = useState(false);
   const [zoomPos, setZoomPos] = useState({ x: 50, y: 50 });
+  const chatAfterLoginRef = useRef(false);
+  const [chatNotice, setChatNotice] = useState('');
+
+  useEffect(() => {
+    if (!chatAfterLoginRef.current || user?.role !== 'customer') return;
+    const conversationId = startVendorConversation(product);
+    chatAfterLoginRef.current = false;
+    if (conversationId) navigate(`/account/messages/${encodeURIComponent(conversationId)}`);
+  }, [navigate, product, startVendorConversation, user]);
 
   if (!product) {
     return (
@@ -66,7 +84,18 @@ function ProductDetailContent({ id }) {
 
   const gallery = product.gallery?.length ? product.gallery : [product.image];
   const currentImage = gallery[selectedImageIdx] || gallery[0] || FALLBACK_IMG;
-  const reviews = getProductReviews(product);
+  const customerReviews = account.orders.flatMap((order) => order.items
+    .filter((item) => item.id === product.id && item.review && canReviewOrderItem(order, item))
+    .map((item) => ({
+      id: `${order.id}-${item.id}`,
+      author: order.recipientName || account.profile.fullName || 'Verified customer',
+      location: order.deliveryAddress?.split(',').at(-1)?.trim() || 'Nepal',
+      rating: item.review.rating,
+      date: item.review.date || 'Recently',
+      comment: item.review.comment,
+      reply: item.review.reply,
+    })));
+  const reviews = [...customerReviews, ...getProductReviews(product)];
   const relatedProducts = getRelatedProducts(product, 4);
   const isOutOfStock = product.inStock === false || product.stock === 0 || product.stockQuantity === 0;
   const { promoCodes: applicablePromoCodes } = getApplicableOffersForProduct(product);
@@ -102,6 +131,20 @@ function ProductDetailContent({ id }) {
         },
       },
     });
+  };
+
+  const handleChatWithVendor = () => {
+    if (!user) {
+      chatAfterLoginRef.current = true;
+      openAuthModal('login');
+      return;
+    }
+    if (user.role !== 'customer') {
+      setChatNotice('Please sign in with a customer account to message this vendor.');
+      return;
+    }
+    const conversationId = startVendorConversation(product);
+    if (conversationId) navigate(`/account/messages/${encodeURIComponent(conversationId)}`);
   };
 
   return (
@@ -206,6 +249,33 @@ function ProductDetailContent({ id }) {
                   </svg>
                 </button>
               </div>
+              <section className="relative mt-4 overflow-hidden rounded-xl border border-slate-200 border-l-[5px] border-l-[#1A56DB] bg-white p-3 shadow-sm sm:p-3.5" aria-label="Product vendor">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-blue-100 bg-[#F3F7FF] text-[#1A56DB]">
+                    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" d="M3 10.5 4.5 5h15L21 10.5M5 10.5V20h14v-9.5M9 20v-5h6v5M3 10.5a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M12 7.5v3" />
+                    </svg>
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#1A56DB]">SOLD BY</p>
+                    <p className="mt-0.5 truncate text-sm font-extrabold text-slate-900">{product.vendorName || 'Sanjeevani partner pharmacy'}</p>
+                    <p className="mt-0.5 text-xs text-slate-600">{product.vendorLocation ? `${product.vendorLocation}, Nepal` : 'Nepal'}</p>
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-slate-700">
+                        <span className="text-amber-500" aria-hidden="true">★</span> 4.8 Rating
+                      </span>
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700">DDA Licensed</span>
+                    </div>
+                  </div>
+                  <button type="button" onClick={handleChatWithVendor} className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#1A56DB] px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A56DB]">
+                    <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.8-3.1A7.5 7.5 0 1 1 20 11.5Z" />
+                    </svg>
+                    Chat Now
+                  </button>
+                </div>
+              </section>
+              {chatNotice && <p role="status" className="mt-2 text-[11px] text-amber-800">{chatNotice}</p>}
             </div>
 
             {/* Right Column: Breadcrumb, Title, Rating, Price, Quantity, Actions */}
@@ -222,10 +292,10 @@ function ProductDetailContent({ id }) {
                   <span>›</span>
                   <span className="text-gray-700 font-medium">{product.categoryLabel}</span>
                 </nav>
-                <WishlistHeartButton
-                  product={product}
-                  className="h-10 w-10"
-                />
+                <div className="flex shrink-0 items-center gap-2">
+                  <ShareLinkMenu url={`/product/${encodeURIComponent(product.id)}`} title={product.name} iconOnly className="h-10 w-10" />
+                  <WishlistHeartButton product={product} className="h-10 w-10" />
+                </div>
               </div>
               <div className="relative">
                 {/* Desktop Daraz-style zoomed preview covering the info panel above Add to Cart / Buy Now */}
@@ -277,7 +347,7 @@ function ProductDetailContent({ id }) {
                   </span>
                 )}
                 {product.discountPercent > 0 && (
-                  <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-extrabold px-2.5 py-1 rounded-full">
+                  <span className="rounded-full bg-[var(--color-primary)] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
                     {product.discountPercent}% OFF
                   </span>
                 )}
@@ -504,6 +574,11 @@ function ProductDetailContent({ id }) {
                       <p className="text-xs sm:text-sm text-gray-600 mt-1.5 leading-relaxed">
                         {rev.comment}
                       </p>
+                      {rev.reply && (
+                        <p className="mt-2 rounded-lg bg-blue-50 px-3 py-2 text-xs leading-relaxed text-blue-900">
+                          <span className="font-bold">Vendor reply:</span> {rev.reply}
+                        </p>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -512,6 +587,8 @@ function ProductDetailContent({ id }) {
           </div>
         </div>
       </div>
+
+      <ProductQuestionsSection product={product} />
 
       {/* ─── Similar Products Section ─── */}
       {relatedProducts.length > 0 && (

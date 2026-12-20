@@ -31,6 +31,8 @@ export default function BlogPage() {
   const [searchParams] = useSearchParams();
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState('');
+  const [retryCount, setRetryCount] = useState(0);
   const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedTag, setSelectedTag] = useState('');
@@ -49,11 +51,17 @@ export default function BlogPage() {
     let active = true;
     getAllPosts()
       .then((data) => {
-        if (active) setPosts(Array.isArray(data) ? data : []);
+        if (active) {
+          setPosts(Array.isArray(data) ? data : []);
+          setFetchError('');
+        }
       })
       .catch((err) => {
         console.error('Error fetching articles from Sanity:', err);
-        if (active) setPosts([]);
+        if (active) {
+          setPosts([]);
+          setFetchError('Articles could not be loaded right now. Check your connection and try again.');
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -61,7 +69,7 @@ export default function BlogPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [retryCount]);
 
   const categories = useMemo(() => {
     const counts = new Map();
@@ -116,6 +124,12 @@ export default function BlogPage() {
     setSelectedCategory('All');
     setSelectedTag('');
     setSearchQuery('');
+  };
+
+  const retryLoadingArticles = () => {
+    setFetchError('');
+    setLoading(true);
+    setRetryCount((current) => current + 1);
   };
 
   return (
@@ -363,6 +377,12 @@ export default function BlogPage() {
                     </div>
                   </div>
                 ))}
+              </div>
+            ) : fetchError ? (
+              <div role="alert" className="rounded-3xl border border-amber-200 bg-amber-50 p-8 text-center shadow-xs sm:p-12">
+                <h3 className="text-base font-bold text-amber-950">Journal articles are temporarily unavailable</h3>
+                <p className="mx-auto mt-2 max-w-md text-xs leading-5 text-amber-900">{fetchError}</p>
+                <button type="button" onClick={retryLoadingArticles} className="mt-4 rounded-xl bg-[var(--color-primary)] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[var(--color-primary-600)]">Try again</button>
               </div>
             ) : filteredPosts.length === 0 ? (
               <div className="bg-white rounded-3xl border border-gray-200/80 p-12 text-center shadow-xs">

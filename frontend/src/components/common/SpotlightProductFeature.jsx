@@ -49,10 +49,10 @@ export default function SpotlightProductFeature() {
 
   return (
     <section
-      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6"
+      className="w-full bg-[#fff9e6] border-y border-[#f1e7c7] py-6"
       aria-label="Featured Product Spotlight"
     >
-      <div className="bg-white rounded-3xl border border-gray-100 shadow-xs hover:shadow-md transition-shadow duration-300 p-6 sm:p-10">
+      <div className="max-w-7xl mx-auto px-10 sm:px-16 lg:px-[4.5rem] py-6 sm:py-10">
         {/* Small Ad badge on top-left beside main content body */}
         <div className="flex items-center mb-3">
           <span className="border border-gray-400 text-gray-600 text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-white shadow-2xs">

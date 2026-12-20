@@ -10,7 +10,7 @@ import { useCart } from '../../context/CartContext.jsx';
 import { useCurrency } from '../../context/currencyStore.js';
 import WishlistHeartButton from './WishlistHeartButton.jsx';
 
-export default function ProductCard({ product, className = '' }) {
+export default function ProductCard({ product, className = '', compact = false, imageClassName = '' }) {
   const { addToCart } = useCart();
   const { formatPrice } = useCurrency();
   const { t } = useTranslation();
@@ -25,13 +25,13 @@ export default function ProductCard({ product, className = '' }) {
   };
 
   return (
-    <div className={`bg-white border border-gray-100 rounded-3xl p-4 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group relative select-none ${className || 'w-[240px] sm:w-[260px] flex-shrink-0'}`}>
+    <div className={`bg-white border border-gray-100 ${compact ? 'rounded-2xl p-3' : 'rounded-3xl p-4'} shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col ${compact ? '' : 'justify-between'} group relative select-none ${className || 'w-[240px] sm:w-[260px] flex-shrink-0'}`}>
 
       <div className="relative">
         <div className="absolute left-2 right-2 top-2 z-10 flex min-h-8 items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-1">
             {product.discountPercent > 0 && (
-              <span className="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-black text-emerald-700">
+              <span className="rounded-full bg-[var(--color-primary)] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
                 {product.discountPercent}% {t('actions.off')}
               </span>
             )}
@@ -41,7 +41,7 @@ export default function ProductCard({ product, className = '' }) {
 
         <Link
           to={`/product/${product.id}`}
-          className="w-full h-36 rounded-2xl bg-white border border-gray-50 flex items-center justify-center p-3 overflow-hidden my-1 shadow-inner group-hover:scale-105 transition-transform duration-300"
+          className={`w-full ${imageClassName || (compact ? 'h-40 sm:h-44 rounded-xl p-2' : 'h-36 rounded-2xl p-3')} bg-white border border-gray-50 flex items-center justify-center overflow-hidden my-1 shadow-inner group-hover:scale-105 transition-transform duration-300`}
         >
           <img
             src={product.image}
@@ -57,7 +57,7 @@ export default function ProductCard({ product, className = '' }) {
       </div>
 
       {/* Product Details */}
-      <div className="flex-1 flex flex-col justify-between mt-2">
+      <div className={`flex flex-col ${compact ? 'mt-1 flex-1 justify-between' : 'flex-1 justify-between mt-2'}`}>
         <div>
           <span className="text-[11px] text-gray-400 font-semibold uppercase tracking-wider block">
             {product.brand}
@@ -67,12 +67,12 @@ export default function ProductCard({ product, className = '' }) {
               {product.name}
             </h3>
           </Link>
-          <p className="text-[11px] text-gray-400 mt-1">
+          <p className={`text-[11px] text-gray-400 ${compact ? 'mt-0.5' : 'mt-1'}`}>
             {product.unit}
           </p>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
+        <div className={`${compact ? 'mt-2' : 'mt-3'} flex flex-wrap items-center gap-2 text-[11px]`}>
           <div className="flex items-center gap-1 text-amber-500 font-bold bg-amber-50 px-2 py-0.5 rounded-md">
             <span>★</span>
             <span className="text-gray-800">{product.rating}</span>
@@ -90,14 +90,14 @@ export default function ProductCard({ product, className = '' }) {
         </div>
 
         {/* Price & Action button */}
-        <div className="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
+        <div className={`${compact ? 'mt-2 pt-2' : 'mt-3 pt-3'} border-t border-gray-200 flex items-center justify-between gap-2 flex-nowrap`}>
           <div>
             <div className="flex items-baseline gap-1.5">
-              <span className="text-base font-black text-gray-900 font-[var(--font-heading)]">
+              <span className="text-sm font-black text-gray-900 font-[var(--font-heading)] whitespace-nowrap">
                 {formatPrice(product.price)}
               </span>
               {product.mrp && product.mrp > product.price && (
-                <span className="text-[11px] text-gray-400 line-through">
+                <span className="text-[11px] text-gray-400 line-through whitespace-nowrap">
                   {formatPrice(product.mrp)}
                 </span>
               )}
@@ -106,12 +106,12 @@ export default function ProductCard({ product, className = '' }) {
 
           <button
               onClick={handleAdd}
-              className={`px-3 py-1.5 font-extrabold text-[11px] rounded-xl shadow-xs transition-all flex items-center gap-1 active:scale-95 ${added ? 'bg-[#1545B3] text-white' : 'bg-[var(--color-primary)] text-white hover:bg-blue-700'}`}
+              className={`px-2.5 py-1.5 font-extrabold text-[10px] rounded-xl shadow-xs transition-all flex items-center gap-1 active:scale-95 whitespace-nowrap ${added ? 'bg-[#1545B3] text-white' : 'bg-[var(--color-primary)] text-white hover:bg-blue-700'}`}
             >
               {added ? <span aria-hidden="true">✓</span> : <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13 5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
               </svg>}
-              <span>{added ? 'Added' : t('actions.add')}</span>
+              <span>{added ? 'Added' : t('actions.addToCart')}</span>
             </button>
         </div>
       </div>

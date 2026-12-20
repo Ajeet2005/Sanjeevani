@@ -1,168 +1,156 @@
 /*
- * ExploreDiscountsSection.jsx — "Explore Up To 25% Discount on Selected Products"
- *
- * Implements the exact UI/UX from user reference screenshot:
- * 1. Bold two-line section heading.
- * 2. 3-card asymmetric Bento grid (1 large card on left, 2 stacked cards on right).
- * 3. Matching pastel color tones (sky blue #BAE6FD, warm yellow #FEF08A, soft pink #FBCFE8).
- * 4. 25% OFF pill badges, product titles, pricing in Nepal Rs. with "Including tax".
- * 5. Pill "Shop Now" action buttons.
- * 6. Product clusters matching reference layout.
+ * ExploreDiscountsSection.jsx — "Explore Exclusive Offers"
+ * Open 3-card asymmetric row (no outer wrapper box) using clean PNG product images:
+ * - Header: "Explore Exclusive Offers", subtitle, "View All Offers →"
+ * - Left wide deep-blue card: "Exclusive Offer" pill, headline, CTA button & PNG cluster
+ * - Middle soft-blue card: "Discount on Healthcare Essentials" + PNG image
+ * - Right soft-blue card: "Special Price on Wellness Products" + PNG image
  */
-
 import { Link } from 'react-router-dom';
-import { useCurrency } from '../../context/currencyStore.js';
-import cluster1 from '../../assets/images/products/discount_product_cluster_1.png';
-import cluster2 from '../../assets/images/products/discount_product_cluster_2.png';
-import cluster3 from '../../assets/images/products/discount_product_cluster_3.png';
+import prod1 from '../../assets/images/products/featured_offer_prod_1.png';
+import prod2 from '../../assets/images/products/featured_offer_prod_2.png';
+import prod3 from '../../assets/images/products/featured_offer_prod_3.png';
 
 export default function ExploreDiscountsSection() {
-  const { formatPrice } = useCurrency();
   return (
     <section
-      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5"
-      aria-label="Promotional Discounts on Healthcare Products"
+      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4"
+      aria-label="Explore Exclusive Offers"
     >
-      {/* Section Heading — Exact styling from reference */}
-      <div className="mb-5">
-        <h2 className="text-2xl sm:text-3xl font-extrabold font-[var(--font-heading)] text-gray-900 leading-tight tracking-tight">
-          Explore Up To 25% Discount<br />
-          on Selected Products
-        </h2>
+      {/* Header Row */}
+      <div className="flex items-end sm:items-center justify-between gap-4 mb-4 sm:mb-5">
+        <div>
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#0F294A] font-[var(--font-heading)] leading-tight">
+            Explore Exclusive Offers
+          </h2>
+          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
+            Curated deals and special offers just for you
+          </p>
+        </div>
+
+        <Link
+          to="/offers"
+          className="text-xs sm:text-sm font-bold text-[#0F294A] hover:text-[var(--color-primary)] hover:underline inline-flex items-center gap-1 flex-shrink-0"
+        >
+          <span>View All Offers</span>
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+          </svg>
+        </Link>
       </div>
 
-      {/* Bento Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6">
-        {/* CARD 1 (Left): Large Card (Spans full height of the 2 right cards) */}
-        <div
-          className="bg-[#BAE6FD] rounded-3xl p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden group shadow-xs hover:shadow-md transition-all duration-300 min-h-[300px] md:min-h-[360px]"
-          style={{ backgroundColor: '#BAE6FD' }}
-        >
-          {/* Top Info */}
-          <div className="z-10 max-w-[240px] sm:max-w-[280px]">
-            <span className="inline-block text-[11px] font-bold px-3 py-1 rounded-full bg-white/80 text-sky-900 shadow-2xs mb-3">
-              25% OFF
+      {/* 3-Card Asymmetric Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4">
+        {/* ─── Left Wide Deep-Blue Hero Offer Card ─── */}
+        <div className="md:col-span-2 lg:col-span-6 relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#072B84] via-[#0B3AA4] to-[#1252D4] text-white p-5 sm:p-6 flex flex-col justify-between min-h-[210px] sm:min-h-[225px] group shadow-sm">
+          {/* Subtle decorative dot matrix */}
+          <div
+            className="pointer-events-none absolute right-6 top-4 w-28 h-20 opacity-20"
+            style={{
+              backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.85) 1.5px, transparent 1.5px)',
+              backgroundSize: '12px 12px',
+            }}
+            aria-hidden="true"
+          />
+          {/* Soft pedestal glow behind product cluster */}
+          <div
+            className="pointer-events-none absolute -bottom-10 right-6 w-52 h-28 rounded-full bg-blue-300/25 blur-2xl"
+            aria-hidden="true"
+          />
+
+          <div className="relative z-10 max-w-[60%]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white text-[#0F294A] px-3 py-1 text-[11px] font-bold shadow-xs">
+              <svg className="w-3.5 h-3.5 text-[var(--color-primary)]" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                <path fillRule="evenodd" d="M17.707 9.293a1 1 0 010 1.414l-7 7a1 1 0 01-1.414 0l-7-7A.997.997 0 012 10V5a3 3 0 013-3h5c.256 0 .512.098.707.293l7 7zM5 6a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
+              </svg>
+              <span>Exclusive Offer</span>
             </span>
-            <h3 className="text-xl sm:text-2xl font-bold font-[var(--font-heading)] text-gray-900 leading-snug">
-              BloodFlow Plus
+
+            <h3 className="mt-3 text-xl sm:text-2xl font-extrabold font-[var(--font-heading)] leading-snug">
+              Up to 35% OFF on Selected Healthcare Products
             </h3>
-            <div className="mt-2 flex items-baseline gap-1.5">
-              <span className="text-lg sm:text-xl font-extrabold text-gray-900">
-                {formatPrice(750)}
-              </span>
-              <span className="text-xs text-gray-600 font-medium">
-                Including tax
-              </span>
-            </div>
           </div>
 
-          {/* Bottom Action */}
-          <div className="z-10 mt-6 pt-2">
+          <div className="relative z-10 mt-5">
             <Link
-              to="/medicines?category=cardiac"
-              className="inline-flex items-center justify-center bg-white hover:bg-gray-50 text-gray-900 text-xs sm:text-sm font-bold px-6 py-2.5 rounded-full shadow-xs hover:shadow-md transition-all duration-200"
+              to="/offers"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white hover:bg-blue-50 text-[#0F294A] text-xs font-extrabold px-4 py-2 shadow-sm transition-all active:scale-95"
             >
-              Shop Now
+              <span>Shop Exclusive Offers</span>
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+              </svg>
             </Link>
           </div>
 
-          {/* Product Cluster Imagery — Absolute positioned to right/bottom */}
-          <div className="absolute right-0 bottom-0 w-[55%] sm:w-[58%] max-w-[280px] pointer-events-none select-none transition-transform duration-500 group-hover:scale-105">
+          {/* Product Cluster PNG on Right */}
+          <div className="pointer-events-none absolute right-2 sm:right-4 bottom-0 w-[40%] max-w-[180px] select-none transition-transform duration-500 group-hover:scale-105">
             <img
-              src={cluster1}
-              alt="BloodFlow Plus, Omega Concentrate & Essential Derma Care"
-              className="w-full h-auto object-contain block ml-auto"
+              src={prod1}
+              alt="Selected healthcare products on offer"
+              className="w-full h-auto object-contain block ml-auto drop-shadow-[0_12px_24px_rgba(0,0,0,0.28)]"
               loading="lazy"
             />
           </div>
         </div>
 
-        {/* RIGHT COLUMN: Stack of 2 Horizontal Cards */}
-        <div className="flex flex-col gap-5 lg:gap-6 justify-between">
-          {/* CARD 2 (Top Right): Warm Yellow */}
+        {/* ─── Middle Card: Discount on Healthcare Essentials ─── */}
+        <Link
+          to="/medicines"
+          className="lg:col-span-3 relative overflow-hidden rounded-2xl border border-blue-100 bg-gradient-to-br from-[#F7FAFF] via-[#EFF5FF] to-[#E2EEFF] p-5 flex flex-col justify-between min-h-[210px] sm:min-h-[225px] group hover:border-blue-200 hover:shadow-md transition-all"
+        >
           <div
-            className="bg-[#FEF08A] rounded-3xl p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden group shadow-xs hover:shadow-md transition-all duration-300 min-h-[160px] sm:min-h-[170px]"
-            style={{ backgroundColor: '#FEF08A' }}
-          >
-            <div className="z-10 max-w-[200px] sm:max-w-[240px]">
-              <span className="inline-block text-[11px] font-bold px-3 py-1 rounded-full bg-white/80 text-amber-900 shadow-2xs mb-2">
-                25% OFF
-              </span>
-              <h3 className="text-lg sm:text-xl font-bold font-[var(--font-heading)] text-gray-900 leading-tight">
-                Hand Sanitizer
-              </h3>
-              <div className="mt-1 flex items-baseline gap-1.5">
-                <span className="text-base sm:text-lg font-extrabold text-gray-900">
-                  {formatPrice(220)}
-                </span>
-                <span className="text-xs text-gray-600 font-medium">
-                  Including tax
-                </span>
-              </div>
-            </div>
+            className="pointer-events-none absolute -bottom-8 -right-8 w-36 h-24 rounded-full bg-blue-200/45 blur-xl"
+            aria-hidden="true"
+          />
 
-            <div className="z-10 mt-3">
-              <Link
-                to="/medicines?category=antiseptic"
-                className="inline-flex items-center justify-center bg-white hover:bg-gray-50 text-gray-900 text-xs font-bold px-5 py-2 rounded-full shadow-xs hover:shadow-md transition-all duration-200"
-              >
-                Shop Now
-              </Link>
-            </div>
-
-            {/* Product Image */}
-            <div className="absolute right-3 sm:right-6 bottom-2 w-[38%] max-w-[170px] pointer-events-none select-none transition-transform duration-500 group-hover:scale-105">
-              <img
-                src={cluster2}
-                alt="Hand Sanitizers and Cleansers"
-                className="w-full h-auto object-contain block ml-auto"
-                loading="lazy"
-              />
-            </div>
+          <div className="relative z-10 flex justify-center h-24">
+            <img
+              src={prod2}
+              alt="Healthcare essentials on discount"
+              className="h-full w-auto object-contain drop-shadow-sm group-hover:scale-105 transition-transform duration-300"
+              loading="lazy"
+            />
           </div>
 
-          {/* CARD 3 (Bottom Right): Soft Pink */}
-          <div
-            className="bg-[#FBCFE8] rounded-3xl p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden group shadow-xs hover:shadow-md transition-all duration-300 min-h-[160px] sm:min-h-[170px]"
-            style={{ backgroundColor: '#FBCFE8' }}
-          >
-            <div className="z-10 max-w-[200px] sm:max-w-[240px]">
-              <span className="inline-block text-[11px] font-bold px-3 py-1 rounded-full bg-white/80 text-pink-900 shadow-2xs mb-2">
-                25% OFF
-              </span>
-              <h3 className="text-lg sm:text-xl font-bold font-[var(--font-heading)] text-gray-900 leading-tight">
-                Body Lotion
-              </h3>
-              <div className="mt-1 flex items-baseline gap-1.5">
-                <span className="text-base sm:text-lg font-extrabold text-gray-900">
-                  {formatPrice(290)}
-                </span>
-                <span className="text-xs text-gray-600 font-medium">
-                  Including tax
-                </span>
-              </div>
-            </div>
-
-            <div className="z-10 mt-3">
-              <Link
-                to="/medicines?category=derma"
-                className="inline-flex items-center justify-center bg-white hover:bg-gray-50 text-gray-900 text-xs font-bold px-5 py-2 rounded-full shadow-xs hover:shadow-md transition-all duration-200"
-              >
-                Shop Now
-              </Link>
-            </div>
-
-            {/* Product Image */}
-            <div className="absolute right-3 sm:right-6 bottom-1 w-[44%] max-w-[190px] pointer-events-none select-none transition-transform duration-500 group-hover:scale-105">
-              <img
-                src={cluster3}
-                alt="Body Lotion, Multivitamins and Skin Care Essentials"
-                className="w-full h-auto object-contain block ml-auto"
-                loading="lazy"
-              />
-            </div>
+          <div className="relative z-10 mt-2">
+            <h3 className="text-base sm:text-[17px] font-extrabold text-[#0F294A] font-[var(--font-heading)] leading-snug">
+              Discount on Healthcare Essentials
+            </h3>
+            <p className="text-xs text-gray-500 mt-1">
+              Save more on daily care.
+            </p>
           </div>
-        </div>
+        </Link>
+
+        {/* ─── Right Card: Special Price on Wellness Products ─── */}
+        <Link
+          to="/nutrition"
+          className="lg:col-span-3 relative overflow-hidden rounded-2xl border border-blue-100 bg-gradient-to-br from-[#F7FAFF] via-[#EEF4FF] to-[#E0ECFF] p-5 flex flex-col justify-between min-h-[210px] sm:min-h-[225px] group hover:border-blue-200 hover:shadow-md transition-all"
+        >
+          <div
+            className="pointer-events-none absolute -bottom-8 -right-8 w-36 h-24 rounded-full bg-blue-200/40 blur-xl"
+            aria-hidden="true"
+          />
+
+          <div className="relative z-10 flex justify-center h-24">
+            <img
+              src={prod3}
+              alt="Wellness products at special prices"
+              className="h-full w-auto object-contain drop-shadow-sm group-hover:scale-105 transition-transform duration-300"
+              loading="lazy"
+            />
+          </div>
+
+          <div className="relative z-10 mt-2">
+            <h3 className="text-base sm:text-[17px] font-extrabold text-[#0F294A] font-[var(--font-heading)] leading-snug">
+              Special Price on Wellness Products
+            </h3>
+            <p className="text-xs text-gray-500 mt-1">
+              Stay healthy, save more.
+            </p>
+          </div>
+        </Link>
       </div>
     </section>
   );

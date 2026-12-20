@@ -5,7 +5,9 @@
 import { useState, useEffect, useCallback } from 'react';
 import { AccountContext } from './accountStore.js';
 import { useAuth } from './authStore.js';
-import { canCancelOrder } from '../utils/orderFlow.js';
+import { findDemoVendor } from '../data/prescriptionVendors.js';
+import { canCancelOrder, updateOrderItemReview, updateOrderItemVendorReply } from '../utils/orderFlow.js';
+import { readConfiguredCommissionRate } from '../utils/commerceRules.js';
 
 const ACCOUNT_STORAGE_KEY = 'sanjeevani_account_v1';
 const DEMO_VERIFICATION_MIGRATION_KEY = 'sanjeevani_demo_verification_v1';
@@ -292,11 +294,19 @@ const DEFAULT_ORDERS_BY_ID = new Map(DEFAULT_ACCOUNT_DATA.orders.map((order) => 
 function hydrateSeededOrders(orders = []) {
   return orders.map((order) => {
     const defaults = DEFAULT_ORDERS_BY_ID.get(order.id);
-    if (!defaults) return order;
+    if (!defaults) {
+      const commissionRate = order.commissionRate ?? 10;
+      return {
+        ...order,
+        commissionRate,
+        items: (order.items || []).map((item) => ({ ...item, commissionRate: item.commissionRate ?? commissionRate })),
+      };
+    }
 
     return {
       ...defaults,
       ...order,
+      commissionRate: order.commissionRate ?? defaults.commissionRate ?? 10,
       discount: order.discount ?? defaults.discount,
       recipientName: order.recipientName ?? defaults.recipientName,
       deliveryPhone: order.deliveryPhone ?? defaults.deliveryPhone,
@@ -314,10 +324,11 @@ function hydrateSeededOrders(orders = []) {
       items: order.items?.length
         ? order.items.map((item) => {
             const defaultItem = defaults.items.find((seededItem) => seededItem.id === item.id);
-            if (!defaultItem) return item;
+            if (!defaultItem) return { ...item, commissionRate: item.commissionRate ?? order.commissionRate ?? 10 };
             return {
               ...defaultItem,
               ...item,
+              commissionRate: item.commissionRate ?? defaultItem.commissionRate ?? order.commissionRate ?? defaults.commissionRate ?? 10,
               status: item.status ?? defaultItem.status,
               timeline: item.timeline?.length ? item.timeline : defaultItem.timeline,
             };
@@ -424,7 +435,7 @@ export function AccountProvider({ children }) {
     } catch {
       // Ignore storage parse error
     }
-    return DEFAULT_ACCOUNT_DATA;
+    return { ...DEFAULT_ACCOUNT_DATA, orders: hydrateSeededOrders(DEFAULT_ACCOUNT_DATA.orders) };
   });
 
   useEffect(() => {
@@ -507,8 +518,14 @@ export function AccountProvider({ children }) {
   }, []);
 
   const createOrder = useCallback((order) => {
-    setAccount((previous) => ({ ...previous, orders: [order, ...previous.orders] }));
-    return order;
+    const commissionRate = readConfiguredCommissionRate();
+    const createdOrder = {
+      ...order,
+      commissionRate,
+      items: (order.items || []).map((item) => ({ ...item, commissionRate: item.commissionRate ?? commissionRate })),
+    };
+    setAccount((previous) => ({ ...previous, orders: [createdOrder, ...previous.orders] }));
+    return createdOrder;
   }, []);
 
   const updateOrder = useCallback((orderId, updates) => {
@@ -580,22 +597,28 @@ export function AccountProvider({ children }) {
   }, []);
 
   const submitProductReview = useCallback((orderId, itemId, rating, comment, images = []) => {
+    if (user?.role !== 'customer') return false;
+    const review = { rating, comment, images, date: new Date().toISOString() };
+    const result = updateOrderItemReview(account.orders, orderId, itemId, review);
+    if (!result.updated) return false;
     setAccount((prev) => ({
       ...prev,
-      orders: prev.orders.map((ord) =>
-        ord.id === orderId
-          ? {
-              ...ord,
-              items: ord.items.map((item) =>
-                item.id === itemId
-                  ? { ...item, review: { rating, comment, images, date: 'Just now' } }
-                  : item
-              ),
-            }
-          : ord
-      ),
+      orders: updateOrderItemReview(prev.orders, orderId, itemId, review).orders,
     }));
-  }, []);
+    return true;
+  }, [account.orders, user]);
+
+  const replyToProductReview = useCallback((orderId, itemId, vendorId, reply) => {
+    const authenticatedVendor = user?.role === 'vendor' ? findDemoVendor(user.identifier) : null;
+    if (!authenticatedVendor || authenticatedVendor.id !== vendorId) return false;
+    const result = updateOrderItemVendorReply(account.orders, orderId, itemId, vendorId, reply);
+    if (!result.updated) return false;
+    setAccount((prev) => ({
+      ...prev,
+      orders: updateOrderItemVendorReply(prev.orders, orderId, itemId, vendorId, reply).orders,
+    }));
+    return true;
+  }, [account.orders, user]);
 
   const createRental = useCallback((rental) => {
     const id = `RNT-${new Date().getFullYear()}-${Date.now().toString().slice(-6)}`;
@@ -697,6 +720,7 @@ export function AccountProvider({ children }) {
         removeOrderItem,
         cancelOrder,
         submitProductReview,
+        replyToProductReview,
         createRental,
         updateRental,
         submitRentalReview,

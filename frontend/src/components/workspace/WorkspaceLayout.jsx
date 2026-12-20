@@ -13,6 +13,9 @@ const NAVIGATION = {
       items: [
         { label: 'Products', path: '/vendor/products', icon: 'products' },
         { label: 'Orders', path: '/vendor/orders', icon: 'orders' },
+        { label: 'Delivery schedule requests', path: '/vendor/delivery-requests', icon: 'orders' },
+        { label: 'Returns & Refunds', path: '/vendor/returns', icon: 'payments' },
+        { label: 'Earnings & Payouts', path: '/vendor/earnings', icon: 'payments' },
         { label: 'Prescription review', path: '/vendor/prescriptions', icon: 'verification' },
         { label: 'Rentals', path: '/vendor/rentals', icon: 'rentals' },
         { label: 'Inventory', path: '/vendor/inventory', icon: 'inventory' },
@@ -23,6 +26,8 @@ const NAVIGATION = {
       items: [
         { label: 'Advertising & Promotions', path: '/vendor/promotions', icon: 'promotions' },
         { label: 'Reviews', path: '/vendor/reviews', icon: 'reviews' },
+        { label: 'Messages', path: '/vendor/messages', icon: 'messages' },
+        { label: 'Product Q&A', path: '/vendor/product-questions', icon: 'messages' },
         { label: 'Analytics', path: '/vendor/analytics', icon: 'analytics' },
       ],
     },
@@ -51,6 +56,8 @@ const NAVIGATION = {
         { label: 'Orders', path: '/admin/orders', icon: 'orders' },
         { label: 'Rentals', path: '/admin/rentals', icon: 'rentals' },
         { label: 'Payments', path: '/admin/payments', icon: 'payments' },
+        { label: 'Returns & Refunds', path: '/admin/returns', icon: 'payments' },
+        { label: 'Vendor Payouts', path: '/admin/payouts', icon: 'payments' },
       ],
     },
     {
@@ -58,6 +65,7 @@ const NAVIGATION = {
       items: [
         { label: 'Advertisement Management', path: '/admin/advertisements', icon: 'promotions' },
         { label: 'Reports', path: '/admin/reports', icon: 'reports' },
+        { label: 'Customer Support', path: '/admin/support', icon: 'messages' },
         { label: 'Analytics', path: '/admin/analytics', icon: 'analytics' },
       ],
     },
@@ -97,6 +105,13 @@ function NavIcon({ name, className = 'h-[18px] w-[18px]' }) {
   };
 
   switch (name) {
+    case 'messages':
+      return (
+        <svg {...props}>
+          <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6a7.5 7.5 0 1 1 17-3.5Z" />
+          <path d="M8 11h8M8 14.5h5" />
+        </svg>
+      );
     case 'dashboard':
       return (
         <svg {...props}>

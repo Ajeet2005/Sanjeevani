@@ -2,10 +2,18 @@
  * OrderDetailsPage.jsx — Standalone order details (/orders/:orderId)
  */
 import { useRef, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useAccount } from '../../context/accountStore.js';
 import { usePrescriptions } from '../../context/prescriptionStore.js';
 import { useCurrency } from '../../context/currencyStore.js';
+import { useMessaging } from '../../context/messagingStore.js';
+import { useCommerce } from '../../context/commerceStore.js';
+import { useAuth } from '../../context/authStore.js';
+import { getProductById } from '../../data/productCatalog.js';
+import { getReturnEligibility } from '../../utils/commerceRules.js';
+import { useProductEngagement } from '../../context/productEngagementStore.js';
+import { DELIVERY_TIME_SLOTS, getAvailableDeliveryDates } from '../../utils/engagementStore.js';
+import { copyToClipboard } from '../../utils/clipboard.js';
 import CancelOrderDialog from '../../components/account/CancelOrderDialog.jsx';
 import InvoiceDownloadAction from '../../components/account/InvoiceDownloadAction.jsx';
 import OrderProgressSummary from '../../components/account/OrderProgressSummary.jsx';
@@ -16,6 +24,7 @@ import { downloadOrderDocument } from '../../utils/orderDocuments.js';
 import {
   ORDER_STATUS_BADGES,
   canCancelOrder,
+  canRequestCancellationSupport,
   getOrderContactDetails,
   getOrderDeliveryDate,
   getOrderItemProgress,
@@ -60,9 +69,9 @@ const ORDER_PROGRESS_NOTICES = {
   },
 };
 
-function DetailSection({ title, children, className = '' }) {
+function DetailSection({ title, children, className = '', compact = false }) {
   return (
-    <section className={`rounded-2xl border border-gray-100 bg-white p-4 shadow-xs sm:p-5 ${className}`}>
+    <section className={`rounded-2xl border border-gray-100 bg-white shadow-xs ${compact ? 'p-3 sm:p-4' : 'p-4 sm:p-5'} ${className}`}>
       {title && <h2 className="mb-3 font-[var(--font-heading)] text-sm font-extrabold text-gray-900">{title}</h2>}
       {children}
     </section>
@@ -71,20 +80,52 @@ function DetailSection({ title, children, className = '' }) {
 
 export default function OrderDetailsPage() {
   const { orderId } = useParams();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { account, cancelOrder, updateOrder, removeOrderItem } = useAccount();
   const { prescriptions, markItemRemoved } = usePrescriptions();
   const { formatPrice } = useCurrency();
+  const { createSupportConversation, startVendorConversation } = useMessaging();
+  const { returnRequests, returnWindowDays } = useCommerce();
+  const { deliveryRequests, canScheduleDelivery, requestDeliverySchedule } = useProductEngagement();
+  const { user, isAuthenticated } = useAuth();
   const order = account.orders.find((item) => item.id === orderId);
+  const scheduleEligibility = canScheduleDelivery(order);
+  const latestScheduleRequest = deliveryRequests.find((request) => request.orderId === order?.id);
+  const activeScheduleRequest = deliveryRequests.find((request) => request.orderId === order?.id && ['Requested', 'Approved'].includes(request.status));
+  const scheduleDisplay = activeScheduleRequest || latestScheduleRequest;
+  const availableDeliveryDates = getAvailableDeliveryDates();
   const selectedItem = order?.items.find((item) => item.id === searchParams.get('item')) || order?.items[0];
   const selectedOrder = order && getOrderItemProgress(order, selectedItem);
+  const selectedProduct = selectedItem ? getProductById(selectedItem.id) : null;
+  const selectedVendorId = selectedItem?.vendorId || selectedProduct?.vendorId || order?.vendorId;
+  const selectedVendorName = selectedItem?.vendorName || selectedProduct?.vendorName || order?.vendorName || 'Sanjeevani partner pharmacy';
+  const selectedVendorLocation = selectedItem?.vendorLocation || selectedProduct?.vendorLocation || order?.vendorLocation;
+  const selectedReturnRequest = returnRequests.find((request) => request.orderId === order?.id
+    && request.itemId === selectedItem?.id
+    && request.customerId === String(user?.identifier || '').toLowerCase());
+  const selectedReturnEligibility = getReturnEligibility(order, selectedItem, { product: selectedProduct, priorRequests: returnRequests, returnWindowDays });
   const [activeTab, setActiveTab] = useState('items');
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [documentNotice, setDocumentNotice] = useState('');
+  const [scheduleDate, setScheduleDate] = useState(() => getAvailableDeliveryDates()[0] || '');
+  const [scheduleTimeSlot, setScheduleTimeSlot] = useState(DELIVERY_TIME_SLOTS[0]);
+  const [scheduleNotice, setScheduleNotice] = useState('');
   const [paymentDialogOpen, setPaymentDialogOpen] = useState(false);
   const tabRefs = useRef([]);
   const progressRef = useRef(null);
   const itemTouchStartX = useRef(null);
+
+  const handleCopyReference = async (label, value) => {
+    const copied = await copyToClipboard(value);
+    setDocumentNotice(copied ? `${label} copied to clipboard.` : `Could not copy the ${label.toLowerCase()}.`);
+  };
+
+  const handleScheduleRequest = (event) => {
+    event.preventDefault();
+    const result = requestDeliverySchedule({ orderId: order.id, requestedDate: scheduleDate, timeSlot: scheduleTimeSlot });
+    setScheduleNotice(result.ok ? 'Your preferred delivery time was sent to the vendor for review.' : result.error);
+  };
 
   if (!order) {
     return (
@@ -103,6 +144,7 @@ export default function OrderDetailsPage() {
   const isSelectedItemDelivered = Boolean(selectedItem && getOrderItemStatus(order, selectedItem) === 'Delivered');
   const selectedItemIndex = Math.max(0, order.items.findIndex((item) => item.id === selectedItem?.id));
   const cancellableItems = order.items.filter((item) => canCancelOrder(order, item));
+  const supportRequestItems = order.items.filter((item) => canRequestCancellationSupport(order, item));
   const selectedPrescription = prescriptions.find((record) => record.orderGroupId === order.id && record.productId === selectedItem?.id);
   const orderPrescriptionRecords = prescriptions.filter((record) => record.orderGroupId === order.id && order.items.some((item) => item.id === record.productId));
   const canPayOrder = ['Awaiting Payment', 'Failed', 'Payment Failed'].includes(order.paymentStatus)
@@ -207,6 +249,33 @@ export default function OrderDetailsPage() {
     );
   };
 
+  const handleCancellationSupportRequest = () => {
+    const itemSummary = supportRequestItems.map((item) => `${item.name} (${getOrderItemStatus(order, item)})`).join(', ');
+    const conversationId = createSupportConversation({
+      category: 'Order or delivery',
+      relatedReference: order.id,
+      firstMessage: `I would like help requesting cancellation for ${itemSummary || `order ${order.id}`}. The shipment has already been dispatched, so I understand this request needs support review.`,
+    });
+    if (conversationId) navigate(`/account/support/${encodeURIComponent(conversationId)}`);
+  };
+
+  const handleSellerChat = () => {
+    if (!selectedItem || !selectedVendorId) {
+      setDocumentNotice('Seller chat is not available for this item yet.');
+      return;
+    }
+    const conversationId = startVendorConversation({
+      ...selectedProduct,
+      id: selectedItem.id,
+      name: selectedItem.name,
+      image: selectedItem.image || selectedProduct?.image,
+      vendorId: selectedVendorId,
+      vendorName: selectedVendorName,
+    });
+    if (conversationId) navigate(`/account/messages/${encodeURIComponent(conversationId)}`);
+    else setDocumentNotice('Seller chat is available to signed-in customer accounts.');
+  };
+
   return (
     <div className="space-y-4 sm:space-y-5">
       <Link to="/account/orders" className="inline-flex items-center gap-2 text-xs font-bold text-[var(--color-primary)] hover:underline">
@@ -226,12 +295,13 @@ export default function OrderDetailsPage() {
           <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
           {selectedOrder.status}
         </span>
-        <div className="relative z-10 flex min-h-[190px] flex-wrap items-center justify-between gap-5 px-5 py-5 sm:min-h-[205px] sm:px-8">
+        <div className="relative z-10 flex min-h-[190px] flex-wrap items-center gap-5 px-5 py-5 sm:min-h-[205px] sm:px-8">
           <div className="min-w-0">
             <p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-blue-100">Order details</p>
             <h1 id="order-details-heading" className="mt-1 break-all font-[var(--font-heading)] text-xl font-extrabold text-white sm:text-2xl">
               Order #{order.id}
             </h1>
+            <button type="button" onClick={() => handleCopyReference('Order ID', order.id)} className="mt-1 rounded-md border border-white/40 px-2.5 py-1 text-[10px] font-bold text-white transition hover:bg-white/15">Copy order ID</button>
             <p className="mt-1 text-[11px] text-blue-50 sm:text-xs">
               Placed {order.date} · {order.items.length} {order.items.length === 1 ? 'item' : 'items'}
             </p>
@@ -248,11 +318,6 @@ export default function OrderDetailsPage() {
               </span>
             </div>
           </div>
-          <aside className="relative z-10 min-w-[170px] rounded-xl border border-white/80 bg-white/85 p-3 shadow-sm backdrop-blur-sm">
-            {order.vendorName && <p className="mt-1 max-w-[200px] truncate text-[10px] text-slate-600">{order.vendorName}</p>}
-            {order.groupType && <p className="mt-1 text-[10px] font-semibold text-[#1A56DB]">{order.groupType}</p>}
-            {canPayOrder && <button type="button" onClick={() => setPaymentDialogOpen(true)} className="mt-3 w-full rounded-lg bg-[#5C2D91] px-3 py-2 text-[11px] font-extrabold text-white">{order.paymentStatus === 'Failed' ? 'Retry Khalti' : 'Pay with Khalti'}</button>}
-          </aside>
         </div>
       </section>
 
@@ -347,24 +412,24 @@ export default function OrderDetailsPage() {
           aria-labelledby="order-tab-items"
           hidden={activeTab !== 'items'}
           tabIndex={0}
-          className="grid gap-4 p-4 sm:p-6 lg:grid-cols-[minmax(230px,0.82fr)_minmax(0,1.68fr)]"
+          className="grid gap-3 p-3 sm:p-4 lg:grid-cols-[minmax(230px,0.82fr)_minmax(0,1.68fr)]"
         >
-          <aside className="relative flex min-h-[220px] flex-col overflow-hidden rounded-2xl bg-gradient-to-br from-[#0C2D7F] via-[#1245B8] to-[#1A56DB] p-5 text-white shadow-xs sm:min-h-[250px] sm:p-6">
+          <aside className="relative flex min-h-[170px] flex-col overflow-hidden rounded-2xl bg-gradient-to-br from-[#0C2D7F] via-[#1245B8] to-[#1A56DB] p-3 text-white shadow-xs sm:p-4 lg:row-span-2">
             <span className="absolute -right-10 -top-12 h-36 w-36 rounded-full border border-white/10" aria-hidden="true" />
             <span className="absolute -right-2 top-6 h-24 w-24 rounded-full border border-white/10" aria-hidden="true" />
             <div className="relative z-10 max-w-[250px]">
               <p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-blue-100">Order items</p>
-              <h2 className="mt-1.5 font-[var(--font-heading)] text-xl font-extrabold leading-tight sm:text-2xl">
+              <h2 className="mt-1.5 font-[var(--font-heading)] text-lg font-extrabold leading-tight sm:text-[22px]">
                 Your order, clearly listed
               </h2>
-              <p className="mt-2 text-xs leading-5 text-blue-100 sm:text-[13px]">
+              <p className="mt-2 text-[10px] leading-4 text-blue-100 sm:text-xs">
                 Review each product, quantity, and price together in one place.
               </p>
             </div>
-            <img src={orderItemsDeliveryImg} alt="" aria-hidden="true" className="relative z-10 mt-auto h-28 w-full object-contain sm:h-36" />
+            <img src={orderItemsDeliveryImg} alt="" aria-hidden="true" className="relative z-10 mt-auto h-20 w-full object-contain sm:h-24" />
           </aside>
 
-          <DetailSection title={null}>
+          <DetailSection title={null} compact>
             <div
               role="group"
               aria-roledescription="carousel"
@@ -382,15 +447,15 @@ export default function OrderDetailsPage() {
               className="min-w-0 touch-pan-y"
             >
               <div className="min-w-0">
-                <header className="mb-2 flex min-h-7 items-center justify-between gap-2">
-                  <h2 className="min-w-0 font-[var(--font-heading)] text-[11px] font-extrabold leading-4 text-[#0C2D7F] sm:text-sm">
+                <header className="mb-3 flex min-h-8 items-center justify-between gap-2">
+                  <h2 className="min-w-0 font-[var(--font-heading)] text-[13px] font-extrabold leading-[18px] text-[#0C2D7F] sm:text-sm">
                     Items in Your Order <span className="text-gray-400">· {order.items.length}</span>
                   </h2>
-                  <label className="group relative flex w-[112px] min-w-0 flex-shrink-0 items-center rounded-full border border-blue-100 bg-white text-[8px] font-bold text-[#0C2D7F] shadow-xs focus-within:ring-2 focus-within:ring-blue-100 sm:w-[170px] sm:text-[10px]">
-                    <span className="pointer-events-none absolute inset-y-0 left-2 flex items-center truncate pr-5" aria-hidden="true">
+                  <label className="group relative flex w-[112px] min-w-0 flex-shrink-0 items-center rounded-full border border-blue-100 bg-white text-[9px] font-bold text-[#0C2D7F] shadow-xs focus-within:ring-2 focus-within:ring-blue-100 sm:w-[150px] sm:text-[10px]">
+                    <span className="pointer-events-none absolute inset-y-0 left-2.5 flex items-center truncate pr-5" aria-hidden="true">
                       Order #{order.id}
                     </span>
-                    <svg className="pointer-events-none absolute right-1.5 h-3 w-3 text-[var(--color-primary)]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <svg className="pointer-events-none absolute right-1.5 h-3.5 w-3.5 text-[var(--color-primary)]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="m7 10 5 5 5-5" />
                     </svg>
                     <select
@@ -400,7 +465,7 @@ export default function OrderDetailsPage() {
                         const nextIndex = order.items.findIndex((item) => item.id === event.target.value);
                         handleChangeSelectedItem(nextIndex);
                       }}
-                      className="relative z-10 h-7 w-full cursor-pointer appearance-none rounded-full bg-transparent pl-2 pr-6 text-transparent outline-none focus:text-transparent"
+                      className="relative z-10 h-8 w-full cursor-pointer appearance-none rounded-full bg-transparent pl-2.5 pr-6 text-transparent outline-none focus:text-transparent"
                     >
                       {order.items.map((item, index) => (
                         <option key={item.id} value={item.id} className="text-gray-900">
@@ -411,12 +476,12 @@ export default function OrderDetailsPage() {
                   </label>
                 </header>
 
-                <div className="flex min-h-[70px] min-w-0 items-center gap-2 rounded-xl border border-blue-50 bg-[#F8FAFF] px-2 py-2 sm:gap-3 sm:px-3">
-                  <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg border border-blue-50 bg-white p-1 sm:h-14 sm:w-14">
+                <div className="flex min-h-[76px] min-w-0 items-center gap-2 rounded-xl border border-blue-50 bg-[#F8FAFF] px-2 py-2 sm:gap-3 sm:px-3">
+                  <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg border border-blue-50 bg-white p-1 sm:h-11 sm:w-11">
                     {selectedItem?.image ? (
                       <img src={selectedItem.image} alt="" className="max-h-full max-w-full object-contain" />
                     ) : (
-                      <svg className="h-6 w-6 text-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <svg className="h-5 w-5 text-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z" />
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="m4.5 7.8 7.5 4.4 7.5-4.4M12 12.2V21" />
                       </svg>
@@ -427,50 +492,105 @@ export default function OrderDetailsPage() {
                       <>
                         <Link
                           to={`/product/${selectedItem.id}`}
-                          className="line-clamp-2 text-[10px] font-extrabold leading-[1.35] text-[#10234A] hover:text-[var(--color-primary)] sm:text-xs"
+                          className="line-clamp-2 text-xs font-extrabold leading-snug text-[#10234A] hover:text-[var(--color-primary)] sm:text-sm"
                         >
                           {selectedItem.name}
                         </Link>
-                        <p className="mt-1 text-[8px] text-gray-500 sm:text-[9px]">
-                          Qty {selectedItem.qty} · {formatPrice(selectedItem.price)}
+                        <p className="mt-0.5 text-[9px] text-gray-500 sm:text-[10px]">
+                          {selectedProduct?.unit || selectedItem.unit || 'Product'}{selectedProduct?.categoryLabel ? ` · ${selectedProduct.categoryLabel}` : ''}
                         </p>
+                        <div className="mt-1 flex flex-wrap items-center gap-1">
+                          <span className="rounded-full border border-blue-100 bg-blue-50 px-1.5 py-0.5 text-[8px] font-semibold text-blue-800 sm:text-[9px]">Qty: {selectedItem.qty}</span>
+                          <span className={`rounded-full px-1.5 py-0.5 text-[8px] font-semibold sm:text-[9px] ${order.paymentStatus === 'Paid' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}`}>
+                            {order.paymentStatus || 'Payment status pending'}
+                          </span>
+                          {order.items.length > 1 && (
+                            <span className="text-[8px] font-semibold text-slate-500 sm:text-[9px]">
+                              {selectedItemIndex + 1} out of {order.items.length} items
+                            </span>
+                          )}
+                        </div>
                       </>
                     ) : (
                       <p className="text-[10px] text-gray-500">Product details are unavailable.</p>
                     )}
                   </div>
-                  <span className="flex-shrink-0 whitespace-nowrap pl-1 text-[10px] font-extrabold tabular-nums text-[#0C2D7F] sm:text-sm">
-                    {selectedItem ? formatPrice(selectedItem.price * selectedItem.qty) : '—'}
-                  </span>
+                  <div className="flex flex-shrink-0 flex-col items-center gap-2">
+                    <span className="whitespace-nowrap pl-1 text-[10px] font-extrabold tabular-nums text-[#0C2D7F] sm:text-[13px]">
+                      {selectedItem ? formatPrice(selectedItem.price * selectedItem.qty) : '—'}
+                    </span>
+                    {order.items.length > 1 && (
+                      <div className="flex items-center gap-1.5">
+                        {selectedItemIndex > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => handleChangeSelectedItem(selectedItemIndex - 1)}
+                            aria-label="Previous product"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-blue-100 bg-white text-[#1A56DB] transition hover:bg-blue-50"
+                          >
+                            <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="m15 18-6-6 6-6" />
+                            </svg>
+                          </button>
+                        )}
+                        {selectedItemIndex < order.items.length - 1 && (
+                          <button
+                            type="button"
+                            onClick={() => handleChangeSelectedItem(selectedItemIndex + 1)}
+                            aria-label="Next product"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-blue-100 bg-white text-[#1A56DB] transition hover:bg-blue-50"
+                          >
+                            <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="m9 18 6-6-6-6" />
+                            </svg>
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
 
-                {order.items.length > 1 && (
-                  <div className="mt-1.5 flex items-center justify-center gap-4">
-                    <button
-                      type="button"
-                      disabled={selectedItemIndex === 0}
-                      onClick={() => handleChangeSelectedItem(selectedItemIndex - 1)}
-                      aria-label="Previous product"
-                      className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-blue-100 bg-white text-[var(--color-primary)] transition-colors hover:bg-blue-50 disabled:cursor-not-allowed disabled:text-gray-300 sm:h-7 sm:w-7"
-                    >
+                <section className="mt-3 rounded-xl border border-slate-200 border-l-4 border-l-[#1A56DB] bg-white p-3 sm:p-4" aria-label={`Seller details for ${selectedItem?.name || 'ordered item'}`}>
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="flex min-w-0 flex-1 items-start gap-2">
+                      <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-[#EAF1FF] text-[#1A56DB]" aria-hidden="true">
+                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M3 10.5 12 4l9 6.5v9a.75.75 0 0 1-.75.75h-16.5A.75.75 0 0 1 3 19.5v-9Z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M8 20.25v-6h8v6M7.5 9.75h.01m4.49 0h.01m4.49 0h.01" />
+                        </svg>
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-500">Sold by</p>
+                        <p className="mt-0.5 truncate text-xs font-extrabold text-slate-900 sm:text-sm">{selectedVendorName}</p>
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[9px]">
+                          <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
+                            <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="m5 12 4 4L19 6" />
+                            </svg>
+                            Verified Partner
+                          </span>
+                          {selectedVendorLocation && <span className="text-slate-500">· {selectedVendorLocation}</span>}
+                        </div>
+                        <p className="mt-1.5 text-[9px] text-slate-600 sm:text-[10px]">
+                          <span className="font-semibold text-slate-700">{deliveryDate.label}:</span> {deliveryDate.value}
+                        </p>
+                      </div>
+                    </div>
+                    <button type="button" onClick={handleSellerChat} className="inline-flex min-h-8 flex-shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#1A56DB] px-3 py-1.5 text-[9px] font-bold text-white transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 sm:text-[10px]">
                       <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="m15 18-6-6 6-6" />
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M7.5 19.5 3 21l1.5-4.5a8.25 8.25 0 1 1 3 3Z" />
                       </svg>
+                      Chat with Seller
                     </button>
-                    <span className="text-[9px] font-bold tabular-nums text-gray-500">
-                      {selectedItemIndex + 1} of {order.items.length}
-                    </span>
-                    <button
-                      type="button"
-                      disabled={selectedItemIndex >= order.items.length - 1}
-                      onClick={() => handleChangeSelectedItem(selectedItemIndex + 1)}
-                      aria-label="Next product"
-                      className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-blue-100 bg-white text-[var(--color-primary)] transition-colors hover:bg-blue-50 disabled:cursor-not-allowed disabled:text-gray-300 sm:h-7 sm:w-7"
-                    >
-                      <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="m9 18 6-6-6-6" />
-                      </svg>
-                    </button>
+                  </div>
+                </section>
+
+                {isAuthenticated && user?.role === 'customer' && (selectedReturnEligibility.eligible || selectedReturnRequest) && (order.items.length === 1 || selectedReturnRequest) && (
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-100 bg-blue-50/60 px-3 py-2.5">
+                    {selectedReturnRequest && <p className="text-[9px] leading-4 text-slate-600">Return request: {selectedReturnRequest.status}</p>}
+                    <Link to={`/account/returns?order=${encodeURIComponent(order.id)}&item=${encodeURIComponent(selectedItem.id)}`} className="text-[9px] font-extrabold text-[#1A56DB] hover:underline">
+                      {selectedReturnRequest ? 'Track return' : 'Request a return'}
+                    </Link>
                   </div>
                 )}
 
@@ -478,15 +598,25 @@ export default function OrderDetailsPage() {
             </div>
           </DetailSection>
 
-          {cancellableItems.length > 0 && (
-            <section className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-blue-100 bg-gradient-to-r from-[#F5F8FF] to-white px-4 py-4 sm:px-5 lg:col-start-2" aria-label="Order cancellation">
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-white text-[#1A56DB] shadow-sm" aria-hidden="true">
-                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M12 8v4l2.5 2.5M21 12a9 9 0 11-18 0 9 9 0 0118 0Z" /></svg>
+          {(cancellableItems.length > 0 || supportRequestItems.length > 0) && (
+            <section className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-100 bg-gradient-to-r from-[#F5F8FF] to-white px-3 py-2 lg:col-start-2" aria-label="Order cancellation">
+              <div className="flex min-w-0 flex-1 items-center gap-2">
+                <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-white text-[#1A56DB] shadow-sm" aria-hidden="true">
+                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M12 8v4l2.5 2.5M21 12a9 9 0 11-18 0 9 9 0 0118 0Z" /></svg>
                 </span>
-                <div><h3 className="text-xs font-extrabold text-[#10234A] sm:text-sm">Need to cancel this order?</h3><p className="mt-1 text-[11px] leading-4 text-gray-500">You can request cancellation for items that have not been delivered.</p></div>
+                <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                  <h3 className="text-xs font-extrabold text-[#10234A]">{cancellableItems.length ? 'Need to cancel this order?' : 'Need help with this shipment?'}</h3>
+                  <p className="text-[10px] leading-4 text-gray-500">
+                    {cancellableItems.length
+                      ? 'Only items not yet dispatched are eligible for cancellation.'
+                      : 'Dispatched items are not eligible for direct cancellation.'}
+                  </p>
+                </div>
               </div>
-              <button type="button" onClick={() => setCancelDialogOpen(true)} className="inline-flex min-h-10 items-center justify-center rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-red-700">Cancel Order</button>
+              <div className="flex flex-shrink-0 flex-wrap gap-2">
+                {cancellableItems.length > 0 && <button type="button" onClick={() => setCancelDialogOpen(true)} className="inline-flex min-h-8 items-center justify-center rounded-lg bg-red-600 px-3 py-1.5 text-[10px] font-bold text-white transition hover:bg-red-700">Cancel Order</button>}
+                {supportRequestItems.length > 0 && <button type="button" onClick={handleCancellationSupportRequest} className="inline-flex min-h-8 items-center justify-center rounded-lg border border-[#1A56DB] bg-white px-3 py-1.5 text-[10px] font-bold text-[#1A56DB] transition hover:bg-blue-50">Request cancellation support</button>}
+              </div>
             </section>
           )}
         </div>
@@ -562,6 +692,15 @@ export default function OrderDetailsPage() {
                       {contactDetails.deliveryInstructions || 'No delivery instructions provided'}
                     </dd>
                   </div>
+                  {(order.trackingNumber || order.trackingReference) && (
+                    <div>
+                      <dt className="text-[11px] font-medium text-gray-400">Tracking reference</dt>
+                      <dd className="mt-0.5 flex flex-wrap items-center gap-2 font-bold text-gray-900">
+                        <span>{order.trackingNumber || order.trackingReference}</span>
+                        <button type="button" onClick={() => handleCopyReference('Tracking reference', order.trackingNumber || order.trackingReference)} className="rounded border border-blue-100 px-2 py-1 text-[10px] font-bold text-[#1A56DB] hover:bg-blue-50">Copy</button>
+                      </dd>
+                    </div>
+                  )}
                 </dl>
               </div>
 
@@ -600,6 +739,40 @@ export default function OrderDetailsPage() {
               </div>
             </div>
           </div>
+
+          {isAuthenticated && user?.role === 'customer' && scheduleEligibility.vendor?.supportsDeliveryScheduling && (
+            <section className="rounded-2xl border border-blue-100 bg-[#F7FAFF] p-4 sm:p-5" aria-labelledby="delivery-schedule-heading">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h3 id="delivery-schedule-heading" className="font-[var(--font-heading)] text-sm font-extrabold text-slate-900">Request a delivery date and time</h3>
+                  <p className="mt-1 text-[11px] leading-5 text-slate-600">{scheduleEligibility.vendor.name} supports scheduled delivery. Your preference must be approved before it is added to this order.</p>
+                </div>
+                {scheduleDisplay && <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${scheduleDisplay.status === 'Approved' ? 'bg-emerald-50 text-emerald-700' : scheduleDisplay.status === 'Declined' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-800'}`}>{scheduleDisplay.status}</span>}
+              </div>
+              {scheduleDisplay && (
+                <p className="mt-3 rounded-lg bg-white px-3 py-2 text-xs text-slate-700">
+                  Requested: {scheduleDisplay.requestedDate || scheduleDisplay.date} · {scheduleDisplay.timeSlot}
+                  {scheduleDisplay.reason && <span className="mt-1 block text-slate-500">Vendor note: {scheduleDisplay.reason}</span>}
+                </p>
+              )}
+              {scheduleEligibility.eligible ? (
+                <form onSubmit={handleScheduleRequest} className="mt-3 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+                  <label className="text-[11px] font-bold text-slate-700">Available delivery date
+                    <select required value={scheduleDate} onChange={(event) => setScheduleDate(event.target.value)} className="mt-1.5 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs">
+                      {availableDeliveryDates.map((date) => <option key={date} value={date}>{new Date(`${date}T12:00:00`).toLocaleDateString('en-NP', { weekday: 'short', day: 'numeric', month: 'short' })}</option>)}
+                    </select>
+                  </label>
+                  <label className="text-[11px] font-bold text-slate-700">Available time slot
+                    <select required value={scheduleTimeSlot} onChange={(event) => setScheduleTimeSlot(event.target.value)} className="mt-1.5 min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs">
+                      {DELIVERY_TIME_SLOTS.map((slot) => <option key={slot} value={slot}>{slot}</option>)}
+                    </select>
+                  </label>
+                  <button type="submit" className="min-h-10 rounded-lg bg-[#1A56DB] px-4 text-xs font-bold text-white transition hover:bg-blue-700">Send request</button>
+                </form>
+              ) : !activeScheduleRequest && <p className="mt-3 text-[11px] font-semibold text-slate-500">{scheduleEligibility.reason}</p>}
+              {scheduleNotice && <p role="status" className="mt-3 text-[11px] font-semibold text-blue-800">{scheduleNotice}</p>}
+            </section>
+          )}
 
           <div className="relative flex flex-col gap-4 overflow-hidden rounded-2xl border border-blue-100 bg-gradient-to-r from-[#F4F8FF] via-white to-[#F1F5FF] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
             <svg className="pointer-events-none absolute right-24 top-1/2 hidden h-24 w-24 -translate-y-1/2 text-blue-100/70 sm:block" fill="none" stroke="currentColor" viewBox="0 0 64 64" aria-hidden="true">
@@ -683,12 +856,21 @@ export default function OrderDetailsPage() {
 
               <div className="relative z-10 border-t border-dashed border-blue-300 pt-4 font-mono text-xs">
                 <div className="space-y-3">
-                  <div className="flex justify-between gap-3 text-gray-700">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-gray-700">
                     <span>Payment Method</span>
-                    <span className="font-semibold text-gray-900">
-                      {/khalti|wallet/i.test(order.paymentMethod || '') ? 'Digital Wallet' : order.paymentMethod || 'Not available'}
-                    </span>
+                    <div className="flex flex-wrap items-center justify-end gap-2">
+                      <span className="font-semibold text-gray-900">
+                        {/khalti|wallet/i.test(order.paymentMethod || '') ? 'Digital Wallet' : order.paymentMethod || 'Not available'}
+                      </span>
+                      {canPayOrder && <button type="button" onClick={() => setPaymentDialogOpen(true)} className="rounded-lg bg-[#5C2D91] px-3 py-1.5 font-sans text-[10px] font-extrabold text-white">{['Failed', 'Payment Failed'].includes(order.paymentStatus) ? 'Retry Khalti' : 'Pay with Khalti'}</button>}
+                    </div>
                   </div>
+                  {order.transactionId && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-gray-700">
+                      <span>Transaction reference</span>
+                      <button type="button" onClick={() => handleCopyReference('Transaction reference', order.transactionId)} className="font-semibold text-[#1A56DB] hover:underline">{order.transactionId} · Copy</button>
+                    </div>
+                  )}
                   <div className="flex justify-between gap-3 text-gray-700">
                     <span>Subtotal</span>
                     <span className="font-semibold tabular-nums text-gray-900">{formatPrice(order.subtotal)}</span>

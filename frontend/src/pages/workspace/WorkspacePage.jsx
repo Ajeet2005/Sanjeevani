@@ -4,6 +4,8 @@ import { useAuth } from '../../context/authStore.js';
 import { useCurrency } from '../../context/currencyStore.js';
 import { useAccount } from '../../context/accountStore.js';
 import { getDemoVendor } from '../../data/prescriptionVendors.js';
+import { getWorkspaceVendorOrderSeedRows } from '../../data/vendorOrderSeeds.js';
+import { canReviewOrderItem } from '../../utils/orderFlow.js';
 import vendorWorkspacePhoto from '../../assets/images/auth/vendor-register.jpg';
 import VendorAdvertisingPage from './VendorAdvertisingPage.jsx';
 import AdminAdvertisingPage from './AdminAdvertisingPage.jsx';
@@ -89,13 +91,7 @@ const DEMO_SEED = {
     { id: 'PL-9084', name: 'Sterile gauze dressing, 10 cm', vendor: 'Janakpur Care Supplies', category: 'First aid', price: 95, stock: 0, status: 'Out of stock', sku: 'FAD-1024', brand: 'CareBasics', listed: '08 Dec 2026' },
     { id: 'PL-9077', name: 'ORS sachets, 20.5 g', vendor: 'Biratnagar Wellness Pharmacy', category: 'Everyday care', price: 35, stock: 124, status: 'Active', sku: 'MED-1017', brand: 'Generic', listed: '07 Dec 2026' },
   ],
-  vendorOrders: [
-    { id: 'ORD-2841', name: 'Cetirizine, Vitamin C, ORS (3 items)', customer: 'Maya Shrestha', amount: 1280, date: '14 Dec 2026, 10:42 AM', status: 'Needs fulfilment', paymentMethod: 'Khalti', deliveryArea: 'Lazimpat, Kathmandu' },
-    { id: 'ORD-2838', name: 'Digital thermometer (1 item)', customer: 'Rohan Karki', amount: 420, date: '14 Dec 2026, 9:18 AM', status: 'Preparing', paymentMethod: 'Khalti', deliveryArea: 'Jawalakhel, Lalitpur' },
-    { id: 'ORD-2829', name: 'Vitamin C and ORS (2 items)', customer: 'Anisha Rai', amount: 690, date: '13 Dec 2026, 4:36 PM', status: 'Ready for pickup', paymentMethod: 'Khalti', deliveryArea: 'New Road, Pokhara' },
-    { id: 'ORD-2816', name: 'First-aid supplies (4 items)', customer: 'Suman Gurung', amount: 2150, date: '13 Dec 2026, 11:05 AM', status: 'Completed', paymentMethod: 'Khalti', deliveryArea: 'Suryabinayak, Bhaktapur' },
-    { id: 'ORD-2809', name: 'Everyday care bundle (3 items)', customer: 'Pratiksha K.C.', amount: 860, date: '12 Dec 2026, 2:24 PM', status: 'Preparing', paymentMethod: 'Khalti', deliveryArea: 'Baneshwor, Kathmandu' },
-  ],
+  vendorOrders: getWorkspaceVendorOrderSeedRows(),
   vendorRentals: [
     { id: 'REN-0724', name: 'Foldable wheelchair, 7 days', customer: 'Kiran Thapa', amount: 2450, securityDeposit: 8000, date: '18-25 Dec 2026', status: 'Request received', pickupArea: 'Kupondole, Lalitpur' },
     { id: 'REN-0721', name: 'Oxygen concentrator, 3 days', customer: 'Nima Lama', amount: 5100, securityDeposit: 15000, date: '17-20 Dec 2026', status: 'Confirmed', pickupArea: 'Maharajgunj, Kathmandu' },
@@ -424,7 +420,7 @@ function VendorHeroBanner({ title, subtitle, eyebrow = 'BUSINESS WORKSPACE' }) {
 
 function RecordDetailsCard({ row, type, formatPrice }) {
   const visual = RECORD_VISUALS[type] || RECORD_VISUALS.products;
-  const details = Object.entries(row).filter(([field]) => !['id', 'name', 'status'].includes(field));
+  const details = Object.entries(row).filter(([field]) => !['id', 'name', 'status', 'reviewOrderId', 'reviewItemId'].includes(field));
   const status = String(row.status || 'Unknown');
   const statusTone = /active|verified|completed|settled|replied|delivered|on rent/i.test(status)
     ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/15 dark:bg-emerald-400/10 dark:text-emerald-300 dark:ring-emerald-400/20'
@@ -1155,7 +1151,7 @@ function DashboardTable({ workspace }) {
 function OperationsPage({ workspace, page, config, globalSearch }) {
   const { formatPrice } = useCurrency();
   const { user } = useAuth();
-  const { account, updateOrder } = useAccount();
+  const { account, updateOrder, replyToProductReview } = useAccount();
   const currentVendor = workspace === 'vendor' ? getDemoVendor(user?.identifier) : null;
   const currentVendorId = currentVendor?.id;
   const legacyKey = `demo_v2_${workspace}_${config.dataKey || config.type}`;
@@ -1172,6 +1168,25 @@ function OperationsPage({ workspace, page, config, globalSearch }) {
   const [feedback, setFeedback] = useState('');
 
   const visibleRows = useMemo(() => {
+    if (workspace === 'vendor' && config.type === 'reviews') {
+      const purchasedReviews = (account.orders || []).flatMap((order) => order.items
+        .filter((item) => item.review && canReviewOrderItem(order, item) && (item.vendorId || order.vendorId) === currentVendorId)
+        .map((item) => ({
+          id: `${order.id}-${item.id}`,
+          reviewOrderId: order.id,
+          reviewItemId: item.id,
+          name: item.review.comment,
+          customer: order.recipientName || account.profile?.fullName || 'Customer',
+          product: item.name,
+          orderId: order.id,
+          date: item.review.date || order.date,
+          rating: item.review.rating,
+          reply: item.review.reply || '',
+          status: item.review.reply ? 'Replied' : 'Needs reply',
+        })));
+      const purchasedIds = new Set(purchasedReviews.map((review) => review.id));
+      return [...purchasedReviews, ...rows.filter((row) => !purchasedIds.has(row.id))];
+    }
     if (workspace !== 'vendor' || config.type !== 'orders') return rows;
     const workflowOrders = (account.orders || [])
       .filter((order) => order.vendorId === currentVendorId && order.status !== 'Cancelled')
@@ -1259,8 +1274,14 @@ function OperationsPage({ workspace, page, config, globalSearch }) {
       setFeedback(`${row.name} inventory saved.`);
     } else {
       const reply = String(form.get('reply') || '').trim();
+      if (workspace === 'vendor' && config.type === 'reviews' && row.reviewOrderId) {
+        if (!replyToProductReview(row.reviewOrderId, row.reviewItemId, currentVendorId, reply)) {
+          setFeedback('This review is not available for your store to reply to.');
+          return;
+        }
+      }
       setRows((current) => current.map((item) => (item.id === row.id ? { ...item, reply, status: 'Replied' } : item)));
-      setFeedback('Store reply saved.');
+      setFeedback(config.type === 'reviews' ? 'Store reply saved.' : 'Reply saved.');
     }
     setModal(null);
     window.setTimeout(() => setFeedback(''), 3200);

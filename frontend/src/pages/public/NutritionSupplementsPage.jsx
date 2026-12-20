@@ -7,7 +7,7 @@
  * - Wishlist heart toggle, Nepal Rs pricing, and Add to cart action
  */
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../../context/CartContext.jsx';
 import WishlistHeartButton from '../../components/common/WishlistHeartButton.jsx';
@@ -38,10 +38,6 @@ export default function NutritionSupplementsPage() {
   const [recentlyAddedId, setRecentlyAddedId] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
 
-  // Scroll to top on page mount
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
 
   // Handle add to cart with animated feedback
   const handleAddToCart = (product, e) => {
@@ -670,7 +666,7 @@ export default function NutritionSupplementsPage() {
                     >
                       <div className="mb-1 flex min-h-8 items-center justify-between gap-2">
                         {product.discountPercent > 0 ? (
-                          <span className="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-black text-emerald-700">
+                          <span className="rounded-full bg-[var(--color-primary)] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
                             {product.discountPercent}% OFF
                           </span>
                         ) : <span aria-hidden="true" />}
@@ -722,14 +718,14 @@ export default function NutritionSupplementsPage() {
                         </div>
 
                         {/* Price & Add to Cart Button */}
-                        <div className="mt-2 flex items-center justify-between gap-2 border-t border-gray-100 pt-2">
+                        <div className="mt-2 flex items-center justify-between gap-2 border-t border-gray-200 pt-2 flex-nowrap">
                           <div>
                             <div className="flex items-baseline gap-1.5">
-                              <span className="text-sm sm:text-base font-black text-gray-900 font-[var(--font-heading)]">
+                              <span className="text-xs sm:text-sm font-black text-gray-900 font-[var(--font-heading)] whitespace-nowrap">
                                 Rs. {product.price.toFixed(2)}
                               </span>
                               {product.mrp && product.mrp > product.price && (
-                                <span className="text-[11px] text-gray-400 line-through">
+                                <span className="text-[11px] text-gray-400 line-through whitespace-nowrap">
                                   Rs. {product.mrp.toFixed(2)}
                                 </span>
                               )}
@@ -741,21 +737,16 @@ export default function NutritionSupplementsPage() {
                             type="button"
                             onClick={(e) => handleAddToCart(product, e)}
                             aria-label={`Add ${product.name} to cart`}
-                            className={`w-8 h-8 rounded-xl flex items-center justify-center font-bold text-base transition-all duration-200 active:scale-90 shadow-xs cursor-pointer ${
-                              isJustAdded
-                                ? 'bg-emerald-500 text-white scale-110'
-                                : 'bg-[var(--color-primary-50)] text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white'
-                            }`}
+                            className={`px-2.5 py-1.5 font-extrabold text-[10px] rounded-xl shadow-xs transition-all flex items-center gap-1 active:scale-95 whitespace-nowrap ${isJustAdded ? 'bg-[#1545B3] text-white' : 'bg-[var(--color-primary)] text-white hover:bg-blue-700'}`}
                           >
                             {isJustAdded ? (
-                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                              </svg>
+                              <span aria-hidden="true">✓</span>
                             ) : (
-                              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                              <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13 5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                               </svg>
                             )}
+                            <span>{isJustAdded ? 'Added' : 'Add to Cart'}</span>
                           </button>
                         </div>
                       </div>

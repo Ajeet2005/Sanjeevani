@@ -202,6 +202,14 @@ body.a11y-highlight-links button {
   scrollbar-width: none;
 }
 
+.home-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.home-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* ─── Skeleton Loading Shimmer ─── */
 @keyframes skeleton-shimmer {
   0% { background-position: 200% 0; }
@@ -380,4 +388,32 @@ html.dark .workspace-app textarea::placeholder {
 html.dark .workspace-app [class*="from-blue-50"] {
   --tw-gradient-from: #14243a !important;
   --tw-gradient-to: #101827 !important;
+}
+
+/* Resize and align the FastBots button directly */
+button#chat-widget-push-to-talk {
+  width: 44px !important;   /* Match your Support button's exact width */
+  height: 44px !important;  /* Match your Support button's exact height */
+  bottom: 20px !important;  /* Adjust vertical position in the column */
+  right: 24px !important;   /* Match horizontal center of the column */
+}
+
+/* FastBots launcher sizing & state-aware scaling (managed by BackToTopButton.jsx) */
+html body iframe[src*="fastbots"][data-sanjeevani-fb-state="closed"],
+html body [id*="fastbots"][data-sanjeevani-fb-state="closed"],
+html body [class*="fastbots"][data-sanjeevani-fb-state="closed"] {
+  position: fixed !important;
+  transform-origin: center !important;
+  z-index: 60 !important;
+}
+
+html body iframe[src*="fastbots"][data-sanjeevani-fb-state="open"],
+html body [id*="fastbots"][data-sanjeevani-fb-state="open"],
+html body [class*="fastbots"][data-sanjeevani-fb-state="open"] {
+  position: fixed !important;
+  right: 24px !important;
+  bottom: 24px !important;
+  transform: scale(1) !important;
+  transform-origin: bottom right !important;
+  z-index: 60 !important;
 }

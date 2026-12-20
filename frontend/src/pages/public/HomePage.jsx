@@ -2,9 +2,9 @@
  * HomePage.jsx — Sanjeevani Landing Page
  *
  * Fully refined according to user design feedback:
- * 1.  Hero Banners Carousel (2.5s auto-play, realistic photography)
+ * 1.  Marketplace hero and compact trust strip
  * 2.  Quick Actions (Buy, Rent, Rx Upload, Nearby Pharmacies)
- * 3.  Khalti Payment Partner Banner (Exact girl image + "Get 10% Cashback" + original Khalti logo)
+ * 3.  Khalti Payment Partner Banner (promo code artwork)
  * 4.  Shop by Health Concern (7 large condition cards, scrollable)
  * 5.  Deals You Manifested Are Here! (Clean campaign banner without coupon noise)
  * 6.  Trending Medicines Near You (Isolated white background PNG-style products)
@@ -23,21 +23,19 @@
  * 19. Trust Section ("Say Goodbye to All Your Healthcare Worries With Sanjeevani!")
  */
 
-import HeroBanners from '../../components/common/HeroBanners.jsx';
+import HomeHero from '../../components/common/HomeHero.jsx';
 import ExploreDiscountsSection from '../../components/common/ExploreDiscountsSection.jsx';
-import QuickActions from '../../components/common/QuickActions.jsx';
 import KhaltiPromoBanner from '../../components/common/KhaltiPromoBanner.jsx';
 import ShopByHealthConcern from '../../components/common/ShopByHealthConcern.jsx';
 import FeaturedOffersSection from '../../components/common/FeaturedOffersSection.jsx';
 import DealsManifestedBanner from '../../components/common/DealsManifestedBanner.jsx';
 import NewLaunches from '../../components/common/NewLaunches.jsx';
-import SpotlightProductFeature from '../../components/common/SponsoredFeaturedProductAd.jsx';
+import SpotlightProductFeature from '../../components/common/SpotlightProductFeature.jsx';
 import FreeDeliveryBanner from '../../components/common/FreeDeliveryBanner.jsx';
 import RentEquipmentSection from '../../components/common/RentEquipmentSection.jsx';
 import DealsOfTheDay from '../../components/common/DealsOfTheDay.jsx';
 import FeaturedBrands from '../../components/common/FeaturedBrands.jsx';
-import RentEquipmentPromoBanner from '../../components/common/RentEquipmentPromoBanner.jsx';
-import SpotlightProducts from '../../components/common/SponsoredSpotlightAds.jsx';
+import SpotlightProducts from '../../components/common/SpotlightProducts.jsx';
 import CategoryHealthBanners from '../../components/common/CategoryHealthBanners.jsx';
 import PersonalCareShowcase from '../../components/common/PersonalCareShowcase.jsx';
 import WellnessEssentials from '../../components/common/WellnessEssentials.jsx';
@@ -49,20 +47,28 @@ import HealthArticles from '../../components/common/HealthArticles.jsx';
 import CustomerReviews from '../../components/common/CustomerReviews.jsx';
 import RunAdsPromoBanner from '../../components/common/RunAdsPromoBanner.jsx';
 import TrustSection from '../../components/common/TrustSection.jsx';
+import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
 
 export default function HomePage() {
+  useEffect(() => {
+    document.documentElement.classList.add('home-no-scrollbar');
+    document.body.classList.add('home-no-scrollbar');
+    return () => {
+      document.documentElement.classList.remove('home-no-scrollbar');
+      document.body.classList.remove('home-no-scrollbar');
+    };
+  }, []);
+
   return (
-    <div className="space-y-4 sm:space-y-8 pb-14">
-      {/* 1. Hero Banners Carousel (2s auto-advance, infinite forward loop) */}
-      <HeroBanners />
+    <div className="space-y-4 bg-[#F9F9FF] pb-14 sm:space-y-8">
+      {/* 1. Marketplace hero and trust strip */}
+      <HomeHero />
 
       {/* 2. Explore Up To 25% Discount on Selected Products (Top Discounts Bento Grid) */}
       <ExploreDiscountsSection />
 
-      {/* 3. Core Service Quick Actions */}
-      <QuickActions />
-
-      {/* 4. Official Khalti Payment Partner Promotion (Exact girl image + 10% Cashback) */}
+      {/* 3. Official Khalti Payment Partner Promotion (Exact girl image + 10% Cashback) */}
       <KhaltiPromoBanner />
 
       {/* 5. Shop by Health Concern (6 official squircle category cards) */}
@@ -92,9 +98,6 @@ export default function HomePage() {
       {/* 10. Top Pharmaceutical Brands (Nepali DJPL, Lomus, NPL, etc.) */}
       <FeaturedBrands />
 
-      {/* 11. Medical Equipment on Rent Campaign Banner */}
-      <RentEquipmentPromoBanner />
-
       {/* 12. Ads in the Spotlight (Full cream-yellow section with hanging ceiling lamp & conical light) */}
       <SpotlightProducts />
 
@@ -104,23 +107,33 @@ export default function HomePage() {
       {/* 12.5 Personal & Women's Care Showcase */}
       <PersonalCareShowcase />
 
-      {/* 13. Wellness Essentials of the Week */}
-      <WellnessEssentials />
-
       {/* 13. Sanjeevani Plus Membership Poster (Authentic Asian family photo, purple & gold theme) */}
       <MembershipBanner />
+
+      {/* 13. Wellness Essentials of the Week */}
+      <WellnessEssentials />
 
       {/* 14. How It Works (Buy vs. Rent flows) */}
       <HowItWorks />
 
-      {/* 15. Verified Vendors Discovery */}
-      <VerifiedVendors />
+      <div className="border-y border-[#e3e8f0] bg-[#f8f9fd]">
+        {/* 15. Verified Vendors Discovery */}
+        <VerifiedVendors />
 
-      {/* 16. Prescription Upload Band (Full edge-to-edge monochromatic doctor backdrop) */}
-      <PrescriptionCtaBand />
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" aria-hidden="true">
+          <div className="border-t border-[#e3e8f0]" />
+        </div>
 
-      {/* 17. Health Educational Guides */}
-      <HealthArticles />
+        {/* 16. Prescription Upload Band */}
+        <PrescriptionCtaBand />
+
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" aria-hidden="true">
+          <div className="border-t border-[#e3e8f0]" />
+        </div>
+
+        {/* 17. Health Educational Guides */}
+        <HealthArticles />
+      </div>
 
       {/* 19. Customer Reviews (Continuously gliding marquee, pauses on hover, draggable with mouse) */}
       <CustomerReviews />

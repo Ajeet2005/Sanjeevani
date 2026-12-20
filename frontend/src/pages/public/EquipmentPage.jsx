@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import EquipmentCard from '../../components/common/EquipmentCard.jsx';
 import { RENTAL_EQUIPMENT } from '../../data/equipment.js';
 
@@ -9,7 +9,14 @@ const CATEGORY_OPTIONS = [
 ];
 
 export default function EquipmentPage() {
-  const [query, setQuery] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const query = searchParams.get('q') || '';
+  const setQuery = (value) => {
+    const nextParams = new URLSearchParams(searchParams);
+    if (value.trim()) nextParams.set('q', value);
+    else nextParams.delete('q');
+    setSearchParams(nextParams, { replace: true });
+  };
   const [category, setCategory] = useState('All equipment');
   const [vendor, setVendor] = useState('All vendors');
   const [maxDailyRate, setMaxDailyRate] = useState(500);
@@ -17,6 +24,7 @@ export default function EquipmentPage() {
   const [availability, setAvailability] = useState('Any availability');
   const [sort, setSort] = useState('popular');
   const [filtersOpen, setFiltersOpen] = useState(false);
+
 
   const vendors = useMemo(
     () => [...new Set(RENTAL_EQUIPMENT.map((item) => item.vendor))],

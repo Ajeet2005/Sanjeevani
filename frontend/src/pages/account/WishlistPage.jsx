@@ -6,6 +6,8 @@ import { Link } from 'react-router-dom';
 import { useAccount } from '../../context/accountStore.js';
 import { useCart } from '../../context/CartContext.jsx';
 import { useCurrency } from '../../context/currencyStore.js';
+import ShareLinkMenu from '../../components/common/ShareLinkMenu.jsx';
+import { buildWishlistSharePath } from '../../utils/engagementStore.js';
 import wishlistBannerImg from '../../assets/images/account/wishlist-banner.svg';
 
 export default function WishlistPage() {
@@ -40,7 +42,10 @@ export default function WishlistPage() {
             </p>
           </div>
 
-          <div className="flex-shrink-0">
+          <div className="flex flex-shrink-0 items-center gap-2">
+            {wishlist.length > 0 && (
+              <ShareLinkMenu url={buildWishlistSharePath(wishlist)} title="My Sanjeevani Wishlist" label="Share list" className="hidden sm:block" />
+            )}
             <Link
               to="/medicines"
               className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-primary)] px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-[var(--color-primary-600)] transition-colors"
@@ -54,6 +59,12 @@ export default function WishlistPage() {
           </div>
         </div>
       </section>
+
+      {wishlist.length > 0 && (
+        <div className="-mt-2 flex justify-end">
+          <ShareLinkMenu url={buildWishlistSharePath(wishlist)} title="My Sanjeevani Wishlist" label="Share list" />
+        </div>
+      )}
 
       {wishlist.length === 0 ? (
         <div className="bg-white rounded-2xl border border-dashed border-gray-300 p-10 text-center">

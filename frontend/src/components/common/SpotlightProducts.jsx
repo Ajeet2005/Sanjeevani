@@ -1,9 +1,8 @@
 /*
  * SpotlightProducts.jsx — "In The Spotlight" showcase
  *
- * Contained within standard container (max-w-7xl) with rounded corners
- * for consistent design across the page:
- * - Contained rounded container (rounded-3xl, bg-[#FFF9E6], border-[#FFE8A3])
+ * Full-width spotlight section with square edges:
+ * - Edge-to-edge cream background and ambient light
  * - Hanging ceiling spotlight lamp fixture with glowing amber light rays
  * - Lamp light scatters widely to the left and right like a real bulb
  * - Displays strictly 4 cards per row on desktop (no cut-off 5th card peeking)
@@ -23,7 +22,8 @@ export default function SpotlightProducts() {
     if (!trackRef.current) return 280;
     const card = trackRef.current.querySelector('.spotlight-product-item');
     if (!card) return 280;
-    return card.offsetWidth + 20; // card width + gap
+    const gap = Number.parseFloat(window.getComputedStyle(trackRef.current).columnGap) || 16;
+    return card.offsetWidth + gap;
   };
 
   const handleNext = () => {
@@ -77,9 +77,11 @@ export default function SpotlightProducts() {
   }, []);
 
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6" aria-label="In The Spotlight">
-      {/* Contained Spotlight Card with Rounded Corners */}
-      <div className="bg-[#FFF9E6] border border-[#FFE8A3] rounded-3xl p-6 sm:p-8 relative overflow-hidden shadow-xs hover:shadow-md transition-shadow">
+    <section
+      className="relative left-1/2 w-screen -translate-x-1/2 bg-[#FFF9E6]"
+      aria-label="In The Spotlight"
+    >
+      <div className="relative mx-auto max-w-7xl overflow-hidden border-y border-[#FFE8A3] px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
 
         {/* ─── Ambient Bulb Light Scattering Smoothly Across Left & Right ─── */}
         <div
@@ -122,7 +124,7 @@ export default function SpotlightProducts() {
         {/* Content Container */}
         <div className="relative z-10">
           {/* Header */}
-          <div className="flex items-center gap-2 mb-6">
+          <div className="mb-4 flex items-center gap-2">
             <span className="border border-gray-400 text-gray-600 text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-white shadow-xs">
               Ad
             </span>
@@ -151,15 +153,20 @@ export default function SpotlightProducts() {
               onMouseDown={onMouseDown}
               onMouseMove={onMouseMove}
               onMouseUp={onMouseUp}
-              className="flex gap-4 sm:gap-5 overflow-x-auto no-scrollbar scroll-smooth py-3 select-none cursor-grab active:cursor-grabbing"
+              className="flex gap-3.5 overflow-x-auto no-scrollbar scroll-smooth py-0.5 select-none cursor-grab active:cursor-grabbing sm:gap-4"
               tabIndex={0}
             >
               {MEDICINES.map((prod) => (
                 <div
                   key={prod.id}
-                  className="spotlight-product-item w-full sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-3.75rem)/4)] flex-shrink-0"
+                  className="spotlight-product-item w-full flex-shrink-0 sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-3rem)/4)]"
                 >
-                  <ProductCard product={prod} className="w-full h-full" />
+                  <ProductCard
+                    product={prod}
+                    compact
+                    imageClassName="h-28 rounded-xl p-2"
+                    className="h-full w-full sm:p-3.5"
+                  />
                 </div>
               ))}
             </div>
