@@ -33,9 +33,6 @@ export default function ExploreDiscountsSection() {
           className="text-xs sm:text-sm font-bold text-[#0F294A] hover:text-[var(--color-primary)] hover:underline inline-flex items-center gap-1 flex-shrink-0"
         >
           <span>View All Offers</span>
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-          </svg>
         </Link>
       </div>
 

@@ -134,12 +134,12 @@ export default function SpotlightProducts() {
           </div>
 
           {/* Spotlight Product Cards Slider — Strictly 4 in 1 row on desktop without 5th peeking */}
-          <div className="relative group">
-            {/* Left Navigation Arrow */}
+          <div className="flex items-center gap-3 sm:gap-4">
+            {/* Left Navigation Arrow (outside product card) */}
             <button
               type="button"
               onClick={handlePrev}
-              className="absolute -left-3 sm:-left-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white shadow-xl border border-gray-100 flex items-center justify-center text-gray-700 hover:text-blue-600 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+              className="flex-shrink-0 w-11 h-11 rounded-full bg-white shadow-xl border border-gray-100 flex items-center justify-center text-gray-700 hover:text-blue-600 hover:scale-105 active:scale-95 transition-all cursor-pointer"
               aria-label="Previous products"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -153,7 +153,7 @@ export default function SpotlightProducts() {
               onMouseDown={onMouseDown}
               onMouseMove={onMouseMove}
               onMouseUp={onMouseUp}
-              className="flex gap-3.5 overflow-x-auto no-scrollbar scroll-smooth py-0.5 select-none cursor-grab active:cursor-grabbing sm:gap-4"
+              className="flex-1 flex gap-3.5 overflow-x-auto no-scrollbar scroll-smooth py-0.5 select-none cursor-grab active:cursor-grabbing sm:gap-4"
               tabIndex={0}
             >
               {MEDICINES.map((prod) => (
@@ -171,11 +171,11 @@ export default function SpotlightProducts() {
               ))}
             </div>
 
-            {/* Right Navigation Arrow */}
+            {/* Right Navigation Arrow (outside product card) */}
             <button
               type="button"
               onClick={handleNext}
-              className="absolute -right-3 sm:-right-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white shadow-xl border border-gray-100 flex items-center justify-center text-gray-700 hover:text-blue-600 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+              className="flex-shrink-0 w-11 h-11 rounded-full bg-white shadow-xl border border-gray-100 flex items-center justify-center text-gray-700 hover:text-blue-600 hover:scale-105 active:scale-95 transition-all cursor-pointer"
               aria-label="Next products"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -64,6 +64,54 @@ const FEATURED_OFFER_PRODUCTS = [
     image: 'https://images.unsplash.com/photo-1615461066841-6116e61058f4?w=480&auto=format&fit=crop&q=80',
     fallbackImage: prod4,
   },
+  {
+    id: 'featured-dolo-650',
+    name: 'Dolo 650mg Paracetamol Tablets (15s)',
+    brand: 'Micro Labs',
+    discountPercent: 20,
+    rating: 4.8,
+    reviewsCount: 420,
+    price: 45,
+    mrp: 60,
+    image: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=480&auto=format&fit=crop&q=80',
+    fallbackImage: prod1,
+  },
+  {
+    id: 'featured-vitamin-c',
+    name: 'Vitamin C 500mg Effervescent Tablets (20s)',
+    brand: 'HealthKart',
+    discountPercent: 22,
+    rating: 4.7,
+    reviewsCount: 186,
+    price: 320,
+    mrp: 410,
+    image: 'https://images.unsplash.com/photo-1550572017-edd951aa8f72?w=480&auto=format&fit=crop&q=80',
+    fallbackImage: prod2,
+  },
+  {
+    id: 'featured-bandage-roll',
+    name: 'Elastic Crepe Bandage 6 inch (2 pack)',
+    brand: 'Sanjeevani Care',
+    discountPercent: 15,
+    rating: 4.6,
+    reviewsCount: 74,
+    price: 260,
+    mrp: 305,
+    image: 'https://images.unsplash.com/photo-1603398938378-e54eab446dde?w=480&auto=format&fit=crop&q=80',
+    fallbackImage: prod3,
+  },
+  {
+    id: 'featured-glucometer-kit',
+    name: 'Dr. Morepen Gluco One BG-03 Glucometer Kit',
+    brand: 'Dr. Morepen',
+    discountPercent: 28,
+    rating: 4.9,
+    reviewsCount: 256,
+    price: 999,
+    mrp: 1390,
+    image: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=480&auto=format&fit=crop&q=80',
+    fallbackImage: prod4,
+  },
 ];
 
 export default function FeaturedOffersSection() {
@@ -108,9 +156,6 @@ export default function FeaturedOffersSection() {
           className="text-xs sm:text-sm font-bold text-[var(--color-primary)] hover:underline inline-flex items-center gap-1 flex-shrink-0"
         >
           <span>View All</span>
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-          </svg>
         </Link>
       </div>
 
@@ -173,13 +218,25 @@ export default function FeaturedOffersSection() {
                 <button
                   type="button"
                   onClick={() => handleAdd(product)}
-                  className={`px-3 py-1.5 text-[11px] font-bold rounded-lg shadow-xs transition-all active:scale-95 whitespace-nowrap cursor-pointer ${
+                  className={`px-3 py-1.5 text-[11px] font-bold rounded-lg shadow-xs transition-all active:scale-95 whitespace-nowrap cursor-pointer flex items-center gap-1 ${
                     isAdded
                       ? 'bg-[#1545B3] text-white'
                       : 'bg-[var(--color-primary)] hover:bg-[#1548BE] text-white'
                   }`}
                 >
-                  {isAdded ? '✓ Added' : 'Add to Cart'}
+                  {isAdded ? (
+                    <>
+                      <span aria-hidden="true">✓</span>
+                      <span>Added</span>
+                    </>
+                  ) : (
+                    <>
+                      <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13 5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                      </svg>
+                      <span>Add to Cart</span>
+                    </>
+                  )}
                 </button>
               </div>
             </div>

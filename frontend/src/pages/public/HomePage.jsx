@@ -28,7 +28,6 @@ import ExploreDiscountsSection from '../../components/common/ExploreDiscountsSec
 import KhaltiPromoBanner from '../../components/common/KhaltiPromoBanner.jsx';
 import ShopByHealthConcern from '../../components/common/ShopByHealthConcern.jsx';
 import FeaturedOffersSection from '../../components/common/FeaturedOffersSection.jsx';
-import DealsManifestedBanner from '../../components/common/DealsManifestedBanner.jsx';
 import NewLaunches from '../../components/common/NewLaunches.jsx';
 import SpotlightProductFeature from '../../components/common/SpotlightProductFeature.jsx';
 import FreeDeliveryBanner from '../../components/common/FreeDeliveryBanner.jsx';
@@ -47,7 +46,6 @@ import HealthArticles from '../../components/common/HealthArticles.jsx';
 import CustomerReviews from '../../components/common/CustomerReviews.jsx';
 import RunAdsPromoBanner from '../../components/common/RunAdsPromoBanner.jsx';
 import TrustSection from '../../components/common/TrustSection.jsx';
-import { Link } from 'react-router-dom';
 import { useEffect } from 'react';
 
 export default function HomePage() {
@@ -76,9 +74,6 @@ export default function HomePage() {
 
       {/* 6. Featured Offers (4 Cards: 30%, 25%, 20%, 15% OFF) */}
       <FeaturedOffersSection />
-
-      {/* 7. Deals You Manifested Are Here! Banner */}
-      <DealsManifestedBanner />
 
       {/* 8. Trending Medicines Near You (2 Rows x 4 Columns Grid) */}
       <NewLaunches title="Trending Medicines Near You" />

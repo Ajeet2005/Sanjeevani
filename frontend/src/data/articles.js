@@ -44,18 +44,30 @@ export const TESTIMONIALS = [
     id: 't-1',
     name: 'Aarav Shrestha',
     location: 'Kathmandu',
-    review: "Uploaded my father's monthly prescription in the morning and received sealed medicines from a nearby pharmacy within three hours.",
+    review: "Uploaded my father's monthly prescription in the morning and received sealed medicines from a nearby pharmacy within three hours. The whole process felt safe, simple, and reliable for our family. I would recommend it to anyone managing regular medicines.",
   },
   {
     id: 't-2',
     name: 'Priya Adhikari',
     location: 'Lalitpur',
-    review: 'Renting an electric hospital bed for two months was seamless. Clean equipment, transparent deposit, and punctual pickup.',
+    review: 'Renting an electric hospital bed for two months was seamless from start to finish. Clean equipment, transparent deposit, and punctual pickup made the experience stress free for us. The support team checked in regularly to ensure everything worked well.',
   },
   {
     id: 't-3',
     name: 'Rohan Maharjan',
     location: 'Pokhara',
-    review: 'Genuine supplements and great Khalti cashback offers. Having verified pharmacies in one place saves so much time.',
+    review: 'Genuine supplements and great Khalti cashback offers make every order worthwhile. Having verified pharmacies in one place saves so much time and gives real peace of mind. I no longer worry about fake or expired products.',
+  },
+  {
+    id: 't-4',
+    name: 'Sita Karki',
+    location: 'Bhaktapur',
+    review: 'The rental process for a wheelchair was clear and well guided from booking to delivery. The deposit was refunded without any hassle after return, which built strong trust in the service. It made recovery at home much easier for my mother.',
+  },
+  {
+    id: 't-5',
+    name: 'Bibek Adhikari',
+    location: 'Lalitpur',
+    review: 'Fast delivery and authentic packaging every single time I order. Customer support helped me choose the right size for my BP monitor and answered all my questions patiently. I feel confident ordering all my health essentials here.',
   },
 ];

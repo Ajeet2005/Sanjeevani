@@ -30,9 +30,6 @@ export default function VerifiedVendors() {
           className="flex flex-shrink-0 items-center gap-1 text-xs font-bold text-[var(--color-primary)] hover:underline"
         >
           <span>View All Vendors</span>
-          <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-          </svg>
         </Link>
       </div>
 
@@ -61,7 +58,7 @@ export default function VerifiedVendors() {
             <div className="flex min-h-[126px] flex-col p-3 sm:p-3.5">
               <div className="mb-2 flex items-center justify-between gap-2">
                 <span className="rounded-full border border-blue-100 bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-[var(--color-primary)]">
-                  ✓ {vendor.badge}
+                  ✓ Verified Vendor
                 </span>
                 <span className="flex flex-shrink-0 items-center gap-1 text-[11px] font-bold text-gray-700">
                   <span className="text-amber-500">★</span> {vendor.rating}
@@ -82,8 +79,7 @@ export default function VerifiedVendors() {
                 to="/vendors"
                 className="mt-auto flex items-center justify-between border-t border-gray-100 pt-2.5 text-[11px] font-bold text-[var(--color-primary)] hover:underline"
               >
-                View Store →
-                <span className="text-[10px] font-medium text-gray-400">{vendor.distance}</span>
+                View Store
               </Link>
             </div>
           </article>

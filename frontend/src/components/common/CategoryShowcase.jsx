@@ -93,8 +93,30 @@ export default function CategoryShowcase({
 
   const filteredItems = useMemo(() => {
     const activeFilter = filters.find((f) => f.id === activeFilterId);
-    if (!activeFilter || !activeFilter.predicate) return items;
-    return items.filter(activeFilter.predicate);
+    const base =
+      activeFilter && activeFilter.predicate
+        ? items.filter(activeFilter.predicate)
+        : [...items];
+    const result = [...base];
+    let i = result.length;
+    while (result.length < 7) {
+      result.push({
+        id: `dummy-${i}`,
+        name: 'Dummy Healthcare Product',
+        brand: 'Sanjeevani',
+        category: 'wellness',
+        price: 499,
+        mrp: 599,
+        discountPercent: 10,
+        unit: 'Pack of 1',
+        rating: 4.5,
+        reviewsCount: 50,
+        image:
+          'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&auto=format&fit=crop&q=80',
+      });
+      i += 1;
+    }
+    return result.slice(0, 7);
   }, [items, filters, activeFilterId]);
 
   const updateScrollState = () => {
@@ -148,44 +170,9 @@ export default function CategoryShowcase({
               className={`text-xs font-bold hover:underline inline-flex items-center gap-1 ${styles.seeAllText}`}
             >
               <span>See all</span>
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-              </svg>
             </Link>
 
-            {/* Inline top-right carousel controls */}
-            <div className="hidden sm:flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => scrollByPage(-1)}
-                disabled={!canScrollLeft}
-                aria-label={`Scroll ${categoryTitle} left`}
-                className={`w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center transition-all ${
-                  canScrollLeft
-                    ? 'bg-white text-gray-700 hover:border-gray-300 hover:shadow-xs cursor-pointer'
-                    : 'bg-white/60 text-gray-300 cursor-default'
-                }`}
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M15 19l-7-7 7-7" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollByPage(1)}
-                disabled={!canScrollRight}
-                aria-label={`Scroll ${categoryTitle} right`}
-                className={`w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center transition-all ${
-                  canScrollRight
-                    ? 'bg-white text-gray-700 hover:border-gray-300 hover:shadow-xs cursor-pointer'
-                    : 'bg-white/60 text-gray-300 cursor-default'
-                }`}
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
-            </div>
+
           </div>
         </div>
 
@@ -211,10 +198,10 @@ export default function CategoryShowcase({
           </div>
         )}
 
-        <div className="flex flex-col lg:flex-row gap-4 items-stretch">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
           {/* ─── Left Pastel Category Feature Panel ─── */}
           <div
-            className={`${styles.panelBg} relative flex min-h-[340px] flex-shrink-0 flex-col overflow-hidden rounded-2xl lg:min-h-[360px] lg:w-[288px] xl:w-[300px] ${
+            className={`${styles.panelBg} relative flex min-h-[340px] flex-col overflow-hidden rounded-2xl lg:min-h-[360px] ${
               image && !imageFailed ? '' : 'p-4 sm:p-5'
             }`}
           >
@@ -259,23 +246,19 @@ export default function CategoryShowcase({
             )}
           </div>
 
-          {/* ─── Right Strictly 3-Card Row Carousel ─── */}
-          <div className="flex-1 min-w-0 flex">
-            <div
-              ref={scrollRef}
-              onScroll={updateScrollState}
-              className="flex gap-4 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory w-full pb-0.5 pt-0.5 items-stretch"
-            >
-              {filteredItems.map((item, idx) => (
-                <div
-                  key={item.id || idx}
-                  className="h-full w-full flex-shrink-0 snap-start sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2rem)/3)]"
-                >
-                  {renderItem(item)}
-                </div>
-              ))}
+          {/* ─── Top 3 Products ─── */}
+          {filteredItems.slice(0, 3).map((item, idx) => (
+            <div key={item.id || idx} className="h-full">
+              {renderItem(item)}
             </div>
-          </div>
+          ))}
+
+          {/* ─── Bottom 4 Products ─── */}
+          {filteredItems.slice(3, 7).map((item, idx) => (
+            <div key={item.id || idx} className="h-full">
+              {renderItem(item)}
+            </div>
+          ))}
         </div>
       </div>
     </section>
