@@ -81,7 +81,7 @@ export default function SpotlightProducts() {
       className="relative left-1/2 w-screen -translate-x-1/2 bg-[#FFF9E6]"
       aria-label="In The Spotlight"
     >
-      <div className="relative mx-auto max-w-[1200px] overflow-hidden border-y border-[#FFE8A3] px-24 py-5 sm:px-24 sm:py-6 lg:px-24">
+      <div className="relative mx-auto max-w-full overflow-hidden border-y border-[#FFE8A3] px-20 py-5 sm:px-20 sm:py-6 lg:px-20">
 
         {/* ─── Ambient Bulb Light Scattering Smoothly Across Left & Right ─── */}
         <div
@@ -153,13 +153,13 @@ export default function SpotlightProducts() {
               onMouseDown={onMouseDown}
               onMouseMove={onMouseMove}
               onMouseUp={onMouseUp}
-              className="flex-1 flex gap-4 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory py-0.5 select-none cursor-grab active:cursor-grabbing items-stretch"
+              className="flex-1 flex gap-4 overflow-x-auto no-scrollbar scroll-smooth py-0.5 select-none cursor-grab active:cursor-grabbing items-stretch"
               tabIndex={0}
             >
               {MEDICINES.map((prod) => (
                 <div
                   key={prod.id}
-                  className="spotlight-product-item h-full w-full flex-shrink-0 snap-start sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-4rem)/5)]"
+                  className="spotlight-product-item h-full w-full flex-shrink-0 sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-4rem)/5)]"
                 >
                   <ProductCard
                     product={prod}
