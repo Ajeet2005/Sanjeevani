@@ -28,6 +28,7 @@ import ExploreDiscountsSection from '../../components/common/ExploreDiscountsSec
 import KhaltiPromoBanner from '../../components/common/KhaltiPromoBanner.jsx';
 import ShopByHealthConcern from '../../components/common/ShopByHealthConcern.jsx';
 import FeaturedOffersSection from '../../components/common/FeaturedOffersSection.jsx';
+import SponsoredSpotlightAds from '../../components/common/SponsoredSpotlightAds.jsx';
 import NewLaunches from '../../components/common/NewLaunches.jsx';
 import SpotlightProductFeature from '../../components/common/SpotlightProductFeature.jsx';
 import FreeDeliveryBanner from '../../components/common/FreeDeliveryBanner.jsx';
@@ -39,7 +40,6 @@ import CategoryHealthBanners from '../../components/common/CategoryHealthBanners
 import PersonalCareShowcase from '../../components/common/PersonalCareShowcase.jsx';
 import WellnessEssentials from '../../components/common/WellnessEssentials.jsx';
 import MembershipBanner from '../../components/common/MembershipBanner.jsx';
-import HowItWorks from '../../components/common/HowItWorks.jsx';
 import VerifiedVendors from '../../components/common/VerifiedVendors.jsx';
 import PrescriptionCtaBand from '../../components/common/PrescriptionCtaBand.jsx';
 import HealthArticles from '../../components/common/HealthArticles.jsx';
@@ -72,8 +72,11 @@ export default function HomePage() {
       {/* 5. Shop by Health Concern (6 official squircle category cards) */}
       <ShopByHealthConcern />
 
-      {/* 6. Featured Offers (4 Cards: 30%, 25%, 20%, 15% OFF) */}
+      {/* 6. Featured Offers (8 Cards) */}
       <FeaturedOffersSection />
+
+      {/* 6.5 Sponsored Ads between Featured Offers and Trending Medicines */}
+      <SponsoredSpotlightAds />
 
       {/* 8. Trending Medicines Near You (2 Rows x 4 Columns Grid) */}
       <NewLaunches title="Trending Medicines Near You" />
@@ -107,9 +110,6 @@ export default function HomePage() {
 
       {/* 13. Wellness Essentials of the Week */}
       <WellnessEssentials />
-
-      {/* 14. How It Works (Buy vs. Rent flows) */}
-      <HowItWorks />
 
       <div className="border-y border-[#e3e8f0] bg-[#f8f9fd]">
         {/* 15. Verified Vendors Discovery */}

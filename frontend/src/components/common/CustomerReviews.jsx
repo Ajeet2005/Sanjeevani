@@ -1,7 +1,7 @@
 /*
  * CustomerReviews.jsx — Customer testimonials carousel
  */
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import SanjeevaniLogo from './SanjeevaniLogo.jsx';
 import { TESTIMONIALS } from '../../data/articles.js';
 
@@ -60,14 +60,14 @@ export default function CustomerReviews() {
   const [paused, setPaused] = useState(false);
   const touchStartX = useRef(0);
 
-  const goPrev = () => setActive((a) => (a - 1 + count) % count);
-  const goNext = () => setActive((a) => (a + 1) % count);
+  const goPrev = useCallback(() => setActive((a) => (a - 1 + count) % count), [count]);
+  const goNext = useCallback(() => setActive((a) => (a + 1) % count), [count]);
 
   useEffect(() => {
     if (paused) return undefined;
     const id = window.setInterval(goNext, 4500);
     return () => window.clearInterval(id);
-  }, [paused, count]);
+  }, [paused, count, goNext]);
 
   const handleTouchStart = (e) => {
     touchStartX.current = e.touches[0].clientX;
