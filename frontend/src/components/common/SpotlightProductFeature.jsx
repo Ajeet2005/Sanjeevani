@@ -63,7 +63,7 @@ export default function SpotlightProductFeature() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-14 items-center">
           {/* LEFT COLUMN: Product Image with Rounded Corners */}
           <div className="relative flex items-center justify-center">
-            <div className="w-full max-w-[420px] aspect-square rounded-2xl sm:rounded-3xl overflow-hidden bg-[#FBF6F0] flex items-center justify-center p-2 sm:p-4 shadow-2xs border border-amber-50">
+            <div className="w-full max-w-[420px] aspect-square rounded-2xl sm:rounded-3xl overflow-hidden bg-[#FBF6F0] flex items-center justify-center p-2 sm:p-4 shadow-2xs">
               <img
                 src={bottleImg}
                 alt="Extra Strength Pain Relief Tablets — Hand holding bottle"
