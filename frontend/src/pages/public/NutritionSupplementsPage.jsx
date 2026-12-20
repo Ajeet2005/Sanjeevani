@@ -442,56 +442,6 @@ export default function NutritionSupplementsPage() {
         )}
       </div>
 
-      {/* 5. TAGS Block */}
-      <div className="border-t border-slate-100 pt-3.5 pb-2">
-        <h5 className="text-[11.5px] font-black uppercase tracking-[0.12em] text-slate-400 mb-2.5">
-          Tags
-        </h5>
-        <div className="flex flex-wrap gap-1.5">
-          {NUTRITION_TAGS.map((tag) => {
-            const isActive = selectedTag === tag;
-            return (
-              <button
-                key={tag}
-                type="button"
-                onClick={() => toggleTag(tag)}
-                className={`text-[11.5px] px-3 py-1 rounded-full border transition-all cursor-pointer ${
-                  isActive
-                    ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)] font-bold shadow-xs'
-                    : 'bg-blue-50/50 text-[var(--color-primary)] border-blue-200 hover:bg-blue-100 hover:border-blue-300 font-medium'
-                }`}
-              >
-                {tag}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* 6. RECENTLY VIEWED PRODUCTS Block */}
-      <div className="border-t border-slate-100 pt-3.5">
-        <h5 className="text-[11.5px] font-black uppercase tracking-[0.12em] text-slate-400 mb-2.5">
-          Recently viewed products
-        </h5>
-        <div className="flex items-center gap-3 p-2.5 bg-slate-50/80 rounded-2xl border border-slate-100 hover:border-slate-200 transition-colors">
-          <img
-            src="https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=100&auto=format&fit=crop&q=80"
-            alt="Centrum Adult Daily Multivitamin"
-            className="w-12 h-12 object-contain rounded-xl bg-white p-1 border border-slate-100 flex-shrink-0"
-          />
-          <div className="flex-1 min-w-0">
-            <h6 className="text-xs font-bold text-slate-900 truncate">
-              Centrum Adult Daily Multivitamin
-            </h6>
-            <div className="flex items-center justify-between mt-1">
-              <span className="text-xs font-black text-slate-900">Rs. 720.00</span>
-              <span className="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded">
-                In Stock
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   );
 

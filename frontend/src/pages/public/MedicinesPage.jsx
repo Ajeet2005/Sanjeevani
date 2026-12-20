@@ -446,64 +446,6 @@ export default function MedicinesPage() {
         )}
       </div>
 
-      {/* 5. TAGS Block */}
-      <div className="border-t border-slate-100 pt-3.5 pb-2">
-        <h5 className="text-[11.5px] font-black uppercase tracking-[0.12em] text-slate-400 mb-2.5">
-          Tags
-        </h5>
-        <div className="flex flex-wrap gap-1.5">
-          {MEDICINE_TAGS.map((tag) => {
-            const isActive = selectedTag === tag;
-            return (
-              <button
-                key={tag}
-                type="button"
-                onClick={() => toggleTag(tag)}
-                className={`text-[11.5px] px-3 py-1 rounded-full border transition-all cursor-pointer ${
-                  isActive
-                    ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)] font-bold shadow-xs'
-                    : 'bg-blue-50/50 text-[var(--color-primary)] border-blue-200 hover:bg-blue-100 hover:border-blue-300 font-medium'
-                }`}
-              >
-                {tag}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* 6. RECENTLY VIEWED PRODUCTS Block */}
-      <div className="border-t border-slate-100 pt-3.5">
-        <h5 className="text-[11.5px] font-black uppercase tracking-[0.12em] text-slate-400 mb-2.5">
-          Recently viewed products
-        </h5>
-        <div className="flex items-center gap-3 p-2.5 bg-slate-50/80 rounded-2xl border border-slate-100 hover:border-slate-200 transition-colors">
-          <img
-            src="https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=100&auto=format&fit=crop&q=80"
-            alt="Metformin Hydrochloride 500mg"
-            className="w-12 h-12 object-contain rounded-xl bg-white p-1 border border-slate-100 flex-shrink-0"
-          />
-          <div className="flex-1 min-w-0">
-            <h6 className="text-xs font-bold text-slate-900 truncate">
-              Metformin HCl 500mg
-            </h6>
-            <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px]">
-              <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-1.5 py-0.5 font-bold text-amber-600">
-                <span>★</span>
-                <span className="text-slate-800">{recentlyViewedMedicine?.rating}</span>
-                <span className="font-normal text-slate-400">({recentlyViewedMedicine?.reviewsCount})</span>
-              </span>
-              {recentlyViewedMedicine?.requiresPrescription && (
-                <span className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-100 px-1.5 py-0.5 font-bold text-amber-900">
-                  <span>℞</span>
-                  <span>Rx Only</span>
-                </span>
-              )}
-            </div>
-            <span className="mt-1 block text-xs font-black text-slate-900">Rs. 180.00</span>
-          </div>
-        </div>
-      </div>
     </div>
   );
 
