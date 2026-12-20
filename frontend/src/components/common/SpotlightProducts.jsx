@@ -81,7 +81,7 @@ export default function SpotlightProducts() {
       className="relative left-1/2 w-screen -translate-x-1/2 bg-[#FFF9E6]"
       aria-label="In The Spotlight"
     >
-      <div className="relative mx-auto max-w-7xl overflow-hidden border-y border-[#FFE8A3] px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
+      <div className="relative mx-auto max-w-[90rem] overflow-hidden border-y border-[#FFE8A3] px-2 py-5 sm:px-3 sm:py-6 lg:px-4">
 
         {/* ─── Ambient Bulb Light Scattering Smoothly Across Left & Right ─── */}
         <div
