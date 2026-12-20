@@ -1,8 +1,8 @@
 /*
- * SpotlightProductFeature.jsx — Single Featured Product Spotlight Ad
+ * SpotlightProductFeature.jsx — Big Featured Product Spotlight Ad
  *
- * Shows one promoted product at a time. Use the previous/next buttons to
- * switch to another promoted product.
+ * Shows one promoted product at a time with full details (rating, bullets,
+ * size selector, add to cart). Use previous/next buttons to switch products.
  */
 
 import { useState } from 'react';
@@ -16,28 +16,39 @@ export default function SpotlightProductFeature() {
   const { addToCart } = useCart();
   const { formatPrice } = useCurrency();
   const [index, setIndex] = useState(0);
+  const [selectedSize, setSelectedSize] = useState('100');
   const [added, setAdded] = useState(false);
 
   const product = AD_PRODUCTS[index];
 
+  const sizePrices = {
+    '50': product.price,
+    '100': product.price + 150,
+    '200': product.price + 380,
+  };
+
+  const currentPrice = sizePrices[selectedSize] || product.price;
+
   const goPrev = () => {
     setIndex((prev) => (prev - 1 + AD_PRODUCTS.length) % AD_PRODUCTS.length);
+    setSelectedSize('100');
     setAdded(false);
   };
 
   const goNext = () => {
     setIndex((prev) => (prev + 1) % AD_PRODUCTS.length);
+    setSelectedSize('100');
     setAdded(false);
   };
 
   const handleAddToCart = () => {
     const ok = addToCart({
-      id: product.id,
-      name: product.name,
-      price: product.price,
+      id: `${product.id}-${selectedSize}`,
+      name: `${product.name} (${selectedSize} units)`,
+      price: currentPrice,
       image: product.image,
       brand: product.brand,
-      unit: product.unit,
+      unit: `${selectedSize} units`,
     });
     if (!ok) return;
     setAdded(true);
@@ -72,28 +83,30 @@ export default function SpotlightProductFeature() {
           </button>
 
           <div className="flex-1 bg-white rounded-2xl border border-amber-100 shadow-sm overflow-hidden">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center p-4 sm:p-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-14 items-center p-4 sm:p-6">
               <div className="relative flex items-center justify-center">
-                <div className="w-full max-w-[360px] aspect-square rounded-2xl overflow-hidden bg-[#FBF6F0] flex items-center justify-center p-3 shadow-2xs border border-amber-50">
+                <div className="w-full max-w-[420px] aspect-square rounded-2xl sm:rounded-3xl overflow-hidden bg-[#FBF6F0] flex items-center justify-center p-2 sm:p-4 shadow-2xs border border-amber-50">
                   <img
                     src={product.image}
                     alt={product.name}
-                    className="w-full h-full object-contain rounded-xl transition-transform duration-500 hover:scale-105"
+                    className="w-full h-full object-contain rounded-xl sm:rounded-2xl transition-transform duration-500 hover:scale-105"
                     loading="lazy"
                   />
                 </div>
               </div>
 
               <div className="flex flex-col justify-center">
-                <span className="inline-block text-xs font-bold px-3 py-1 rounded-full bg-[#FEE2E2] text-[#991B1B] mb-3 w-fit">
-                  Sponsored
-                </span>
+                <div>
+                  <span className="inline-block text-xs font-bold px-3 py-1 rounded-full bg-[#FEE2E2] text-[#991B1B] mb-3">
+                    Best Seller
+                  </span>
+                </div>
 
-                <h3 className="text-xl sm:text-2xl font-extrabold font-[var(--font-heading)] text-gray-900 leading-tight">
+                <h3 className="text-2xl sm:text-3xl font-extrabold font-[var(--font-heading)] text-gray-900 leading-tight">
                   {product.name}
                 </h3>
 
-                <div className="flex items-center gap-2 mt-2.5 mb-3">
+                <div className="flex items-center gap-2 mt-2.5 mb-4">
                   <div className="flex items-center text-amber-500" aria-label={`Rating: ${product.rating} out of 5 stars`}>
                     {Array.from({ length: 5 }).map((_, i) => (
                       <svg key={i} className="w-4 h-4 fill-current" viewBox="0 0 20 20">
@@ -105,9 +118,47 @@ export default function SpotlightProductFeature() {
                   <span className="text-sm text-gray-500">({product.reviewsCount} reviews)</span>
                 </div>
 
-                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed mb-5">
-                  {product.brand} · {product.unit}
-                </p>
+                <ul className="space-y-2 text-xs sm:text-sm text-gray-600 leading-relaxed mb-6">
+                  <li className="flex items-start gap-2">
+                    <span className="text-gray-400 font-bold mt-0.5">•</span>
+                    <span>Fast-acting relief for minor aches and pains</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-gray-400 font-bold mt-0.5">•</span>
+                    <span>Contains 500mg acetaminophen per tablet for effective pain management</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-gray-400 font-bold mt-0.5">•</span>
+                    <span>Versatile formula addresses headaches, muscle aches, backaches, arthritis pain, toothaches, and menstrual cramps</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-gray-400 font-bold mt-0.5">•</span>
+                    <span>Easy-to-swallow coated tablets for comfort</span>
+                  </li>
+                </ul>
+
+                <div className="mb-6 max-w-sm">
+                  <label htmlFor="tablet-size-select" className="block text-xs font-bold text-gray-700 mb-1.5">
+                    Select Size:
+                  </label>
+                  <div className="relative">
+                    <select
+                      id="tablet-size-select"
+                      value={selectedSize}
+                      onChange={(e) => setSelectedSize(e.target.value)}
+                      className="w-full bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-medium text-gray-800 appearance-none focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer transition-colors"
+                    >
+                      <option value="50">50 units (Standard)</option>
+                      <option value="100">{`100 units (+ ${formatPrice(150)})`}</option>
+                      <option value="200">{`200 units (Value Pack + ${formatPrice(380)})`}</option>
+                    </select>
+                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-500">
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
 
                 <div className="max-w-sm">
                   <button
@@ -127,7 +178,7 @@ export default function SpotlightProductFeature() {
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                         </svg>
-                        <span>Add to Cart — {formatPrice(product.price)}</span>
+                        <span>Add to Cart — {formatPrice(currentPrice)}</span>
                       </>
                     )}
                   </button>

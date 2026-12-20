@@ -19,7 +19,7 @@
 }
 
 .featured-brands__track {
-  animation: featured-brands-marquee 45s linear infinite;
+  animation: featured-brands-marquee 60s linear infinite;
   will-change: transform;
 }
 
@@ -64,7 +64,7 @@
   }
 
   to {
-    transform: translateX(-50%);
+    transform: translateX(-25%);
   }
 }
 

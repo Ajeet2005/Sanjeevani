@@ -108,6 +108,8 @@ export default function FeaturedBrands() {
         <div className="featured-brands__track">
           <LogoGroup />
           <LogoGroup duplicate />
+          <LogoGroup duplicate />
+          <LogoGroup duplicate />
         </div>
       </div>
     </section>

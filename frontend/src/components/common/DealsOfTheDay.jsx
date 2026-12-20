@@ -49,7 +49,14 @@ export default function DealsOfTheDay() {
     if (!el) return;
     const card = el.querySelector('.deal-card-item');
     const step = card ? card.offsetWidth + 20 : 280;
-    el.scrollBy({ left: direction * step, behavior: 'smooth' });
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    if (direction > 0 && el.scrollLeft >= maxScroll - 15) {
+      el.scrollTo({ left: 0, behavior: 'smooth' });
+    } else if (direction < 0 && el.scrollLeft <= 15) {
+      el.scrollTo({ left: maxScroll, behavior: 'smooth' });
+    } else {
+      el.scrollBy({ left: direction * step, behavior: 'smooth' });
+    }
   };
 
   return (
