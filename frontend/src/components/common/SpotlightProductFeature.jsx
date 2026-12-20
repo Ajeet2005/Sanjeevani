@@ -65,9 +65,6 @@ export default function SpotlightProductFeature() {
           <span className="border border-gray-400 text-gray-600 text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-white shadow-2xs">
             Ad
           </span>
-          <h2 className="ml-3 text-xl sm:text-2xl font-extrabold font-[var(--font-heading)] text-gray-900">
-            Featured Product Spotlight
-          </h2>
         </div>
 
         <div className="flex items-center gap-3 sm:gap-4">
