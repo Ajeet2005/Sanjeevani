@@ -9,6 +9,8 @@ import { useState } from 'react';
 import { useCart } from '../../context/CartContext.jsx';
 import { useCurrency } from '../../context/currencyStore.js';
 import bottleImg from '../../assets/images/products/featured_pain_relief_bottle.png';
+import amoxicillinImg from '../../assets/images/products/spotlight_amoxicillin_500mg.png';
+import amlodipineImg from '../../assets/images/products/spotlight_amlodipine_5mg.png';
 
 const AD_PRODUCTS = [
   {
@@ -27,33 +29,33 @@ const AD_PRODUCTS = [
     ],
   },
   {
-    id: 'spotlight-glucose-monitor',
-    name: 'Accu-Chek Active Blood Glucose Monitor Kit',
-    brand: 'Roche Diabetes',
+    id: 'spotlight-amoxicillin',
+    name: 'Amoxicillin 500mg Capsules',
+    brand: 'Sanjeevani Pharmacy',
     rating: 4.7,
     reviewsCount: 862,
     price: 1950,
-    image: 'https://images.unsplash.com/photo-1615461066841-6116e61058f4?w=500&auto=format&fit=crop&q=80',
+    image: amoxicillinImg,
+    requiresPrescription: true,
     bullets: [
-      'Accurate blood glucose readings in just 5 seconds',
-      'Large, easy-to-read display for all age groups',
-      'Stores up to 350 test results with date and time',
-      'Includes 10 test strips and a lancing device in the kit',
+      '500mg capsules',
+      'Bottle of 30 capsules',
+      'Prescription required',
     ],
   },
   {
-    id: 'spotlight-skin-cleanser',
-    name: 'Cetaphil Gentle Skin Hydrating Cleanser',
-    brand: 'Cetaphil',
+    id: 'spotlight-amlodipine',
+    name: 'Amlodipine Besylate 5mg Tablets',
+    brand: 'Sanjeevani Pharmacy',
     rating: 4.6,
     reviewsCount: 1894,
     price: 680,
-    image: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?w=500&auto=format&fit=crop&q=80',
+    image: amlodipineImg,
+    requiresPrescription: true,
     bullets: [
-      'Gentle, non-irritating formula for sensitive skin',
-      'Hydrates while cleansing without stripping natural oils',
-      'Dermatologist recommended for daily use',
-      'Soap-free and fragrance-free for comfortable cleansing',
+      '5mg tablets',
+      'Bottle of 100 tablets',
+      'Prescription required',
     ],
   },
 ];
@@ -95,6 +97,7 @@ export default function SpotlightProductFeature() {
       image: product.image,
       brand: product.brand,
       unit: `${selectedSize} units`,
+      requiresPrescription: product.requiresPrescription,
     });
     if (!ok) return;
     setAdded(true);
@@ -132,17 +135,22 @@ export default function SpotlightProductFeature() {
                   <img
                     src={product.image}
                     alt={product.name}
-                    className="w-full h-full object-contain rounded-xl sm:rounded-2xl transition-transform duration-500 hover:scale-105"
+                    className={`w-full h-full object-contain rounded-xl sm:rounded-2xl transition-transform duration-500 ${product.id === 'spotlight-pain-relief' ? 'scale-110 hover:scale-[1.15]' : 'hover:scale-105'}`}
                     loading="lazy"
                   />
                 </div>
               </div>
 
               <div className="flex flex-col justify-center">
-                <div>
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-block text-xs font-bold px-3 py-1 rounded-full bg-[#FEE2E2] text-[#991B1B] mb-3">
                     Best Seller
                   </span>
+                  {product.requiresPrescription && (
+                    <span className="inline-block text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900 mb-3">
+                      Prescription required
+                    </span>
+                  )}
                 </div>
 
                 <h3 className="text-2xl sm:text-3xl font-extrabold font-[var(--font-heading)] text-gray-900 leading-tight">
@@ -208,8 +216,8 @@ export default function SpotlightProductFeature() {
                       </>
                     ) : (
                       <>
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13 5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                         </svg>
                         <span>Add to Cart — {formatPrice(currentPrice)}</span>
                       </>
