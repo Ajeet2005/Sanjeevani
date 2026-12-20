@@ -85,6 +85,24 @@ const CATEGORIES = [
 
 function CategoryBar() {
   const { t } = useTranslation();
+  const [visible, setVisible] = useState(true);
+  const lastScrollY = useRef(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentY = window.scrollY;
+      if (currentY <= 80) {
+        setVisible(true);
+      } else if (currentY > lastScrollY.current) {
+        setVisible(true); // scrolling down -> show
+      } else {
+        setVisible(false); // scrolling up -> hide
+      }
+      lastScrollY.current = currentY;
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
   const location = useLocation();
   const scrollRef = useRef(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -112,7 +130,7 @@ function CategoryBar() {
   };
 
   return (
-    <div className="bg-white border-b border-[var(--color-gray-100)] relative sticky top-[72px] sm:top-20 z-30">
+    <div className={`bg-white border-b border-[var(--color-gray-100)] relative sticky top-[72px] sm:top-20 z-30 transition-transform duration-300 ${visible ? 'translate-y-0' : '-translate-y-full'}`}>
       <div className="max-w-7xl mx-auto flex items-center gap-2 px-4 sm:px-6 lg:px-8">
         <div className="relative min-w-0 flex-1">
           {canScrollLeft && (
