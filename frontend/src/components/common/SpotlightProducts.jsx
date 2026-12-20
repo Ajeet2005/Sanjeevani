@@ -26,15 +26,23 @@ export default function SpotlightProducts() {
     return card.offsetWidth + gap;
   };
 
+  const getMaxScroll = () => {
+    if (!trackRef.current) return 0;
+    const step = getStep();
+    const visibleCards = 5;
+    const maxIndex = Math.max(0, MEDICINES.length - visibleCards);
+    return maxIndex * step;
+  };
+
   const handleNext = () => {
     if (!trackRef.current) return;
     const el = trackRef.current;
     const step = getStep();
-    const maxScroll = el.scrollWidth - el.clientWidth;
+    const maxScroll = getMaxScroll();
     if (el.scrollLeft >= maxScroll - 15) {
       el.scrollTo({ left: 0, behavior: 'smooth' });
     } else {
-      el.scrollBy({ left: step, behavior: 'smooth' });
+      el.scrollTo({ left: Math.min(el.scrollLeft + step, maxScroll), behavior: 'smooth' });
     }
   };
 
@@ -42,10 +50,11 @@ export default function SpotlightProducts() {
     if (!trackRef.current) return;
     const el = trackRef.current;
     const step = getStep();
+    const maxScroll = getMaxScroll();
     if (el.scrollLeft <= 15) {
-      el.scrollTo({ left: el.scrollWidth, behavior: 'smooth' });
+      el.scrollTo({ left: maxScroll, behavior: 'smooth' });
     } else {
-      el.scrollBy({ left: -step, behavior: 'smooth' });
+      el.scrollTo({ left: Math.max(el.scrollLeft - step, 0), behavior: 'smooth' });
     }
   };
 
@@ -61,7 +70,9 @@ export default function SpotlightProducts() {
     e.preventDefault();
     const x = e.pageX - trackRef.current.offsetLeft;
     const walk = (x - startXRef.current) * 1.2;
-    trackRef.current.scrollLeft = scrollLeftRef.current - walk;
+    const nextScroll = scrollLeftRef.current - walk;
+    const maxScroll = getMaxScroll();
+    trackRef.current.scrollLeft = Math.min(Math.max(nextScroll, 0), maxScroll);
   };
 
   const onMouseUp = () => {
@@ -72,8 +83,23 @@ export default function SpotlightProducts() {
     const handleGlobalMouseUp = () => {
       isDownRef.current = false;
     };
+    const handleScroll = () => {
+      if (!trackRef.current) return;
+      const maxScroll = getMaxScroll();
+      if (trackRef.current.scrollLeft > maxScroll) {
+        trackRef.current.scrollLeft = maxScroll;
+      }
+      if (trackRef.current.scrollLeft < 0) {
+        trackRef.current.scrollLeft = 0;
+      }
+    };
     window.addEventListener('mouseup', handleGlobalMouseUp);
-    return () => window.removeEventListener('mouseup', handleGlobalMouseUp);
+    const el = trackRef.current;
+    if (el) el.addEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('mouseup', handleGlobalMouseUp);
+      if (el) el.removeEventListener('scroll', handleScroll);
+    };
   }, []);
 
   return (
