@@ -24,8 +24,8 @@
 }
 
 .featured-brands__group {
-  gap: clamp(0.75rem, 2vw, 2rem);
-  padding-right: clamp(0.75rem, 2vw, 2rem);
+  gap: clamp(0.25rem, 1vw, 0.75rem);
+  padding-right: clamp(0.25rem, 1vw, 0.75rem);
 }
 
 .featured-brands__logo {

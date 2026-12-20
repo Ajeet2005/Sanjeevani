@@ -159,7 +159,7 @@ export default function SpotlightProducts() {
               {MEDICINES.map((prod) => (
                 <div
                   key={prod.id}
-                  className="spotlight-product-item w-full flex-shrink-0 sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-3rem)/4)]"
+                  className="spotlight-product-item w-full flex-shrink-0 sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-4rem)/5)]"
                 >
                   <ProductCard
                     product={prod}

@@ -94,7 +94,7 @@ export default function DealsOfTheDay() {
           <button
             type="button"
             onClick={() => scrollByStep(-1)}
-            className="hidden sm:flex lg:hidden absolute -left-3 sm:-left-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white shadow-xl border border-gray-100 items-center justify-center text-gray-700 hover:text-[var(--color-primary)] hover:scale-105 active:scale-95 transition-all cursor-pointer"
+            className="hidden sm:flex absolute -left-3 sm:-left-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white shadow-xl border border-gray-100 items-center justify-center text-gray-700 hover:text-[var(--color-primary)] hover:scale-105 active:scale-95 transition-all cursor-pointer"
             aria-label="Previous deals"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -186,7 +186,7 @@ export default function DealsOfTheDay() {
           <button
             type="button"
             onClick={() => scrollByStep(1)}
-            className="hidden sm:flex lg:hidden absolute -right-3 sm:-right-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white shadow-xl border border-gray-100 items-center justify-center text-gray-700 hover:text-[var(--color-primary)] hover:scale-105 active:scale-95 transition-all cursor-pointer"
+            className="hidden sm:flex absolute -right-3 sm:-right-5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white shadow-xl border border-gray-100 items-center justify-center text-gray-700 hover:text-[var(--color-primary)] hover:scale-105 active:scale-95 transition-all cursor-pointer"
             aria-label="Next deals"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

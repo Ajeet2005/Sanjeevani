@@ -26,6 +26,7 @@ export default function PersonalCareShowcase() {
       image="/images/showcase-personal-care.jpg"
       imageAlt="Woman holding a skincare bottle in a bright modern bathroom"
       compactProducts
+      compactCta
       imageFrameClassName="inset-x-0 bottom-0 h-[70%]"
       imageClassName="object-cover object-[center_42%]"
       icon={
