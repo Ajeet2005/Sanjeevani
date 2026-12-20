@@ -153,13 +153,13 @@ export default function SpotlightProducts() {
               onMouseDown={onMouseDown}
               onMouseMove={onMouseMove}
               onMouseUp={onMouseUp}
-              className="flex-1 flex gap-3.5 overflow-x-auto no-scrollbar scroll-smooth py-0.5 select-none cursor-grab active:cursor-grabbing sm:gap-4"
+              className="flex-1 flex gap-4 overflow-x-auto no-scrollbar scroll-smooth py-0.5 select-none cursor-grab active:cursor-grabbing items-stretch"
               tabIndex={0}
             >
               {MEDICINES.map((prod) => (
                 <div
                   key={prod.id}
-                  className="spotlight-product-item w-full flex-shrink-0 sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-4rem)/5)]"
+                  className="spotlight-product-item h-full w-full flex-shrink-0 sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-4rem)/5)]"
                 >
                   <ProductCard
                     product={prod}
