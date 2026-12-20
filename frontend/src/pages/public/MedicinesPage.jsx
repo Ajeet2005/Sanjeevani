@@ -14,6 +14,7 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useCart } from '../../context/CartContext.jsx';
 import WishlistHeartButton from '../../components/common/WishlistHeartButton.jsx';
 import CategoryHeroBanner from '../../components/common/CategoryHeroBanner.jsx';
+import ProductCard from '../../components/common/ProductCard.jsx';
 import {
   MEDICINES,
   MEDICINE_CATEGORIES,
@@ -669,117 +670,9 @@ export default function MedicinesPage() {
             {/* Match the supplements catalog: three products per row on wide screens */}
             {filteredMedicines.length > 0 ? (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3">
-                {filteredMedicines.map((medicine) => {
-                  const isJustAdded = recentlyAddedId === medicine.id;
-
-                  return (
-                    <div
-                      key={medicine.id}
-                      className="bg-white border border-gray-100 rounded-3xl p-3.5 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group relative select-none hover:-translate-y-0.5"
-                    >
-                      <div className="mb-1 flex min-h-8 items-center justify-between gap-2">
-                        <div className="flex min-w-0 flex-wrap items-center gap-1">
-                          {medicine.discountPercent > 0 && (
-                            <span className="rounded-full bg-[var(--color-primary)] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
-                              {medicine.discountPercent}% OFF
-                            </span>
-                          )}
-                        </div>
-                        <WishlistHeartButton
-                          product={medicine}
-                          onToggle={(isAdded) => showToast(isAdded ? 'Added to your wishlist' : 'Removed from wishlist')}
-                          className="h-7 w-7"
-                        />
-                      </div>
-
-                      {/* Clean Product Image Container */}
-                      <Link
-                        to={`/product/${medicine.id}`}
-                        className="w-full h-36 rounded-2xl bg-white border border-gray-50 flex items-center justify-center p-3 overflow-hidden my-2 group-hover:scale-105 transition-transform duration-300"
-                      >
-                        <img
-                          src={medicine.image}
-                          alt={medicine.name}
-                          loading="lazy"
-                          className="max-h-full max-w-full object-contain filter drop-shadow-sm"
-                          onError={(e) => {
-                            e.target.onerror = null;
-                            e.target.src =
-                              'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=300&auto=format&fit=crop&q=80';
-                          }}
-                        />
-                      </Link>
-
-                      {/* Product Content Details */}
-                      <div className="flex-1 flex flex-col justify-between mt-1">
-                        <div>
-                          <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">
-                            {medicine.brand}
-                          </span>
-                          <Link to={`/product/${medicine.id}`} className="block">
-                            <h3
-                              className="text-xs sm:text-sm font-bold text-gray-900 line-clamp-2 mt-0.5 group-hover:text-[var(--color-primary)] transition-colors"
-                              title={medicine.name}
-                            >
-                              {medicine.name}
-                            </h3>
-                          </Link>
-                          <p className="text-[11px] text-gray-400 mt-0.5 truncate">{medicine.unit}</p>
-                        </div>
-
-                        <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[11px]">
-                          <div className="flex items-center gap-1 text-amber-500 font-bold bg-amber-50 px-2 py-0.5 rounded-md">
-                            <span>★</span>
-                            <span className="text-gray-800">{medicine.rating}</span>
-                            <span className="text-gray-400 font-normal">({medicine.reviewsCount})</span>
-                          </div>
-                          {medicine.requiresPrescription && (
-                            <span
-                              className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900"
-                              title="Prescription Required"
-                            >
-                              <span>℞</span>
-                              <span>Rx Only</span>
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Price & Action Button */}
-                        <div className="mt-3 pt-3 border-t border-gray-200 flex items-center justify-between gap-2 flex-nowrap">
-                          <div>
-                            <div className="flex items-baseline gap-1.5">
-                              <span className="text-xs sm:text-sm font-black text-gray-900 font-[var(--font-heading)] whitespace-nowrap">
-                                Rs. {medicine.price.toFixed(2)}
-                              </span>
-                              {medicine.mrp && medicine.mrp > medicine.price && (
-                                <span className="text-[11px] text-gray-400 line-through whitespace-nowrap">
-                                  Rs. {medicine.mrp.toFixed(2)}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-
-                          {/* Prescription medicines join the cart; their payment is gated at pharmacy review. */}
-                          <button
-                              type="button"
-                              onClick={(e) => handleAddToCart(medicine, e)}
-                              aria-label={`Add ${medicine.name} to cart`}
-                              className={`px-2.5 py-1.5 font-extrabold text-[10px] rounded-xl shadow-xs transition-all flex items-center gap-1 active:scale-95 whitespace-nowrap ${isJustAdded ? 'bg-[#1545B3] text-white' : 'bg-[var(--color-primary)] text-white hover:bg-blue-700'}`}
-                            >
-                              {isJustAdded ? (
-                                <span aria-hidden="true">✓</span>
-                              ) : (
-                                <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13 5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-                                </svg>
-                              )}
-                              <span>{isJustAdded ? 'Added' : 'Add to Cart'}</span>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
+                {filteredMedicines.map((medicine) => (
+                  <ProductCard key={medicine.id} product={medicine} className="w-full" />
+                ))}
               </div>
             ) : (
               /* Empty State */
