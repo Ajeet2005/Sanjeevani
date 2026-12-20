@@ -28,7 +28,6 @@ import ExploreDiscountsSection from '../../components/common/ExploreDiscountsSec
 import KhaltiPromoBanner from '../../components/common/KhaltiPromoBanner.jsx';
 import ShopByHealthConcern from '../../components/common/ShopByHealthConcern.jsx';
 import FeaturedOffersSection from '../../components/common/FeaturedOffersSection.jsx';
-import SponsoredSpotlightAds from '../../components/common/SponsoredSpotlightAds.jsx';
 import NewLaunches from '../../components/common/NewLaunches.jsx';
 import SpotlightProductFeature from '../../components/common/SpotlightProductFeature.jsx';
 import FreeDeliveryBanner from '../../components/common/FreeDeliveryBanner.jsx';
@@ -75,14 +74,11 @@ export default function HomePage() {
       {/* 6. Featured Offers (8 Cards) */}
       <FeaturedOffersSection />
 
-      {/* 6.5 Sponsored Ads between Featured Offers and Trending Medicines */}
-      <SponsoredSpotlightAds />
+      {/* 7. Featured Product Spotlight Ad: Extra Strength Pain Relief */}
+      <SpotlightProductFeature />
 
       {/* 8. Trending Medicines Near You (2 Rows x 4 Columns Grid) */}
       <NewLaunches title="Trending Medicines Near You" />
-
-      {/* 8. Best Seller Spotlight Product Feature (Left Image, Right Description) */}
-      <SpotlightProductFeature />
 
       {/* 9. Free Doorstep Delivery Banner (Scooter delivery artwork, warm yellow/red palette) */}
       <FreeDeliveryBanner />
