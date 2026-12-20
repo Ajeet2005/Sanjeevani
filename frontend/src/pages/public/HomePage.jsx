@@ -65,8 +65,8 @@ export default function HomePage() {
       {/* 2. Explore Up To 25% Discount on Selected Products (Top Discounts Bento Grid) */}
       <ExploreDiscountsSection />
 
-      {/* 3. Official Khalti Payment Partner Promotion (Exact girl image + 10% Cashback) */}
-      <KhaltiPromoBanner />
+      {/* 3. Limited Time Flash Deals of the Day (Live Clock Timer) */}
+      <DealsOfTheDay />
 
       {/* 5. Shop by Health Concern (6 official squircle category cards) */}
       <ShopByHealthConcern />
@@ -86,8 +86,8 @@ export default function HomePage() {
       {/* 8. Rent Medical Equipment Section (Brand Blue buttons) */}
       <RentEquipmentSection />
 
-      {/* 9. Limited Time Flash Deals of the Day (Live Clock Timer) */}
-      <DealsOfTheDay />
+      {/* 9. Official Khalti Payment Partner Promotion (Exact girl image + 10% Cashback) */}
+      <KhaltiPromoBanner />
 
       {/* 10. Top Pharmaceutical Brands (Nepali DJPL, Lomus, NPL, etc.) */}
       <FeaturedBrands />
