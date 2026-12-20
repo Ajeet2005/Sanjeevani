@@ -112,7 +112,7 @@ function CategoryBar() {
   };
 
   return (
-    <div className="bg-white border-b border-[var(--color-gray-100)] relative">
+    <div className="bg-white border-b border-[var(--color-gray-100)] relative sticky top-[72px] sm:top-20 z-30">
       <div className="max-w-7xl mx-auto flex items-center gap-2 px-4 sm:px-6 lg:px-8">
         <div className="relative min-w-0 flex-1">
           {canScrollLeft && (
