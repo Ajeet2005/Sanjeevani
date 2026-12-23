@@ -8,8 +8,10 @@
  */
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { motion, AnimatePresence } from 'motion/react';
 import { useAuth } from '../../context/authStore.js';
 import { IconInput, PasswordField, AUTH_ICONS } from './AuthFields.jsx';
+import { MOTION_EASE } from '../motion/motionConfig.js';
 import customerLoginImg from '../../assets/images/auth/customer-login.jpg';
 import customerRegisterImg from '../../assets/images/auth/customer-register.jpg';
 
@@ -47,8 +49,6 @@ export default function LoginModal() {
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [authModalOpen, closeAuthModal]);
-
-  if (!authModalOpen) return null;
 
   const isLogin = authModalMode === 'login';
   const heroImage = isLogin ? customerLoginImg : customerRegisterImg;
@@ -111,7 +111,13 @@ export default function LoginModal() {
   };
 
   return (
-    <div
+    <AnimatePresence>
+    {authModalOpen && (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2, ease: MOTION_EASE }}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-900/25 backdrop-blur-[4px] overflow-y-auto"
       role="dialog"
       aria-modal="true"
@@ -120,7 +126,13 @@ export default function LoginModal() {
         if (e.target === e.currentTarget) closeAuthModal();
       }}
     >
-      <div className="relative w-full max-w-[980px] bg-white rounded-3xl shadow-[0_28px_80px_rgba(8,31,95,0.28)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 my-auto">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.96, y: 14 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.97, y: 10 }}
+        transition={{ duration: 0.26, ease: MOTION_EASE }}
+        className="relative w-full max-w-[980px] bg-white rounded-3xl shadow-[0_28px_80px_rgba(8,31,95,0.28)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 my-auto"
+      >
         {/* Close button */}
         <button
           type="button"
@@ -378,7 +390,9 @@ export default function LoginModal() {
             </>
           )}
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
+    )}
+    </AnimatePresence>
   );
 }

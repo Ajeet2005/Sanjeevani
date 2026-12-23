@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useAccount } from '../../context/accountStore.js';
 import { useCurrency } from '../../context/currencyStore.js';
 import { RENTAL_EQUIPMENT } from '../../data/equipment.js';
+import { REVIEW_REWARD_POINTS } from '../../utils/rewardsStore.js';
 import { calculateRentalQuote, formatRentalDate, getRentalDuration, isEquipmentAvailable, toDateInput } from '../../utils/rentalFlow.js';
 
 function addDays(value, days) {
@@ -187,9 +188,12 @@ export default function RentalDetailsPage() {
       setNotice('Add a short comment about your equipment rental experience.');
       return;
     }
-    submitRentalReview(rental.id, Number(rating), reviewText.trim());
+    if (!submitRentalReview(rental.id, Number(rating), reviewText.trim())) {
+      setNotice('This rental is no longer eligible for a review.');
+      return;
+    }
     setReviewText('');
-    setNotice('Thank you. Your rental review was saved.');
+    setNotice(`Your review was saved and ${REVIEW_REWARD_POINTS} ePoints were added to your rewards.`);
     closeAction();
   };
 

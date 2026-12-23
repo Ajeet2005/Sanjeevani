@@ -1,24 +1,25 @@
 /*
- * MembershipBanner.jsx — Sanjeevani Plus Membership Poster
- * Features the exact full graphic banner from the document (2048x725)
- * with the authentic multi-generational family, "Become a PLUS Member",
- * 5% cashback, free delivery, 2x reward points, and "Explore Now" button.
+ * MembershipBanner.jsx — Sanjeevani Plus Membership Banner
+ * Static banner matching the size and clean container of KhaltiPromoBanner.jsx.
  */
 import { Link } from 'react-router-dom';
 
-const membershipBannerImg = '/images/home-plus-member-promo.png';
+const MEMBERSHIP_BANNER_IMG = '/images/membership-banner.jpg';
 
 export default function MembershipBanner() {
   return (
-    <section className="w-full" aria-label="Sanjeevani Plus Membership">
+    <section
+      className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8"
+      aria-label="Sanjeevani Plus Membership"
+    >
       <Link
         to="/plus"
-        className="block w-full"
         title="Explore Sanjeevani Plus & Plus Pro Membership Plans"
+        className="block w-full overflow-hidden rounded-3xl border border-blue-100/90 bg-white shadow-xs"
       >
         <img
-          src={membershipBannerImg}
-          alt="Become a PLUS Member — Explore Now"
+          src={MEMBERSHIP_BANNER_IMG}
+          alt="Become a PLUS Member — And enjoy extra savings on every medicine & equipment rental order!"
           className="block h-auto w-full object-contain"
           loading="lazy"
         />

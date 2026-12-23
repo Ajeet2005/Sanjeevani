@@ -26,7 +26,6 @@
 import HomeHero from '../../components/common/HomeHero.jsx';
 import ExploreDiscountsSection from '../../components/common/ExploreDiscountsSection.jsx';
 import KhaltiPromoBanner from '../../components/common/KhaltiPromoBanner.jsx';
-import ShopByHealthConcern from '../../components/common/ShopByHealthConcern.jsx';
 import FeaturedOffersSection from '../../components/common/FeaturedOffersSection.jsx';
 import NewLaunches from '../../components/common/NewLaunches.jsx';
 import SpotlightProductFeature from '../../components/common/SpotlightProductFeature.jsx';
@@ -35,7 +34,6 @@ import RentEquipmentSection from '../../components/common/RentEquipmentSection.j
 import DealsOfTheDay from '../../components/common/DealsOfTheDay.jsx';
 import FeaturedBrands from '../../components/common/FeaturedBrands.jsx';
 import SpotlightProducts from '../../components/common/SpotlightProducts.jsx';
-import CategoryHealthBanners from '../../components/common/CategoryHealthBanners.jsx';
 import PersonalCareShowcase from '../../components/common/PersonalCareShowcase.jsx';
 import WellnessEssentials from '../../components/common/WellnessEssentials.jsx';
 import MembershipBanner from '../../components/common/MembershipBanner.jsx';
@@ -45,6 +43,7 @@ import HealthArticles from '../../components/common/HealthArticles.jsx';
 import CustomerReviews from '../../components/common/CustomerReviews.jsx';
 import RunAdsPromoBanner from '../../components/common/RunAdsPromoBanner.jsx';
 import TrustSection from '../../components/common/TrustSection.jsx';
+import { RevealOnScroll } from '../../components/motion/MotionPrimitives.jsx';
 import { useEffect } from 'react';
 
 export default function HomePage() {
@@ -62,78 +61,110 @@ export default function HomePage() {
       {/* 1. Marketplace hero and trust strip */}
       <HomeHero />
 
-      {/* 2. Explore Up To 25% Discount on Selected Products (Top Discounts Bento Grid) */}
-      <ExploreDiscountsSection />
+      {/* 2. Health category spotlights */}
+      <RevealOnScroll>
+        <ExploreDiscountsSection />
+      </RevealOnScroll>
 
       {/* 3. Limited Time Flash Deals of the Day (Live Clock Timer) */}
-      <DealsOfTheDay />
-
-      {/* 5. Shop by Health Concern (6 official squircle category cards) */}
-      <ShopByHealthConcern />
+      <RevealOnScroll>
+        <DealsOfTheDay />
+      </RevealOnScroll>
 
       {/* 6. Featured Offers (8 Cards) */}
-      <FeaturedOffersSection />
+      <RevealOnScroll>
+        <FeaturedOffersSection />
+      </RevealOnScroll>
 
       {/* 7. Featured Product Spotlight Ad: Extra Strength Pain Relief */}
-      <SpotlightProductFeature />
+      <RevealOnScroll>
+        <SpotlightProductFeature />
+      </RevealOnScroll>
 
       {/* 8. Trending Medicines Near You (2 Rows x 4 Columns Grid) */}
-      <NewLaunches title="Trending Medicines Near You" />
+      <RevealOnScroll>
+        <NewLaunches title="Trending Medicines Near You" />
+      </RevealOnScroll>
 
       {/* 9. Free Doorstep Delivery Banner (Scooter delivery artwork, warm yellow/red palette) */}
-      <FreeDeliveryBanner />
+      <RevealOnScroll>
+        <FreeDeliveryBanner />
+      </RevealOnScroll>
 
       {/* 8. Rent Medical Equipment Section (Brand Blue buttons) */}
-      <RentEquipmentSection />
+      <RevealOnScroll>
+        <RentEquipmentSection />
+      </RevealOnScroll>
 
       {/* 9. Official Khalti Payment Partner Promotion (Exact girl image + 10% Cashback) */}
-      <KhaltiPromoBanner />
+      <RevealOnScroll>
+        <KhaltiPromoBanner />
+      </RevealOnScroll>
 
       {/* 10. Top Pharmaceutical Brands (Nepali DJPL, Lomus, NPL, etc.) */}
-      <FeaturedBrands />
+      <RevealOnScroll>
+        <FeaturedBrands />
+      </RevealOnScroll>
 
       {/* 12. Ads in the Spotlight (Full cream-yellow section with hanging ceiling lamp & conical light) */}
-      <SpotlightProducts />
-
-      {/* 12. Health Category Spotlight Banners (Skin, Stomach, Heart, First Aid) */}
-      <CategoryHealthBanners />
+      <RevealOnScroll>
+        <SpotlightProducts />
+      </RevealOnScroll>
 
       {/* 12.5 Personal & Women's Care Showcase */}
-      <PersonalCareShowcase />
+      <RevealOnScroll>
+        <PersonalCareShowcase />
+      </RevealOnScroll>
 
       {/* 13. Sanjeevani Plus Membership Poster (Authentic Asian family photo, purple & gold theme) */}
-      <MembershipBanner />
+      <RevealOnScroll>
+        <MembershipBanner />
+      </RevealOnScroll>
 
       {/* 13. Wellness Essentials of the Week */}
-      <WellnessEssentials />
+      <RevealOnScroll>
+        <WellnessEssentials />
+      </RevealOnScroll>
 
       <div className="border-y border-[#e3e8f0] bg-[#f8f9fd]">
         {/* 15. Verified Vendors Discovery */}
-        <VerifiedVendors />
+        <RevealOnScroll>
+          <VerifiedVendors />
+        </RevealOnScroll>
 
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" aria-hidden="true">
           <div className="border-t border-[#e3e8f0]" />
         </div>
 
         {/* 16. Prescription Upload Band */}
-        <PrescriptionCtaBand />
+        <RevealOnScroll>
+          <PrescriptionCtaBand />
+        </RevealOnScroll>
 
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" aria-hidden="true">
           <div className="border-t border-[#e3e8f0]" />
         </div>
 
         {/* 17. Health Educational Guides */}
-        <HealthArticles />
+        <RevealOnScroll>
+          <HealthArticles />
+        </RevealOnScroll>
       </div>
 
       {/* 19. Customer Reviews (Continuously gliding marquee, pauses on hover, draggable with mouse) */}
-      <CustomerReviews />
+      <RevealOnScroll>
+        <CustomerReviews />
+      </RevealOnScroll>
 
       {/* 20. Run Ads on Sanjeevani Campaign Banner */}
-      <RunAdsPromoBanner />
+      <RevealOnScroll>
+        <RunAdsPromoBanner />
+      </RevealOnScroll>
 
       {/* 21. Guarantees & Trust Section */}
-      <TrustSection />
+      <RevealOnScroll>
+        <TrustSection />
+      </RevealOnScroll>
     </div>
   );
 }

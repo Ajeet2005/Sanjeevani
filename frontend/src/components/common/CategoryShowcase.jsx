@@ -79,6 +79,7 @@ export default function CategoryShowcase({
   imageClassName = 'object-cover object-[center_40%]',
   compactCta = false,
   compactProducts = false,
+  hideHeader = false,
   filters = [],
   items = [],
   renderItem,
@@ -154,27 +155,29 @@ export default function CategoryShowcase({
     >
       <div className={`${styles.outerCard} rounded-3xl border shadow-[0_4px_24px_rgba(15,23,42,0.04)] ${compactProducts ? 'p-4 sm:p-5' : 'p-4 sm:p-5 lg:p-6'}`}>
         {/* ─── Full-Width Top Header (spans above left card + product carousel) ─── */}
-        <div className={`flex items-start sm:items-center justify-between gap-3 ${compactProducts ? 'mb-3.5' : 'mb-4'}`}>
-          <div>
-            <h3 className="line-clamp-2 text-lg font-extrabold leading-snug text-gray-900 font-[var(--font-heading)] sm:text-xl">
-              {sectionTitle}
-            </h3>
-            {sectionSubtitle && (
-              <p className="mt-0.5 line-clamp-2 text-xs text-gray-500 sm:text-sm">{sectionSubtitle}</p>
-            )}
+        {!hideHeader && (
+          <div className={`flex items-start sm:items-center justify-between gap-3 ${compactProducts ? 'mb-3.5' : 'mb-4'}`}>
+            <div>
+              <h3 className="line-clamp-2 text-lg font-extrabold leading-snug text-gray-900 font-[var(--font-heading)] sm:text-xl">
+                {sectionTitle}
+              </h3>
+              {sectionSubtitle && (
+                <p className="mt-0.5 line-clamp-2 text-xs text-gray-500 sm:text-sm">{sectionSubtitle}</p>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2.5 flex-shrink-0">
+              <Link
+                to={seeAllLink || ctaLink}
+                className={`text-xs font-bold hover:underline inline-flex items-center gap-1 ${styles.seeAllText}`}
+              >
+                <span>See all</span>
+              </Link>
+
+
+            </div>
           </div>
-
-          <div className="flex items-center gap-2.5 flex-shrink-0">
-            <Link
-              to={seeAllLink || ctaLink}
-              className={`text-xs font-bold hover:underline inline-flex items-center gap-1 ${styles.seeAllText}`}
-            >
-              <span>See all</span>
-            </Link>
-
-
-          </div>
-        </div>
+        )}
 
         {filters.length > 0 && (
           <div className="mb-4 flex gap-1.5 overflow-x-auto no-scrollbar" role="tablist" aria-label={`${categoryTitle} filters`}>

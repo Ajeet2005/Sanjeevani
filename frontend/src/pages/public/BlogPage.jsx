@@ -3,7 +3,7 @@
  * Powered by Sanity CMS with category pills, sticky filter sidebar (Categories + Topics),
  * search, and 3-column article grid blended with Sanjeevani healthcare blue tones.
  */
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { getAllPosts, urlFor } from '../../lib/sanity.js';
 
@@ -39,6 +39,12 @@ export default function BlogPage() {
   const [catOpen, setCatOpen] = useState(true);
   const [tagOpen, setTagOpen] = useState(true);
   const [showAllCats, setShowAllCats] = useState(false);
+  const pillRowRef = useRef(null);
+  const scrollPills = (direction) => {
+    const el = pillRowRef.current;
+    if (!el) return;
+    el.scrollBy({ left: direction * Math.max(el.clientWidth * 0.7, 180), behavior: 'smooth' });
+  };
 
   useEffect(() => {
     const q = searchParams.get('q');
@@ -206,7 +212,18 @@ export default function BlogPage() {
 
           {/* Bottom Category Filter Bar */}
           <div className="relative z-10 bg-white/95 backdrop-blur-sm border-t border-slate-200/80 px-6 md:px-10 py-3">
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => scrollPills(-1)}
+                aria-label="Previous categories"
+                className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 transition-colors hover:border-[#1A56DB] hover:text-[#1A56DB] cursor-pointer"
+              >
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
+              </button>
+              <div ref={pillRowRef} className="flex flex-1 items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth">
               {pillCategories.map((category) => {
                 const isActive = activePill === category;
                 return (
@@ -215,14 +232,25 @@ export default function BlogPage() {
                     type="button"
                     onClick={() => handleCategoryPill(category)}
                     className={`whitespace-nowrap px-4 py-1.5 rounded-full text-xs md:text-sm font-medium transition-all cursor-pointer ${isActive
-                        ? 'bg-[#0F3D8A] text-white shadow-sm'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'
+                        ? 'bg-[#1A56DB] text-white shadow-sm'
+                        : 'bg-slate-100 text-slate-600 hover:bg-blue-50 hover:text-[#1A56DB]'
                       }`}
                   >
                     {category}
                   </button>
                 );
               })}
+              </div>
+              <button
+                type="button"
+                onClick={() => scrollPills(1)}
+                aria-label="Next categories"
+                className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 transition-colors hover:border-[#1A56DB] hover:text-[#1A56DB] cursor-pointer"
+              >
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
             </div>
           </div>
         </div>

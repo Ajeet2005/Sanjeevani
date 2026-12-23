@@ -42,27 +42,13 @@ export default function WishlistPage() {
             </p>
           </div>
 
-          <div className="flex flex-shrink-0 items-center gap-2">
-            {wishlist.length > 0 && (
-              <ShareLinkMenu url={buildWishlistSharePath(wishlist)} title="My Sanjeevani Wishlist" label="Share list" className="hidden sm:block" />
-            )}
-            <Link
-              to="/medicines"
-              className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-primary)] px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-[var(--color-primary-600)] transition-colors"
-            >
-              <span className="hidden sm:inline">Browse products</span>
-              <span className="sm:hidden">Browse</span>
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-              </svg>
-            </Link>
-          </div>
+
         </div>
       </section>
 
       {wishlist.length > 0 && (
         <div className="-mt-2 flex justify-end">
-          <ShareLinkMenu url={buildWishlistSharePath(wishlist)} title="My Sanjeevani Wishlist" label="Share list" />
+          <ShareLinkMenu url={buildWishlistSharePath(wishlist)} title="My Sanjeevani Wishlist" label="Share list" iconOnly />
         </div>
       )}
 

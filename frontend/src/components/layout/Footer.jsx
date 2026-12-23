@@ -4,7 +4,7 @@
  * Right side: Sanjeevani blue gradient with about, contact, payment, and medical team cutout.
  * Bottom: deep navy copyright bar.
  */
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTheme } from '../../context/themeStore.js';
 import SanjeevaniLogo from '../common/SanjeevaniLogo.jsx';
 import './Footer.css';
@@ -29,6 +29,7 @@ const ABOUT_LINKS = [
   { label: 'Our Mission', to: '/' },
   { label: 'Our Impact', to: '/' },
   { label: 'Partner with Us', to: '/vendors' },
+  { label: 'Register as Vendor', to: '/vendor/register' },
   { label: 'Careers', to: '/' },
   { label: 'Terms & Conditions', to: '/' },
 ];
@@ -52,13 +53,11 @@ const SOCIAL_LINKS = [
 ];
 
 function Footer() {
-  const { pathname } = useLocation();
   const { isDark, toggleTheme } = useTheme();
-  const isHome = pathname === '/';
 
   return (
     <footer
-      className={`sjv-footer${isHome ? '' : ' sjv-footer--contained'}`}
+      className="sjv-footer sjv-footer--contained"
       role="contentinfo"
     >
       {/* Curved white left half */}
@@ -158,7 +157,7 @@ function Footer() {
                 <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
                 <circle cx="12" cy="10" r="3" />
               </svg>
-              <span>Kathmandu, Nepal</span>
+              <span>Pokhara, Nepal</span>
             </span>
           </div>
         </div>
@@ -167,10 +166,14 @@ function Footer() {
         <div className="sjv-col-right sjv-col-doctor">
           <div className="sjv-payment-box">
             <h3 className="sjv-heading-light">Secure Payment via Khalti</h3>
-            <div className="sjv-khalti-badge">
-              <span className="sjv-khalti-icon" aria-hidden="true">K</span>
-              <span className="sjv-khalti-text">Khalti</span>
-            </div>
+            <img
+              src="/images/khalti-footer-logo.png"
+              alt="Khalti by IME"
+              className="sjv-khalti-logo"
+              width="760"
+              height="427"
+              loading="lazy"
+            />
           </div>
           <img
             src="/images/footer-team.png"

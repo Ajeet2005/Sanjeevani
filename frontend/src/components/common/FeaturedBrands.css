@@ -1,8 +1,12 @@
 .featured-brands {
   width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
   overflow: hidden;
-  background: #f9f9ff;
-  padding: 0;
+  background: #ffffff;
+  border-top: 1px solid #e0e7f2;
+  border-bottom: 1px solid #e0e7f2;
+  padding: 0.45rem 0;
 }
 
 .featured-brands__viewport {
@@ -24,14 +28,14 @@
 }
 
 .featured-brands__group {
-  gap: clamp(0.25rem, 1vw, 0.75rem);
-  padding-right: clamp(0.25rem, 1vw, 0.75rem);
+  gap: clamp(1rem, 2.6vw, 1.75rem);
+  padding-right: clamp(1rem, 2.6vw, 1.75rem);
 }
 
 .featured-brands__logo {
   display: flex;
-  width: clamp(9rem, 15vw, 13rem);
-  height: clamp(3rem, 5vw, 3.5rem);
+  width: clamp(6.5rem, 10vw, 9rem);
+  height: clamp(2.5rem, 4vw, 3rem);
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;

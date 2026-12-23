@@ -8,6 +8,7 @@ import { useAuth } from './authStore.js';
 import { findDemoVendor } from '../data/prescriptionVendors.js';
 import { canCancelOrder, updateOrderItemReview, updateOrderItemVendorReply } from '../utils/orderFlow.js';
 import { readConfiguredCommissionRate } from '../utils/commerceRules.js';
+import { awardReviewPoints } from '../utils/rewardsStore.js';
 
 const ACCOUNT_STORAGE_KEY = 'sanjeevani_account_v1';
 const DEMO_VERIFICATION_MIGRATION_KEY = 'sanjeevani_demo_verification_v1';
@@ -598,6 +599,8 @@ export function AccountProvider({ children }) {
 
   const submitProductReview = useCallback((orderId, itemId, rating, comment, images = []) => {
     if (user?.role !== 'customer') return false;
+    const existingReview = account.orders
+      .find((order) => order.id === orderId)?.items?.find((item) => item.id === itemId)?.review;
     const review = { rating, comment, images, date: new Date().toISOString() };
     const result = updateOrderItemReview(account.orders, orderId, itemId, review);
     if (!result.updated) return false;
@@ -605,6 +608,7 @@ export function AccountProvider({ children }) {
       ...prev,
       orders: updateOrderItemReview(prev.orders, orderId, itemId, review).orders,
     }));
+    if (!existingReview) awardReviewPoints(user.identifier, `product:${orderId}:${itemId}`);
     return true;
   }, [account.orders, user]);
 
@@ -652,6 +656,9 @@ export function AccountProvider({ children }) {
   }, []);
 
   const submitRentalReview = useCallback((rentalId, rating, comment) => {
+    if (user?.role !== 'customer') return false;
+    const rental = (account.rentals || []).find((item) => item.id === rentalId);
+    if (!rental || !['Completed', 'Returned'].includes(rental.status) || rental.review) return false;
     setAccount((previous) => ({
       ...previous,
       rentals: (previous.rentals || []).map((rental) =>
@@ -660,7 +667,9 @@ export function AccountProvider({ children }) {
           : rental
       ),
     }));
-  }, []);
+    awardReviewPoints(user.identifier, `rental:${rentalId}`);
+    return true;
+  }, [account.rentals, user]);
 
   const toggleWishlist = useCallback((product) => {
     setAccount((prev) => {

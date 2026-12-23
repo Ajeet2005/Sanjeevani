@@ -5,11 +5,13 @@
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { motion } from 'motion/react';
 import { useCart } from '../../context/CartContext.jsx';
 import { useCurrency } from '../../context/currencyStore.js';
 import WishlistHeartButton from './WishlistHeartButton.jsx';
+import { MOTION_EASE, MOTION_SPRING } from '../motion/motionConfig.js';
 
-export default function ProductCard({ product, className = '' }) {
+export default function ProductCard({ product, className = '', onAddToCart, onToggleWishlist }) {
   const { addToCart } = useCart();
   const { formatPrice } = useCurrency();
   const { t } = useTranslation();
@@ -18,7 +20,8 @@ export default function ProductCard({ product, className = '' }) {
   const handleAdd = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!addToCart(product)) return;
+    const success = onAddToCart ? onAddToCart(product) !== false : addToCart(product);
+    if (!success) return;
     setAdded(true);
     window.setTimeout(() => setAdded(false), 1400);
   };
@@ -26,7 +29,11 @@ export default function ProductCard({ product, className = '' }) {
   const rx = product.prescriptionRequired ?? product.requiresPrescription;
 
   return (
-    <div className={`bg-white border border-gray-200/80 rounded-2xl p-3 sm:p-3.5 shadow-2xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between group relative select-none ${className || 'w-[240px] sm:w-[260px] flex-shrink-0'}`}>
+    <motion.div
+      whileHover={{ y: -3 }}
+      transition={{ duration: 0.22, ease: MOTION_EASE }}
+      className={`bg-white border border-gray-200/80 rounded-2xl p-3 sm:p-3.5 shadow-2xs hover:shadow-lg transition-shadow duration-300 flex flex-col justify-between group relative select-none ${className || 'w-[240px] sm:w-[260px] flex-shrink-0'}`}
+    >
       <div>
         <Link
           to={`/product/${product.id}`}
@@ -37,7 +44,11 @@ export default function ProductCard({ product, className = '' }) {
               {product.discountPercent}% {t('actions.off')}
             </span>
           )}
-          <WishlistHeartButton product={product} className="absolute right-2.5 top-2.5 z-10 h-7 w-7" />
+          <WishlistHeartButton
+            product={product}
+            onToggle={onToggleWishlist ? (next) => onToggleWishlist(product, next) : undefined}
+            className="absolute right-2.5 top-2.5 z-10 h-7 w-7"
+          />
           <img
             src={product.image}
             alt={product.name}
@@ -51,7 +62,7 @@ export default function ProductCard({ product, className = '' }) {
         </Link>
 
         <Link to={`/product/${product.id}`} className="block mt-3">
-          <h3 className="text-sm font-bold text-gray-900 line-clamp-2 leading-snug group-hover:text-[var(--color-primary)] transition-colors">
+          <h3 className="text-sm font-bold text-gray-900 line-clamp-2 min-h-[2.5rem] leading-snug group-hover:text-[var(--color-primary)] transition-colors">
             {product.name}
           </h3>
         </Link>
@@ -81,14 +92,15 @@ export default function ProductCard({ product, className = '' }) {
           )}
         </div>
 
-        <button
+        <motion.button
           type="button"
           onClick={handleAdd}
-          className={`px-3 py-1.5 text-[11px] font-bold rounded-lg shadow-xs transition-all active:scale-95 whitespace-nowrap cursor-pointer flex items-center gap-1 ${
-            added
+          whileTap={{ scale: 0.94 }}
+          transition={MOTION_SPRING}
+          className={`px-3 py-1.5 text-[11px] font-bold rounded-lg shadow-xs transition-colors whitespace-nowrap cursor-pointer flex items-center gap-1 ${added
               ? 'bg-[#1545B3] text-white'
               : 'bg-[var(--color-primary)] hover:bg-[#1548BE] text-white'
-          }`}
+            }`}
         >
           {added ? (
             <>
@@ -103,8 +115,8 @@ export default function ProductCard({ product, className = '' }) {
               <span>Add to Cart</span>
             </>
           )}
-        </button>
+        </motion.button>
       </div>
-    </div>
+    </motion.div>
   );
 }

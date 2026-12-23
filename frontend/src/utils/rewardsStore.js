@@ -1,6 +1,7 @@
 import { isOrderFullyDelivered } from './orderFlow.js';
 
 const STORAGE_PREFIX = 'sanjeevani_rewards_v1';
+export const REVIEW_REWARD_POINTS = 350;
 
 export const REWARD_OPTIONS = [
   { points: 100, value: 50, title: 'Rs. 50 off', minimum: 500 },
@@ -14,6 +15,7 @@ const INITIAL_REWARDS = {
   lifetimePoints: 680,
   redeemedPoints: 250,
   awardedOrderIds: [],
+  awardedReviewIds: [],
   coupons: [],
   history: [
     { id: 'seed-1', date: '2026-12-06', description: 'Points balance carried forward', points: 680 },
@@ -62,6 +64,30 @@ export function awardCompletedOrderPoints(identifier, order) {
     lifetimePoints: current.lifetimePoints + points,
     awardedOrderIds: [...current.awardedOrderIds, order.id],
     history: [{ id: `earn-${order.id}`, date: new Date().toISOString().slice(0, 10), description: `Completed order ${order.id}`, points }, ...current.history],
+  });
+  return true;
+}
+
+export function awardReviewPoints(identifier, reviewId) {
+  if (!reviewId) return false;
+  const current = readRewards(identifier);
+  const awardedReviewIds = Array.isArray(current.awardedReviewIds) ? current.awardedReviewIds : [];
+  if (awardedReviewIds.includes(reviewId)) return false;
+
+  writeRewards(identifier, {
+    ...current,
+    availablePoints: Number(current.availablePoints || 0) + REVIEW_REWARD_POINTS,
+    lifetimePoints: Number(current.lifetimePoints || 0) + REVIEW_REWARD_POINTS,
+    awardedReviewIds: [...awardedReviewIds, reviewId],
+    history: [
+      {
+        id: `earn-review-${reviewId}`,
+        date: new Date().toISOString().slice(0, 10),
+        description: `Review reward · ${reviewId}`,
+        points: REVIEW_REWARD_POINTS,
+      },
+      ...current.history,
+    ],
   });
   return true;
 }

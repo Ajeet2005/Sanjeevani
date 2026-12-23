@@ -9,8 +9,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { motion } from 'motion/react';
 import { useCurrency } from '../../context/currencyStore.js';
 import WishlistHeartButton from './WishlistHeartButton.jsx';
+import { MOTION_EASE } from '../motion/motionConfig.js';
 
 export function EquipmentPlaceholder({ category }) {
   const isWheelchair = category === 'Wheelchairs';
@@ -55,7 +57,11 @@ export default function EquipmentCard({ item, className = '', showSecondaryActio
 
   if (compact) {
     return (
-      <div className={`${className || 'w-[240px] sm:w-[260px] flex-shrink-0'} bg-white border border-gray-100 rounded-2xl p-3 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col group relative select-none`}>
+      <motion.div
+        whileHover={{ y: -3 }}
+        transition={{ duration: 0.22, ease: MOTION_EASE }}
+        className={`${className || 'w-[240px] sm:w-[260px] flex-shrink-0'} bg-white border border-gray-100 rounded-2xl p-3 shadow-xs hover:shadow-xl transition-shadow duration-300 flex flex-col group relative select-none`}
+      >
         <div className="relative">
           <div className="absolute left-2 right-2 top-2 z-10 flex min-h-8 items-center justify-between gap-2">
             <span className="truncate max-w-[140px] whitespace-nowrap rounded-lg border border-blue-200 bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-[var(--color-primary)]">
@@ -115,7 +121,7 @@ export default function EquipmentCard({ item, className = '', showSecondaryActio
             </Link>
           </div>
         </div>
-      </div>
+      </motion.div>
     );
   }
 
@@ -164,11 +170,11 @@ export default function EquipmentCard({ item, className = '', showSecondaryActio
       <div className="flex-1 flex flex-col justify-between mt-2">
         <div>
           <Link to={`/equipment/${item.id}`} className="block">
-            <h3 className="text-sm sm:text-base font-extrabold text-gray-900 line-clamp-2 group-hover:text-[var(--color-primary)] transition-colors">
+            <h3 className="text-sm sm:text-base font-extrabold text-gray-900 line-clamp-2 min-h-[2.75rem] sm:min-h-[3rem] group-hover:text-[var(--color-primary)] transition-colors">
               {item.name}
             </h3>
           </Link>
-          <p className="text-xs text-gray-500 mt-1 line-clamp-2 leading-relaxed">
+          <p className="text-xs text-gray-500 mt-1 line-clamp-2 min-h-[2.5rem] leading-relaxed">
             {item.description}
           </p>
           <p className="mt-2 text-[11px] font-semibold text-gray-500">

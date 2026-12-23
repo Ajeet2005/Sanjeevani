@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAccount } from '../../context/accountStore.js';
 import { useCurrency } from '../../context/currencyStore.js';
+import { REVIEW_REWARD_POINTS } from '../../utils/rewardsStore.js';
 import { formatRentalDate, getRentalHistoryStatuses } from '../../utils/rentalFlow.js';
 
 export default function RentalHistoryPage() {
@@ -25,7 +26,6 @@ export default function RentalHistoryPage() {
         <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[var(--color-primary)]">Customer account</p>
         <h1 className="mt-1 font-[var(--font-heading)] text-xl font-extrabold text-gray-900 sm:text-2xl">Rental History</h1>
         <p className="mt-1 text-xs text-gray-500 sm:text-sm">Completed, returned, cancelled, and expired rental records are kept separate from active bookings.</p>
-        <Link to="/account/rentals" className="mt-3 inline-flex text-xs font-bold text-[var(--color-primary)] hover:underline">← Back to active rentals</Link>
       </header>
 
       <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-xs sm:p-5">
@@ -61,13 +61,16 @@ export default function RentalHistoryPage() {
                 <p className="font-bold text-gray-800">Rental: {formatPrice(rental.rentalCost)}</p>
                 <p className="mt-1 text-emerald-700">Deposit: {rental.depositStatus || 'Refund status available in details'}</p>
               </div>
-              <div className="flex gap-2 sm:flex-col">
-                <Link to={`/account/rentals/${rental.id}`} className="rounded-xl border border-gray-200 px-3 py-2 text-center text-[11px] font-bold text-gray-700 hover:border-blue-200 hover:text-[var(--color-primary)]">
-                  View details
+              <div className="flex flex-col gap-2 sm:min-w-[155px]">
+                <Link to={rental.equipmentId ? `/equipment/${encodeURIComponent(rental.equipmentId)}` : '/equipment'} className="rounded-xl border border-gray-200 px-3 py-2 text-center text-[11px] font-bold text-gray-700 hover:border-blue-200 hover:text-[var(--color-primary)]">
+                  Rent Again
                 </Link>
                 {['Completed', 'Returned'].includes(rental.status) && !rental.review && (
                   <Link to={`/account/rentals/${rental.id}?action=review`} className="rounded-xl bg-[var(--color-primary)] px-3 py-2 text-center text-[11px] font-bold text-white">
-                    Review rental
+                    <span className="flex flex-col leading-tight">
+                      <span>Write a Review</span>
+                      <span className="mt-0.5 text-[9px] font-semibold opacity-80">(Earn {REVIEW_REWARD_POINTS} ePoints)</span>
+                    </span>
                   </Link>
                 )}
                 {rental.review && <span className="self-center text-[10px] font-semibold text-emerald-700">Reviewed · {rental.review.rating}/5</span>}

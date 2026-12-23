@@ -1,10 +1,9 @@
 /*
  * OrdersPage.jsx — My Orders (/account/orders)
  */
-import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAccount } from '../../context/accountStore.js';
-import { useCart } from '../../context/CartContext.jsx';
 import { usePrescriptions } from '../../context/prescriptionStore.js';
 import { useCurrency } from '../../context/currencyStore.js';
 import InvoiceDownloadAction from '../../components/account/InvoiceDownloadAction.jsx';
@@ -15,7 +14,6 @@ import {
   getOrderContactDetails,
   getOrderItemProgress,
   getOrderItemStatus,
-  canReviewOrderItem,
   isOrderFullyDelivered,
 } from '../../utils/orderFlow.js';
 
@@ -24,18 +22,9 @@ const ORDER_FILTERS = [
   { key: 'delivered', label: 'Delivered' },
   { key: 'processing', label: 'Processing' },
   { key: 'cancelled', label: 'Cancelled' },
-  { key: 'history', label: 'View History' },
 ];
 
-function isHistoryOrder(order) {
-  if (!order) return false;
-  if (order.status === 'Completed') return true;
-  if (!order.items?.length) return order.status === 'Delivered';
-  return order.items.every((item) => ['Delivered', 'Completed'].includes(getOrderItemStatus(order, item)));
-}
-
 function getFilteredOrders(orders, filter) {
-  if (filter === 'history') return orders.filter(isHistoryOrder);
   if (filter === 'delivered') return orders.filter(isOrderFullyDelivered);
   if (filter === 'processing') {
     return orders.filter((order) =>
@@ -167,46 +156,15 @@ function OrderItemCarousel({ items, activeIndex, onChange, formatPrice }) {
 }
 
 export default function OrdersPage() {
-  const { account, removeOrderItem, submitProductReview } = useAccount();
+  const { account, removeOrderItem } = useAccount();
   const { prescriptions, markItemRemoved } = usePrescriptions();
   const { formatPrice } = useCurrency();
-  const { addToCart } = useCart();
-  const navigate = useNavigate();
   const { orders } = account;
   const [activeFilter, setActiveFilter] = useState('all');
   const [sortOrder, setSortOrder] = useState('latest');
   const [documentNotice, setDocumentNotice] = useState('');
   const [activeItemIndexes, setActiveItemIndexes] = useState({});
-  const [reviewTarget, setReviewTarget] = useState(null);
   const filteredOrders = getSortedOrders(getFilteredOrders(orders, activeFilter), sortOrder);
-
-  const openReviewForOrder = (order) => {
-    const eligibleItems = order.items?.filter((item) => canReviewOrderItem(order, item)) || [];
-    const item = eligibleItems.find((entry) => !entry.review) || eligibleItems[0];
-    if (!item) {
-      setDocumentNotice('Reviews are available after an order item has been delivered.');
-      return;
-    }
-    setReviewTarget({ order, itemId: item.id });
-  };
-
-  const handleOrderAgain = (order) => {
-    if (!order.items?.length) return;
-    order.items.forEach((item) => {
-      addToCart({ id: item.id, name: item.name, price: item.price, image: item.image }, item.qty || 1);
-    });
-    setDocumentNotice(`${order.items.length === 1 ? 'Item' : 'Items'} from ${order.id} added to your cart. Opening checkout.`);
-    navigate('/checkout');
-  };
-
-  const handleSubmitReview = (orderId, itemId, rating, comment) => {
-    if (!submitProductReview(orderId, itemId, rating, comment)) {
-      setDocumentNotice('Only delivered order items can be reviewed.');
-      return;
-    }
-    setReviewTarget(null);
-    setDocumentNotice('Thank you. Your review was saved.');
-  };
 
   const handleRemoveRejectedItem = (order, item) => {
     removeOrderItem(order.id, item.id);
@@ -244,17 +202,19 @@ export default function OrdersPage() {
         <img src={ordersBannerImg} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#0C3C9C]/98 via-[#1454C8]/88 to-[#1A56DB]/20" aria-hidden="true" />
         <div className="relative z-10 flex h-full items-center px-5 sm:px-8">
-          <div className="min-w-0">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-blue-50">
-              <span className="h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true" />
-              {orders.length} {orders.length === 1 ? 'order' : 'orders'}
+          <div className="flex w-full flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+            <div className="min-w-0">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-blue-50">
+                <span className="h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true" />
+                {orders.length} {orders.length === 1 ? 'order' : 'orders'}
+              </div>
+              <h1 id="orders-page-heading" className="mt-2 font-[var(--font-heading)] text-2xl font-extrabold text-white sm:text-[28px]">
+                My Orders
+              </h1>
+              <p className="mt-1 max-w-xs text-xs text-blue-50 sm:text-sm">
+                A clear view of every order, from checkout to arrival.
+              </p>
             </div>
-            <h1 id="orders-page-heading" className="mt-2 font-[var(--font-heading)] text-2xl font-extrabold text-white sm:text-[28px]">
-              My Orders
-            </h1>
-            <p className="mt-1 max-w-xs text-xs text-blue-50 sm:text-sm">
-              A clear view of every order, from checkout to arrival.
-            </p>
           </div>
         </div>
       </section>
@@ -318,132 +278,7 @@ export default function OrdersPage() {
             </label>
           </section>
 
-          {activeFilter === 'history' ? (
-            filteredOrders.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-blue-200 bg-white p-10 text-center">
-                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-[var(--color-primary)]" aria-hidden="true">
-                  <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </span>
-                <p className="mt-3 text-sm font-bold text-gray-800">No completed orders yet</p>
-                <p className="mt-1 text-xs text-gray-500">Delivered and completed orders will appear here.</p>
-              </div>
-            ) : (
-              <section className="space-y-4" aria-label="Completed order history">
-                <div className="relative overflow-hidden rounded-2xl border border-[#1A56DB]/30 bg-gradient-to-r from-[#0C3C9C] via-[#1550CC] to-[#1A56DB] p-5 text-white shadow-sm sm:p-6">
-                  <span className="absolute -right-10 -top-12 h-36 w-36 rounded-full border-[18px] border-white/10" aria-hidden="true" />
-                  <span className="absolute -bottom-14 right-24 h-32 w-32 rounded-full border border-white/10" aria-hidden="true" />
-                  <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
-                    <div className="min-w-0">
-                      <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-blue-100">Order history</p>
-                      <h2 className="mt-1 font-[var(--font-heading)] text-lg font-extrabold sm:text-xl">Your completed orders</h2>
-                      <p className="mt-1 text-xs text-blue-50">Review delivered products or order them again in one click.</p>
-                    </div>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3 py-1.5 text-[11px] font-bold text-white">
-                      <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                      {filteredOrders.length} completed {filteredOrders.length === 1 ? 'order' : 'orders'}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="space-y-4">
-                  {filteredOrders.map((order) => {
-                    const allReviewed = order.items?.length > 0 && order.items.every((item) => item.review);
-                    return (
-                      <article key={order.id} className="overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-xs">
-                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-blue-50 bg-gradient-to-r from-[#EAF3FF] via-[#F4F8FF] to-white px-4 py-3 sm:px-5">
-                          <div className="flex items-center gap-2.5">
-                            <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-[var(--color-primary)] text-white shadow-xs" aria-hidden="true">
-                              <svg className="h-4.5 w-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                              </svg>
-                            </span>
-                            <div>
-                              <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-gray-400">Order reference</p>
-                              <p className="font-[var(--font-heading)] text-sm font-extrabold text-[#0C2D7F]">#{order.id}</p>
-                            </div>
-                          </div>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700">{order.status === 'Completed' ? 'Completed' : 'Delivered'}</span>
-                            <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-[#0C2D7F]">{formatPrice(order.total)}</span>
-                          </div>
-                        </div>
-
-                        <div className="grid gap-4 p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_minmax(170px,auto)] lg:items-center">
-                          <div className="min-w-0 space-y-3">
-                            <div className="space-y-2">
-                              {order.items?.map((item) => (
-                                <div key={item.id} className="flex items-center gap-3 rounded-xl border border-gray-100 bg-[#F9FBFF] p-2.5">
-                                  <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg border border-blue-50 bg-white p-1">
-                                    <img src={item.image} alt="" className="max-h-full max-w-full object-contain" />
-                                  </div>
-                                  <div className="min-w-0 flex-1">
-                                    <p className="line-clamp-2 text-xs font-bold leading-5 text-gray-800">{item.name}</p>
-                                    <p className="mt-0.5 text-[10px] text-gray-500">Qty {item.qty} · {formatPrice(item.price)}</p>
-                                    {item.review && (
-                                      <p className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700">
-                                        <svg className="h-3 w-3 fill-amber-400 text-amber-400" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.47 6.03.88-4.36 4.25 1.03 6.01L12 16.77l-5.4 2.84 1.03-6.01-4.36-4.25 6.03-.88L12 3Z" /></svg>
-                                        Reviewed · {item.review.rating}/5
-                                      </p>
-                                    )}
-                                  </div>
-                                  <p className="flex-shrink-0 text-xs font-extrabold tabular-nums text-gray-900">{formatPrice(item.price * item.qty)}</p>
-                                </div>
-                              ))}
-                            </div>
-                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-gray-500">
-                              <span className="inline-flex items-center gap-1.5">
-                                <svg className="h-3.5 w-3.5 text-[var(--color-primary)]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z" />
-                                </svg>
-                                Placed {order.date}
-                              </span>
-                              {(order.actualDeliveryDate || order.status === 'Delivered') && (
-                                <span>Delivered {order.actualDeliveryDate || 'successfully'}</span>
-                              )}
-                              {order.vendorName && <span className="font-semibold text-gray-600">{order.vendorName}</span>}
-                            </div>
-                          </div>
-
-                          <div className="flex flex-col gap-2 lg:min-w-[170px]">
-                            <button
-                              type="button"
-                              onClick={() => handleOrderAgain(order)}
-                              className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-[var(--color-primary)] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[var(--color-primary-600)]"
-                            >
-                              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 2 3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4H6zM3 6h18M16 10a4 4 0 01-8 0" />
-                              </svg>
-                              Order Now
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => openReviewForOrder(order)}
-                              className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-white px-4 py-2.5 text-xs font-bold text-[var(--color-primary)] transition-colors hover:bg-blue-50"
-                            >
-                              <svg className="h-4 w-4" fill={allReviewed ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.9} d="m12 3 2.7 5.47 6.03.88-4.36 4.25 1.03 6.01L12 16.77l-5.4 2.84 1.03-6.01-4.36-4.25 6.03-.88L12 3Z" />
-                              </svg>
-                              {allReviewed ? 'Reviewed · Edit Review' : 'Write a Review'}
-                            </button>
-                            <Link
-                              to={`/orders/${encodeURIComponent(order.id)}`}
-                              className="text-center text-[11px] font-bold text-gray-500 transition-colors hover:text-[var(--color-primary)] hover:underline"
-                            >
-                              View order details
-                            </Link>
-                          </div>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              </section>
-            )
-          ) : filteredOrders.length === 0 ? (
+          {filteredOrders.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-gray-300 bg-white p-10 text-center">
               <p className="text-sm font-bold text-gray-800">
                 No {ORDER_FILTERS.find((filter) => filter.key === activeFilter)?.label.toLowerCase()} yet
@@ -540,174 +375,10 @@ export default function OrdersPage() {
               })}
             </div>
           )}
+
         </>
       )}
 
-      {reviewTarget && (
-        <ReviewModal
-          order={reviewTarget.order}
-          initialItemId={reviewTarget.itemId}
-          onClose={() => setReviewTarget(null)}
-          onSubmit={handleSubmitReview}
-        />
-      )}
-    </div>
-  );
-}
-
-function ReviewModal({ order, initialItemId, onClose, onSubmit }) {
-  const firstItem = order.items?.find((item) => item.id === initialItemId) || order.items?.[0];
-  const [itemId, setItemId] = useState(firstItem?.id || '');
-  const [rating, setRating] = useState(firstItem?.review?.rating || 5);
-  const [comment, setComment] = useState(firstItem?.review?.comment || '');
-  const [error, setError] = useState('');
-  const selectedItem = order.items?.find((item) => item.id === itemId) || firstItem;
-
-  useEffect(() => {
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
-
-  const handleItemChange = (nextId) => {
-    const nextItem = order.items?.find((item) => item.id === nextId);
-    setItemId(nextId);
-    setRating(nextItem?.review?.rating || 5);
-    setComment(nextItem?.review?.comment || '');
-    setError('');
-  };
-
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    if (!selectedItem) return;
-    if (!comment.trim()) {
-      setError('Please write a short review before submitting.');
-      return;
-    }
-    onSubmit(order.id, selectedItem.id, rating, comment.trim());
-  };
-
-  return (
-    <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/45 p-4"
-      role="presentation"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="review-modal-title"
-        className="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl"
-      >
-        <div className="flex items-center justify-between gap-3 bg-[var(--color-primary)] px-5 py-3 text-white">
-          <div>
-            <h2 id="review-modal-title" className="font-[var(--font-heading)] text-sm font-extrabold">Write a Review</h2>
-            <p className="text-[10px] text-blue-100">Order #{order.id}</p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close review form"
-            className="rounded-lg p-1 text-white/80 transition-colors hover:bg-white/15 hover:text-white"
-          >
-            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18 18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4 p-5">
-          {order.items?.length > 1 && (
-            <label className="block text-xs font-bold text-gray-700">
-              Choose product
-              <select
-                value={itemId}
-                onChange={(event) => handleItemChange(event.target.value)}
-                className="mt-1.5 h-10 w-full rounded-xl border border-gray-200 bg-white px-3 text-xs outline-none focus:border-[var(--color-primary)]"
-              >
-                {order.items.map((item, index) => (
-                  <option key={item.id} value={item.id}>
-                    Item {index + 1}: {item.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-
-          {selectedItem && (
-            <div className="flex items-center gap-3 rounded-xl border border-blue-100 bg-[#F6F9FF] p-3">
-              <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg border border-blue-50 bg-white p-1">
-                <img src={selectedItem.image} alt="" className="max-h-full max-w-full object-contain" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="line-clamp-2 text-xs font-bold leading-5 text-gray-800">{selectedItem.name}</p>
-                <p className="mt-0.5 text-[10px] text-gray-500">Qty {selectedItem.qty} · {selectedItem.id}</p>
-              </div>
-            </div>
-          )}
-
-          <div>
-            <p className="text-xs font-bold text-gray-700">Your rating</p>
-            <div className="mt-1.5 flex items-center gap-1">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <button
-                  key={star}
-                  type="button"
-                  onClick={() => setRating(star)}
-                  aria-label={`${star} star${star === 1 ? '' : 's'}`}
-                  aria-pressed={rating >= star}
-                  className="rounded-md p-0.5 transition-transform hover:scale-110"
-                >
-                  <svg
-                    className={`h-6 w-6 ${star <= rating ? 'fill-amber-400 text-amber-400' : 'fill-gray-200 text-gray-300'}`}
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                  >
-                    <path d="m12 3 2.7 5.47 6.03.88-4.36 4.25 1.03 6.01L12 16.77l-5.4 2.84 1.03-6.01-4.36-4.25 6.03-.88L12 3Z" />
-                  </svg>
-                </button>
-              ))}
-              <span className="ml-2 text-xs font-bold text-gray-600">{rating} / 5</span>
-            </div>
-          </div>
-
-          <label className="block text-xs font-bold text-gray-700">
-            Your review
-            <textarea
-              rows="3"
-              value={comment}
-              onChange={(event) => {
-                setComment(event.target.value);
-                if (error) setError('');
-              }}
-              placeholder="Share your experience with this product..."
-              className="mt-1.5 w-full rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-[var(--color-primary)]"
-            />
-          </label>
-
-          {error && <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">{error}</p>}
-
-          <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-xl border border-gray-200 px-4 py-2.5 text-xs font-bold text-gray-600 transition-colors hover:bg-gray-50"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="rounded-xl bg-[var(--color-primary)] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[var(--color-primary-600)]"
-            >
-              Submit Review
-            </button>
-          </div>
-        </form>
-      </section>
     </div>
   );
 }

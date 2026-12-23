@@ -66,16 +66,11 @@ export default function RentalsPage() {
           <h2 className="font-[var(--font-heading)] text-base font-extrabold text-gray-900">Active rentals <span className="text-gray-400">({activeRentals.length})</span></h2>
           <p className="mt-1 text-xs text-gray-500">Only ongoing rentals appear here. Completed and cancelled bookings are kept in history.</p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {requestsCount > 0 && (
-            <Link to="/account/rentals/requests" className="rounded-xl border border-blue-200 bg-white px-3.5 py-2 text-xs font-bold text-[var(--color-primary)]">
-              Requests ({requestsCount})
-            </Link>
-          )}
-          <Link to="/account/rentals/history" className="rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-bold text-gray-700 hover:border-blue-200 hover:text-[var(--color-primary)]">
-            View rental history
+        {requestsCount > 0 && (
+          <Link to="/account/rentals/requests" className="rounded-xl border border-blue-200 bg-white px-3.5 py-2 text-xs font-bold text-[var(--color-primary)]">
+            Requests ({requestsCount})
           </Link>
-        </div>
+        )}
       </div>
 
       {notice && <p role="status" className="rounded-xl bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800">{notice}</p>}

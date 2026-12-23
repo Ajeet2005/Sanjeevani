@@ -191,7 +191,7 @@ export default function FeaturedOffersSection() {
 
                 {/* Product title */}
                 <Link to={`/product/${product.id}`} className="block mt-3">
-                  <h3 className="text-sm font-bold text-gray-900 line-clamp-2 leading-snug group-hover:text-[var(--color-primary)] transition-colors">
+                  <h3 className="text-sm font-bold text-gray-900 line-clamp-2 min-h-[2.5rem] leading-snug group-hover:text-[var(--color-primary)] transition-colors">
                     {product.name}
                   </h3>
                 </Link>

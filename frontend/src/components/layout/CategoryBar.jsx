@@ -130,7 +130,7 @@ function CategoryBar() {
   };
 
   return (
-    <div className={`bg-white border-b border-[var(--color-gray-100)] relative sticky top-[72px] sm:top-20 z-30 transition-transform duration-300 ${visible ? 'translate-y-0' : '-translate-y-full'}`}>
+    <div className={`bg-white border-b border-[var(--color-gray-100)] relative sticky top-[75px] sm:top-[83px] z-30 transition-transform duration-300 ${visible ? 'translate-y-0' : '-translate-y-full'}`}>
       <div className="max-w-7xl mx-auto flex items-center gap-2 px-4 sm:px-6 lg:px-8">
         <div className="relative min-w-0 flex-1">
           {canScrollLeft && (

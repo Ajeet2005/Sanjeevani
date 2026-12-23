@@ -4,6 +4,7 @@
  */
 import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, useParams } from 'react-router-dom';
+import { MotionConfig } from 'motion/react';
 import { CartProvider } from './context/CartContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import { CurrencyProvider } from './context/CurrencyContext.jsx';
@@ -40,6 +41,7 @@ const AccountLayout = lazy(() => import('./components/account/AccountLayout.jsx'
 const ProfilePage = lazy(() => import('./pages/account/ProfilePage.jsx'));
 const AddressesPage = lazy(() => import('./pages/account/AddressesPage.jsx'));
 const OrdersPage = lazy(() => import('./pages/account/OrdersPage.jsx'));
+const OrderHistoryPage = lazy(() => import('./pages/account/OrderHistoryPage.jsx'));
 const CustomerPrescriptionsPage = lazy(() => import('./pages/account/PrescriptionsPage.jsx'));
 const OrderDetailsPage = lazy(() => import('./pages/account/OrderDetailsPage.jsx'));
 const OrderTimelinePage = lazy(() => import('./pages/account/OrderTimelinePage.jsx'));
@@ -93,6 +95,7 @@ function LegacyOrderDetailsRedirect() {
 
 function App() {
   return (
+    <MotionConfig reducedMotion="user">
     <ThemeProvider>
       <CurrencyProvider>
         <AdvertisingProvider>
@@ -201,6 +204,7 @@ function App() {
                   <Route index element={<ProfilePage />} />
                   <Route path="addresses" element={<AddressesPage />} />
                   <Route path="orders" element={<OrdersPage />} />
+                  <Route path="orders/history" element={<OrderHistoryPage />} />
                   <Route path="returns" element={<ReturnRequestsPage />} />
                   <Route path="messages/:conversationId?" element={<CustomerMessagesPage />} />
                   <Route path="support/:conversationId?" element={<CustomerSupportPage />} />
@@ -231,6 +235,7 @@ function App() {
         </AdvertisingProvider>
       </CurrencyProvider>
     </ThemeProvider>
+    </MotionConfig>
   );
 }
 

@@ -32,6 +32,15 @@ const ACCOUNT_NAV = [
   {
     to: '/account/orders',
     label: 'My Orders',
+    children: [{
+      to: '/account/orders/history',
+      label: 'Order History',
+      icon: (
+        <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.9} d="M8 5.25h8A1.75 1.75 0 0117.75 7v11A1.75 1.75 0 0116 19.75H8A1.75 1.75 0 016.25 18V7A1.75 1.75 0 018 5.25Zm2.25 3.5h3.5m-3.5 3.5h3.5M4.25 8.5V6A1.75 1.75 0 016 4.25h8M14.75 15.75a2 2 0 104 0 2 2 0 00-4 0Zm4 1.5 1.5 1.5" />
+        </svg>
+      ),
+    }],
     icon: (
       <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.9} d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007z" />
@@ -79,6 +88,15 @@ const ACCOUNT_NAV = [
   {
     to: '/account/rentals',
     label: 'My Rentals',
+    children: [{
+      to: '/account/rentals/history',
+      label: 'Rental History',
+      icon: (
+        <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.9} d="M4.75 5.25h14.5A1.75 1.75 0 0121 7v12.25H3V7a1.75 1.75 0 011.75-1.75ZM7 9h10M7 12.5h4m4.5 2a2 2 0 104 0 2 2 0 00-4 0Zm4 1.5 1.5 1.5" />
+        </svg>
+      ),
+    }],
     icon: (
       <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.9} d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.149-.504 1.149-1.125v-5.432c0-.396-.216-.764-.564-.95l-4.333-2.167a1.5 1.5 0 00-.67-.158H7.5" />
@@ -137,6 +155,9 @@ export default function AccountLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
+  const expandedNavItem = ACCOUNT_NAV.find((item) =>
+    item.children && (location.pathname === item.to || location.pathname.startsWith(`${item.to}/`))
+  );
 
   if (!isAuthenticated) {
     if (location.pathname === '/account/rewards') {
@@ -196,6 +217,31 @@ export default function AccountLayout() {
             <span>Logout</span>
           </button>
         </nav>
+        {expandedNavItem && (
+          <nav
+            className="relative lg:hidden -mt-2 mb-4 ml-4 flex flex-col gap-1 pl-3"
+            aria-label={`${expandedNavItem.label} pages`}
+          >
+            <span aria-hidden="true" className="absolute left-0 -top-1 h-5 w-3 rounded-bl-xl border-b-2 border-l-2 border-gray-200" />
+            {expandedNavItem.children.map((child) => (
+              <NavLink
+                key={child.to}
+                to={child.to}
+                end
+                className={({ isActive }) =>
+                  `inline-flex min-h-9 items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+                    isActive
+                      ? 'border-blue-100 bg-white text-[var(--color-primary)] shadow-xs'
+                      : 'border-transparent text-gray-600 hover:bg-white hover:text-[var(--color-primary)]'
+                  }`
+                }
+              >
+                {child.icon}
+                <span>{child.label}</span>
+              </NavLink>
+            ))}
+          </nav>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Desktop Sidebar (Matching Image 1) */}
@@ -205,21 +251,44 @@ export default function AccountLayout() {
             </p>
             <nav className="space-y-1" aria-label="Account sections">
               {ACCOUNT_NAV.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
-                      isActive
-                        ? 'bg-[var(--color-primary)] text-white shadow-xs'
-                        : 'text-gray-700 hover:bg-blue-50/70 hover:text-[var(--color-primary)]'
-                    }`
-                  }
-                >
-                  {item.icon}
-                  <span>{item.label}</span>
-                </NavLink>
+                <div key={item.to}>
+                  <NavLink
+                    to={item.to}
+                    end={item.end}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
+                        isActive
+                          ? 'bg-[var(--color-primary)] text-white shadow-xs'
+                          : 'text-gray-700 hover:bg-blue-50/70 hover:text-[var(--color-primary)]'
+                      }`
+                    }
+                  >
+                    {item.icon}
+                    <span>{item.label}</span>
+                  </NavLink>
+                  {expandedNavItem?.to === item.to && (
+                    <div className="relative ml-5 mt-1 space-y-1 py-1 pl-3">
+                      <span aria-hidden="true" className="absolute left-0 -top-1 h-7 w-3 rounded-bl-xl border-b-2 border-l-2 border-gray-200" />
+                      {item.children.map((child) => (
+                        <NavLink
+                          key={child.to}
+                          to={child.to}
+                          end
+                          className={({ isActive }) =>
+                            `flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold transition-colors ${
+                              isActive
+                                ? 'bg-gray-50 text-gray-800'
+                                : 'text-gray-600 hover:bg-blue-50/70 hover:text-[var(--color-primary)]'
+                            }`
+                          }
+                        >
+                          {child.icon}
+                          <span>{child.label}</span>
+                        </NavLink>
+                      ))}
+                    </div>
+                  )}
+                </div>
               ))}
 
               <div className="pt-2 mt-2 border-t border-gray-100">

@@ -1,20 +1,57 @@
 /*
  * DealsOfTheDay.jsx — Deals of the day with live countdown timer
- * Matches SpotlightProducts 4-column desktop sizing (`calc((100%-3.75rem)/4)`)
- * so all 4 deal cards sit cleanly inside one row with zero right-edge clipping.
+ * Uses the same animated sliding mechanics as the Spotlight carousel:
+ * cards glide horizontally with direction-aware Framer Motion transitions.
  */
 import { useState, useEffect, useRef } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { DEALS_OF_THE_DAY } from '../../data/deals.js';
 import { useCart } from '../../context/CartContext.jsx';
 import { useCurrency } from '../../context/currencyStore.js';
 
+const EASE = [0.25, 1, 0.5, 1];
+const TRANSITION = { duration: 0.5, ease: EASE };
+const SLIDE_DISTANCE = 220;
+
+const dealVariants = {
+  enter: (direction) => ({ x: direction * SLIDE_DISTANCE, opacity: 0 }),
+  center: { x: 0, opacity: 1 },
+  exit: (direction) => ({ x: direction * -SLIDE_DISTANCE, opacity: 0 }),
+};
+
+const SLOT_VISIBILITY = {
+  0: 'hidden lg:flex',
+  1: 'flex',
+  2: 'hidden sm:flex',
+  3: 'hidden lg:flex',
+};
+
+function getViewport() {
+  if (typeof window === 'undefined') return 'lg';
+  if (window.matchMedia('(min-width: 1024px)').matches) return 'lg';
+  if (window.matchMedia('(min-width: 640px)').matches) return 'md';
+  return 'sm';
+}
+
+function getSlotMotion(slot, viewport) {
+  const isMiddle = slot === 1 || slot === 2;
+  if (viewport === 'sm') return { y: 0, scaleY: 1 };
+  if (viewport === 'md') return isMiddle ? { y: -8, scaleY: 1.04 } : { y: 0, scaleY: 1 };
+  return isMiddle ? { y: -18, scaleY: 1.06 } : { y: 16, scaleY: 1 };
+}
+
 export default function DealsOfTheDay() {
   const { addToCart } = useCart();
   const { formatPrice } = useCurrency();
   const { t } = useTranslation();
-  const trackRef = useRef(null);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const [isAnimating, setIsAnimating] = useState(false);
+  const [touchStartX, setTouchStartX] = useState(null);
+  const [viewport, setViewport] = useState(getViewport);
+  const lockTimerRef = useRef(null);
 
   // Countdown timer state initialized to 21 hours 36 mins
   const [timeLeft, setTimeLeft] = useState({
@@ -42,29 +79,68 @@ export default function DealsOfTheDay() {
     return () => clearInterval(timer);
   }, []);
 
-  const formatDigits = (n) => String(n).padStart(2, '0');
+  useEffect(() => {
+    const lgQuery = window.matchMedia('(min-width: 1024px)');
+    const smQuery = window.matchMedia('(min-width: 640px)');
+    const updateViewport = () => setViewport(getViewport());
+    lgQuery.addEventListener('change', updateViewport);
+    smQuery.addEventListener('change', updateViewport);
+    return () => {
+      lgQuery.removeEventListener('change', updateViewport);
+      smQuery.removeEventListener('change', updateViewport);
+    };
+  }, []);
 
-  const scrollByStep = (direction) => {
-    const el = trackRef.current;
-    if (!el) return;
-    const card = el.querySelector('.deal-card-item');
-    const step = card ? card.offsetWidth + 20 : 280;
-    const maxScroll = el.scrollWidth - el.clientWidth;
-    if (direction > 0 && el.scrollLeft >= maxScroll - 15) {
-      el.scrollTo({ left: 0, behavior: 'smooth' });
-    } else if (direction < 0 && el.scrollLeft <= 15) {
-      el.scrollTo({ left: maxScroll, behavior: 'smooth' });
-    } else {
-      el.scrollBy({ left: direction * step, behavior: 'smooth' });
+  useEffect(() => () => window.clearTimeout(lockTimerRef.current), []);
+
+  const formatDigits = (n) => String(n).padStart(2, '0');
+  const deals = Array.isArray(DEALS_OF_THE_DAY) ? DEALS_OF_THE_DAY : [];
+  const total = deals.length;
+  const canSlide = total > 4;
+  const slotCount = Math.min(4, total);
+  const slots = Array.from({ length: slotCount }, (_, offset) => ({
+    slot: offset,
+    deal: canSlide ? deals[(currentIndex + offset) % total] : deals[offset],
+  }));
+
+  const lockAnimation = () => {
+    setIsAnimating(true);
+    window.clearTimeout(lockTimerRef.current);
+    lockTimerRef.current = window.setTimeout(() => setIsAnimating(false), 500);
+  };
+
+  const goNext = () => {
+    if (!canSlide || isAnimating) return;
+    setDirection(1);
+    setCurrentIndex((index) => (index + 1) % total);
+    lockAnimation();
+  };
+
+  const goPrev = () => {
+    if (!canSlide || isAnimating) return;
+    setDirection(-1);
+    setCurrentIndex((index) => (index - 1 + total) % total);
+    lockAnimation();
+  };
+
+  const handleTouchStart = (event) => setTouchStartX(event.touches[0].clientX);
+  const handleTouchEnd = (event) => {
+    if (touchStartX === null) return;
+    const diff = event.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(diff) > 50) {
+      if (diff > 0) goPrev();
+      else goNext();
     }
+    setTouchStartX(null);
   };
 
   return (
     <section
-      className="w-full bg-gradient-to-r from-[#072B84] via-[#0B3AA4] to-[#09328E] text-white"
+      className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8"
       aria-label="Deals of the Day"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 relative">
+      <div className="overflow-hidden rounded-3xl bg-gradient-to-r from-[#072B84] via-[#0B3AA4] to-[#09328E] text-white">
+      <div className="px-4 sm:px-6 lg:px-8 py-5 sm:py-6 relative">
         {/* Header with Countdown Clock */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4">
           <div>
@@ -95,112 +171,135 @@ export default function DealsOfTheDay() {
           </div>
         </div>
 
-        {/* 4 Equal Columns Row (matches SpotlightProducts layout) */}
-        <div className="flex items-center gap-3 sm:gap-4">
-          {/* Left Navigation Arrow (outside product cards) */}
-          <button
-            type="button"
-            onClick={() => scrollByStep(-1)}
-            className="hidden sm:flex flex-shrink-0 w-9 h-9 rounded-full bg-white shadow-xl border border-gray-100 items-center justify-center text-gray-700 hover:text-[var(--color-primary)] hover:scale-105 active:scale-95 transition-all cursor-pointer"
-            aria-label="Previous deals"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
-            </svg>
-          </button>
+        {/* Animated sliding deal cards */}
+        <div
+          className="flex items-center gap-3 sm:gap-4"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        >
+          {canSlide && (
+            <button
+              type="button"
+              onClick={goPrev}
+              className="hidden sm:flex flex-shrink-0 w-9 h-9 rounded-full bg-white shadow-xl border border-gray-100 items-center justify-center text-gray-700 hover:text-[var(--color-primary)] hover:scale-105 active:scale-95 transition-all cursor-pointer"
+              aria-label="Previous deals"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+          )}
 
-          <div
-            ref={trackRef}
-            className="flex-1 flex gap-3.5 sm:gap-4 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory py-0.5"
-          >
-            {DEALS_OF_THE_DAY.map((deal) => (
-              <div
-                key={deal.id}
-                className="deal-card-item w-full sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-3rem)/4)] flex-shrink-0 snap-start bg-white text-gray-900 rounded-2xl p-3 sm:p-3.5 shadow-sm flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="rounded-full bg-[var(--color-primary)] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
-                      {deal.discountPercent}% OFF
-                    </span>
-                    <span className="text-[11px] text-gray-400 font-medium truncate ml-2">{deal.brand}</span>
-                  </div>
-
-                  <Link
-                    to={`/product/${deal.id}`}
-                    className="w-full h-28 flex items-center justify-center p-2 bg-gray-50 rounded-xl my-1.5 overflow-hidden"
+          <div className="flex-1 min-w-0 overflow-hidden py-6">
+            <div className="flex items-stretch justify-center gap-3.5 sm:gap-4">
+              <AnimatePresence initial={false} mode="popLayout" custom={direction}>
+                {slots.map(({ slot, deal }) => (
+                  <motion.div
+                    key={deal.id}
+                    layout
+                    custom={direction}
+                    variants={dealVariants}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                    transition={TRANSITION}
+                    className={`min-w-0 flex-1 flex-col will-change-transform ${slot === 1 || slot === 2 ? 'relative z-10' : ''} ${SLOT_VISIBILITY[slot]}`}
                   >
-                    <img
-                      src={deal.image}
-                      alt={deal.name}
-                      className="max-h-full max-w-full object-contain rounded-lg"
-                      loading="lazy"
-                      onError={(e) => {
-                        e.target.onerror = null;
-                        e.target.src = 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=300&auto=format&fit=crop&q=80';
-                      }}
-                    />
-                  </Link>
+                    <motion.div
+                      layout
+                      animate={getSlotMotion(slot, viewport)}
+                      transition={TRANSITION}
+                      className="h-full w-full will-change-transform"
+                    >
+                    <div className="h-full w-full bg-white text-gray-900 rounded-2xl p-3 sm:p-3.5 shadow-sm flex flex-col justify-between">
+                      <div>
+                        <div className="flex items-center justify-between mb-1.5">
+                          <span className="rounded-full bg-[var(--color-primary)] px-2.5 py-0.5 text-[10px] font-bold text-white shadow-xs">
+                            {deal.discountPercent}% OFF
+                          </span>
+                        </div>
 
-                  <Link to={`/product/${deal.id}`} className="block">
-                    <h3 className="text-xs sm:text-[13px] font-bold text-gray-900 hover:text-[var(--color-primary)] transition-colors line-clamp-2 mt-1.5 leading-snug">
-                      {deal.name}
-                    </h3>
-                  </Link>
-                  <p className="text-[11px] text-gray-400 mt-0.5">{deal.unit}</p>
+                        <Link
+                          to={`/product/${deal.id}`}
+                          className="w-full h-28 flex items-center justify-center p-2 bg-gray-50 rounded-xl my-1.5 overflow-hidden"
+                        >
+                          <img
+                            src={deal.image}
+                            alt={deal.name}
+                            className="max-h-full max-w-full object-contain rounded-lg"
+                            loading="lazy"
+                            onError={(e) => {
+                              e.target.onerror = null;
+                              e.target.src = 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=300&auto=format&fit=crop&q=80';
+                            }}
+                          />
+                        </Link>
 
-                  {/* Stock Bar */}
-                  <div className="mt-2">
-                    <div className="flex justify-between text-[10px] text-gray-500 font-medium mb-1">
-                      <span>Claimed: {deal.soldPercent}%</span>
-                      <span className="text-amber-600 font-bold">Few Left</span>
+                        <Link to={`/product/${deal.id}`} className="block">
+                          <h3 className="text-xs sm:text-[13px] font-bold text-gray-900 hover:text-[var(--color-primary)] transition-colors line-clamp-2 min-h-[2.25rem] mt-1.5 leading-snug">
+                            {deal.name}
+                          </h3>
+                        </Link>
+                        <p className="text-[11px] text-gray-400 mt-0.5">{deal.unit}</p>
+
+                        {/* Stock Bar */}
+                        <div className="mt-2">
+                          <div className="flex justify-between text-[10px] text-gray-500 font-medium mb-1">
+                            <span>Claimed: {deal.soldPercent}%</span>
+                            <span className="text-amber-600 font-bold">Few Left</span>
+                          </div>
+                          <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                            <div
+                              className="h-full bg-[var(--color-primary)] rounded-full"
+                              style={{ width: `${deal.soldPercent}%` }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="mt-3 pt-2.5 border-t border-gray-100 flex items-center justify-between gap-2">
+                        <div className="flex min-w-0 items-baseline gap-1.5 whitespace-nowrap">
+                          <span className="text-[13px] sm:text-sm font-extrabold text-[#1A56DB]">
+                            {formatPrice(deal.dealPrice)}
+                          </span>
+                          <span className="text-[10px] text-gray-400 line-through">
+                            {formatPrice(deal.originalPrice)}
+                          </span>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => addToCart({ id: deal.id, name: deal.name, price: deal.dealPrice })}
+                          className="px-3 py-1 bg-[#1A56DB] hover:bg-[var(--color-primary-600)] text-white font-bold text-[10px] sm:text-[11px] rounded-lg shadow-xs transition-colors cursor-pointer flex-shrink-0 whitespace-nowrap flex items-center gap-1"
+                        >
+                          <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13 5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                          </svg>
+                          {t('actions.addToCart')}
+                        </button>
+                      </div>
                     </div>
-                    <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-[var(--color-primary)] rounded-full"
-                        style={{ width: `${deal.soldPercent}%` }}
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-3 pt-2.5 border-t border-gray-100 flex items-center justify-between gap-2">
-                  <div className="flex min-w-0 items-baseline gap-1.5 whitespace-nowrap">
-                    <span className="text-[13px] sm:text-sm font-extrabold text-[#1A56DB]">
-                      {formatPrice(deal.dealPrice)}
-                    </span>
-                    <span className="text-[10px] text-gray-400 line-through">
-                      {formatPrice(deal.originalPrice)}
-                    </span>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => addToCart({ id: deal.id, name: deal.name, price: deal.dealPrice })}
-                    className="px-3 py-1 bg-[#1A56DB] hover:bg-[var(--color-primary-600)] text-white font-bold text-[10px] sm:text-[11px] rounded-lg shadow-xs transition-colors cursor-pointer flex-shrink-0 whitespace-nowrap flex items-center gap-1"
-                  >
-                    <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13 5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-                    </svg>
-                    {t('actions.addToCart')}
-                  </button>
-                </div>
-              </div>
-            ))}
+                    </motion.div>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </div>
           </div>
 
-          {/* Right Navigation Arrow */}
-          <button
-            type="button"
-            onClick={() => scrollByStep(1)}
-            className="hidden sm:flex flex-shrink-0 w-9 h-9 rounded-full bg-white shadow-xl border border-gray-100 items-center justify-center text-gray-700 hover:text-[var(--color-primary)] hover:scale-105 active:scale-95 transition-all cursor-pointer"
-            aria-label="Next deals"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
+          {canSlide && (
+            <button
+              type="button"
+              onClick={goNext}
+              className="hidden sm:flex flex-shrink-0 w-9 h-9 rounded-full bg-white shadow-xl border border-gray-100 items-center justify-center text-gray-700 hover:text-[var(--color-primary)] hover:scale-105 active:scale-95 transition-all cursor-pointer"
+              aria-label="Next deals"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          )}
         </div>
+      </div>
       </div>
     </section>
   );

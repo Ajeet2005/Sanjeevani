@@ -214,7 +214,7 @@ export default function SecurityPage() {
           onClick={() => setDeleteConfirmOpen(true)}
           className="self-start sm:self-center px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer flex-shrink-0"
         >
-          Request Account Deletion
+          Delete Account
         </button>
       </section>
 

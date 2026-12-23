@@ -218,7 +218,7 @@ export default function RewardsPage() {
         </aside>
       </section>
 
-      <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_280px]" aria-labelledby="available-rewards-heading">
+      <section className="grid gap-4" aria-labelledby="available-rewards-heading">
         <div className="rounded-2xl border border-blue-100 bg-white p-4 shadow-sm sm:p-5 lg:p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="flex items-center gap-3">
@@ -279,26 +279,7 @@ export default function RewardsPage() {
           )}
         </div>
 
-        <aside className="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-[#071D55] via-[#0B3D91] to-[#1A56DB] p-5 text-white shadow-md sm:p-6" aria-labelledby="plus-rewards-heading">
-          <span aria-hidden="true" className="absolute -right-12 -top-12 h-40 w-40 rounded-full border-[20px] border-white/10" />
-          <span aria-hidden="true" className="absolute bottom-2 right-4 text-3xl text-sky-200/80">✦</span>
-          <div className="relative">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-300/20 px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-wide text-amber-200">
-              <StarIcon className="h-3.5 w-3.5" /> Membership benefits
-            </span>
-            <h2 id="plus-rewards-heading" className="mt-4 font-[var(--font-heading)] text-xl font-extrabold leading-tight">Earn even more with Sanjeevani Plus</h2>
-            <p className="mt-2 text-[11px] leading-5 text-blue-100">Get extra savings and a reward-points multiplier on eligible orders.</p>
-            <ul className="mt-4 space-y-2.5 text-[10px] font-semibold text-white/95">
-              <li className="flex items-start gap-2"><span className="mt-px text-sky-200">✓</span><span>5% extra discount on medicines and wellness products</span></li>
-              <li className="flex items-start gap-2"><span className="mt-px text-sky-200">✓</span><span>2× reward points with the Plus plan</span></li>
-              <li className="flex items-start gap-2"><span className="mt-px text-sky-200">✓</span><span>Free delivery on orders above Rs. 499</span></li>
-            </ul>
-            <p className="mt-4 text-[10px] font-semibold text-blue-100">Plans from Rs. 199 for 3 months</p>
-            <Link to="/plus" className="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-[10px] font-extrabold text-[#0C3C9C] shadow-sm transition hover:-translate-y-0.5 hover:bg-blue-50">
-              Explore Plus plans <span aria-hidden="true">→</span>
-            </Link>
-          </div>
-        </aside>
+
       </section>
 
       <section className="grid gap-4 lg:grid-cols-2" aria-label="Your rewards and points history">

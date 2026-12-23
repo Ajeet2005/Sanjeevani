@@ -14,6 +14,8 @@ import Footer from './Footer.jsx';
 import HomePreloader from '../common/HomePreloader.jsx';
 import PageSkeletonLoader from '../ui/PageSkeletonLoader.jsx';
 import BackToTopButton from '../common/BackToTopButton.jsx';
+import ScrollProgressBar from '../motion/ScrollProgressBar.jsx';
+import { PageTransition } from '../motion/MotionPrimitives.jsx';
 
 function MainLayout() {
   const location = useLocation();
@@ -49,10 +51,14 @@ function MainLayout() {
       </a>
 
       {isJournalRoute ? (
-        <JournalNavbar />
+        <>
+          <ScrollProgressBar />
+          <JournalNavbar />
+        </>
       ) : (
         <>
           <Navbar />
+          <ScrollProgressBar inNavigationGap />
           <CategoryBar />
         </>
       )}
@@ -62,7 +68,9 @@ function MainLayout() {
         {routeLoading && location.pathname !== '/' ? (
           <PageSkeletonLoader />
         ) : (
-          <Outlet />
+          <PageTransition routeKey={location.pathname}>
+            <Outlet />
+          </PageTransition>
         )}
       </main>
 

@@ -28,7 +28,6 @@ export default function BlogPostPage() {
   const [relatedPosts, setRelatedPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState('');
-  const [copied, setCopied] = useState(false);
   const [activeId, setActiveId] = useState('');
   const [retryCount, setRetryCount] = useState(0);
 
@@ -220,12 +219,6 @@ export default function BlogPostPage() {
       },
     };
   }, []);
-
-  const handleCopyLink = () => {
-    navigator.clipboard.writeText(window.location.href);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
-  };
 
   const handleShare = (platform) => {
     const url = encodeURIComponent(window.location.href);
@@ -467,7 +460,7 @@ export default function BlogPostPage() {
                 <h4 className="text-lg font-bold text-gray-900 font-[var(--font-heading)]">
                   {authorDisplayName}
                 </h4>
-                <p className="text-xs sm:text-sm text-gray-600 mt-1.5 leading-relaxed italic">
+                <p className="text-xs sm:text-sm text-gray-600 mt-1.5 leading-relaxed text-justify">
                   {authorBioText}
                 </p>
               </div>
@@ -513,35 +506,37 @@ export default function BlogPostPage() {
                 <button
                   type="button"
                   onClick={() => handleShare('twitter')}
-                  className="px-3 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 text-xs font-medium text-gray-700 flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="h-8 w-8 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-700 flex items-center justify-center transition-colors cursor-pointer"
                   title="Share on X"
+                  aria-label="Share on X"
                 >
-                  <span className="font-bold">𝕏</span> X
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                  </svg>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleShare('facebook')}
-                  className="px-3 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 text-xs font-medium text-gray-700 flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="h-8 w-8 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-700 flex items-center justify-center transition-colors cursor-pointer"
                   title="Share on Facebook"
+                  aria-label="Share on Facebook"
                 >
-                  Facebook
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="#1877F2" aria-hidden="true">
+                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                  </svg>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleShare('linkedin')}
-                  className="px-3 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 text-xs font-medium text-gray-700 flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="h-8 w-8 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-700 flex items-center justify-center transition-colors cursor-pointer"
                   title="Share on LinkedIn"
+                  aria-label="Share on LinkedIn"
                 >
-                  LinkedIn
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="#0A66C2" aria-hidden="true">
+                    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z" />
+                  </svg>
                 </button>
               </div>
-              <button
-                type="button"
-                onClick={handleCopyLink}
-                className="mt-3 w-full py-2 rounded-lg bg-gray-50 hover:bg-gray-100 text-xs font-semibold text-gray-700 border border-gray-200 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <span>{copied ? '✓ Link copied!' : '📋 Copy article link'}</span>
-              </button>
             </div>
           </aside>
         </div>
@@ -599,10 +594,10 @@ export default function BlogPostPage() {
                     )}
                     <div className="p-5 flex-1 flex flex-col justify-between">
                       <div>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-primary)]">
+                        <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-[var(--color-primary)] border border-blue-100 mb-2.5">
                           {rCat}
                         </span>
-                        <h4 className="text-sm font-bold text-gray-900 mt-1.5 line-clamp-2 group-hover:text-[var(--color-primary)] transition-colors leading-snug">
+                        <h4 className="text-sm font-bold text-gray-900 line-clamp-2 group-hover:text-[var(--color-primary)] transition-colors leading-snug">
                           {rPost.title}
                         </h4>
                         {rPost.excerpt && (

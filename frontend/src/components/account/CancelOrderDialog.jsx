@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { motion } from 'motion/react';
 import { canCancelOrder, CANCELLATION_REASONS, getOrderItemStatus } from '../../utils/orderFlow.js';
+import { MOTION_EASE } from '../motion/motionConfig.js';
 
 export default function CancelOrderDialog({ order, items = [], onClose, onConfirm }) {
   const eligibleItems = items.filter((item) => canCancelOrder(order, item));
@@ -34,8 +36,11 @@ export default function CancelOrderDialog({ order, items = [], onClose, onConfir
   if (!order) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/45 p-4"
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.18, ease: MOTION_EASE }}
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/45 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="cancel-order-heading"
@@ -43,7 +48,13 @@ export default function CancelOrderDialog({ order, items = [], onClose, onConfir
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <form onSubmit={handleSubmit} className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-gray-100 bg-white p-5 shadow-2xl sm:p-6">
+      <motion.form
+        initial={{ opacity: 0, scale: 0.96, y: 10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.22, ease: MOTION_EASE }}
+        onSubmit={handleSubmit}
+        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-gray-100 bg-white p-5 shadow-2xl sm:p-6"
+      >
         <div className="flex items-start gap-3">
           <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600" aria-hidden="true">
             <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -146,7 +157,7 @@ export default function CancelOrderDialog({ order, items = [], onClose, onConfir
             Confirm Cancellation
           </button>
         </div>
-      </form>
-    </div>
+      </motion.form>
+    </motion.div>
   );
 }
