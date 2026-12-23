@@ -9,20 +9,20 @@ import boneJointsImage from '../../assets/images/health-concerns/spotlight_bone_
 
 const HEALTH_CATEGORY_SPOTLIGHTS = [
   {
-    id: 'diabetes',
-    title: 'Diabetes Care',
-    description: 'Glucometers, sugar-free supplements & daily essentials',
-    image: diabetesImage,
-    imagePosition: '62% 35%',
-    link: '/medicines?category=diabetes',
-  },
-  {
     id: 'stomach-gut',
     title: 'Stomach & Gut',
     description: 'Probiotics, digestive enzymes, antacids & gut wellness',
     image: stomachImage,
     imagePosition: '60% 35%',
     link: '/medicines?category=digestive',
+  },
+  {
+    id: 'diabetes',
+    title: 'Diabetes Care',
+    description: 'Glucometers, sugar-free supplements & daily essentials',
+    image: diabetesImage,
+    imagePosition: '62% 35%',
+    link: '/medicines?category=diabetes',
   },
   {
     id: 'respiratory',

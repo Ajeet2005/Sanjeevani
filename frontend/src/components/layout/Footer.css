@@ -225,11 +225,9 @@
 /* Khalti logo */
 .sjv-khalti-logo {
   display: block;
-  width: 160px;
+  width: 80px;
   max-width: 100%;
   height: auto;
-  border-radius: 8px;
-  box-shadow: 0 2px 6px rgba(16, 58, 158, 0.2);
 }
 
 /* Medical Team Cutout — flush to the bottom edge */

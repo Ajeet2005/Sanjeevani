@@ -27,10 +27,9 @@ const SUPPORT_LINKS = [
 
 const ABOUT_LINKS = [
   { label: 'Our Mission', to: '/' },
-  { label: 'Our Impact', to: '/' },
   { label: 'Partner with Us', to: '/vendors' },
   { label: 'Register as Vendor', to: '/vendor/register' },
-  { label: 'Careers', to: '/' },
+  { label: 'Run Ads', to: '/vendor/promotions' },
   { label: 'Terms & Conditions', to: '/' },
 ];
 
@@ -167,11 +166,11 @@ function Footer() {
           <div className="sjv-payment-box">
             <h3 className="sjv-heading-light">Secure Payment via Khalti</h3>
             <img
-              src="/images/khalti-footer-logo.png"
-              alt="Khalti by IME"
+              src="/images/khalti-logo.png"
+              alt="Khalti"
               className="sjv-khalti-logo"
-              width="760"
-              height="427"
+              width="2028"
+              height="806"
               loading="lazy"
             />
           </div>

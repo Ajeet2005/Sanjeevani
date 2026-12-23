@@ -12,16 +12,16 @@ import catWomen from '../assets/images/health-concerns/cat_womens_wellness.png';
 
 export const HEALTH_CONCERNS = [
   {
-    id: 'diabetes',
-    label: 'Diabetes',
-    image: catDiabetes,
-    link: '/medicines?category=diabetes',
-  },
-  {
     id: 'stomach',
     label: 'Stomach & Gut',
     image: catStomach,
     link: '/medicines?category=digestive',
+  },
+  {
+    id: 'diabetes',
+    label: 'Diabetes',
+    image: catDiabetes,
+    link: '/medicines?category=diabetes',
   },
   {
     id: 'respiratory',
