@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Wireframe — Authentication (Login / Register)</title>
+<style>
+  :root {
+    --ink: #111111; --line: #222222; --muted: #555555;
+    --soft: #f5f5f5; --mid: #e9e9e9; --bg: #f1f1f1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: 13px; line-height: 1.5; color: var(--ink); background: var(--bg);
+  }
+  h1, h2, h3, h4 { margin: 0; font-weight: 700; letter-spacing: -0.02em; }
+  a { color: inherit; }
+
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 16px;
+    background: #111111; color: #ffffff; border-bottom: 2px solid #000000; font-size: 12px; flex-wrap: wrap;
+  }
+  .topbar .brand { display: inline-flex; align-items: center; gap: 8px; margin-right: auto; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; text-decoration: none; }
+  .topbar .brand span.tag { border: 1px solid #777777; padding: 1px 6px; font-weight: 400; letter-spacing: 0.04em; }
+  .topbar a.navlink { color: #ffffff; text-decoration: none; border: 1px solid #6b6b6b; padding: 5px 10px; font-size: 12px; white-space: nowrap; }
+  .topbar a.navlink:hover { border-color: #ffffff; }
+  .topbar a.navlink.active { background: #ffffff; color: #111111; border-color: #ffffff; font-weight: 700; }
+
+  .page { max-width: 1180px; margin: 0 auto; padding: 82px 20px 56px; }
+  .kicker { font-size: 10px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); }
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+  .page-head p { margin: 6px 0 0; color: var(--muted); max-width: 720px; }
+  .badge { display: inline-block; border: 1px solid var(--line); padding: 3px 8px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; background: #ffffff; }
+
+  .note { border: 1px dashed #777777; padding: 8px 10px; font-size: 11px; color: var(--muted); background: #fafafa; margin: 10px 0; }
+  .note b { color: var(--ink); }
+
+  .wf-frame { border: 1px solid var(--line); background: #e6e6e6; padding: 18px; margin-top: 14px; }
+  .split-card { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); background: #ffffff; min-height: 430px; }
+  .brand-panel {
+    border-right: 1px solid var(--line);
+    background: repeating-linear-gradient(45deg, #ececec, #ececec 10px, #e2e2e2 10px, #e2e2e2 20px);
+    padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+  }
+  .logo-ph { border: 1px solid var(--line); background: #ffffff; padding: 8px 12px; font-weight: 700; display: inline-flex; width: fit-content; gap: 6px; align-items: center; }
+  .logo-ph .dot { width: 14px; height: 14px; border: 1px solid #111111; display: inline-block; }
+  .img-ph {
+    border: 1px dashed #444444; background: #fafafa; display: flex; align-items: center; justify-content: center;
+    text-align: center; color: #444444; font-size: 11px; padding: 10px; min-height: 56px;
+  }
+  .brand-copy h2 { font-size: 18px; background: #ffffff; border: 1px solid var(--line); padding: 6px 8px; display: inline-block; }
+  .brand-copy .sub { margin-top: 8px; font-style: italic; background: #ffffff; border: 1px dashed #666666; padding: 5px 8px; display: inline-block; font-size: 12px; color: #333333; }
+  .brand-copy .meta { margin-top: 8px; font-size: 10px; color: #444444; }
+
+  .form-panel { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); }
+  .tab { text-align: center; padding: 9px 8px; font-weight: 700; font-size: 12px; border-bottom: 3px solid transparent; color: #666666; }
+  .tab.active { border-bottom-color: #111111; color: #111111; background: #f4f4f4; }
+  .form-title h3 { font-size: 16px; }
+  .form-title p { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
+  .alert { border: 1px solid var(--line); background: #f5f5f5; padding: 7px 9px; font-size: 11px; }
+  .alert.dashed { border-style: dashed; color: #444444; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 11px; font-weight: 700; }
+  .input {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    border: 1px solid #222222; background: #fafafa; padding: 8px 10px; font-size: 11px; color: #555555;
+  }
+  .input .adorn { border: 1px solid #777777; padding: 0 4px; font-size: 9px; color: #333333; background: #ffffff; white-space: nowrap; }
+  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: #444444; }
+  .checkbox { display: inline-flex; align-items: center; gap: 6px; }
+  .box { width: 13px; height: 13px; border: 1px solid #111111; display: inline-block; background: #ffffff; }
+  .link { text-decoration: underline; font-weight: 700; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
+    border: 1px solid #111111; padding: 9px 12px; font: inherit; font-size: 12px; font-weight: 700;
+    background: #ffffff; color: #111111; text-align: center;
+  }
+  .btn.primary { background: #111111; color: #ffffff; }
+  .divider { display: flex; align-items: center; gap: 8px; color: #666666; font-size: 10px; margin: 2px 0; }
+  .divider::before, .divider::after { content: ""; flex: 1; border-top: 1px solid #999999; }
+  .social-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .social-row .btn { padding: 7px 8px; font-weight: 400; font-size: 11px; }
+  .center { text-align: center; font-size: 11px; color: #444444; }
+
+  .strength { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 2px; }
+  .strength span { height: 4px; border: 1px solid #888888; background: #ffffff; }
+  .strength span.on { background: #111111; border-color: #111111; }
+  .rule-list { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px; font-size: 10px; color: #555555; border: 1px dashed #777777; padding: 7px 8px; background: #fafafa; }
+
+  .states { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 22px; }
+  .state-card { border: 1px solid var(--line); background: #ffffff; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .state-card h3 { font-size: 14px; }
+  .state-card .sub { color: var(--muted); font-size: 11px; margin: 0; }
+  .state-tag { display: inline-block; width: fit-content; border: 1px solid #111111; background: #f0f0f0; padding: 2px 7px; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .otp-box { border: 1px solid var(--line); background: #f1f1f1; padding: 8px 10px; font-size: 11px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .success-icon { width: 44px; height: 44px; border: 1px solid #111111; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; background: #f0f0f0; }
+  .steps { display: grid; gap: 8px; margin-top: 10px; }
+  .step-row { display: flex; align-items: center; gap: 10px; border: 1px solid #777777; background: #ffffff; padding: 8px 10px; font-size: 11px; }
+  .step-row .n { width: 20px; height: 20px; border: 1px solid #111111; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
+  .step-row.active { background: #f0f0f0; border-color: #111111; font-weight: 700; }
+
+  .footer-note { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 10px; font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+  @media (max-width: 860px) {
+    .split-card, .states { grid-template-columns: 1fr; }
+    .brand-panel { border-right: 0; border-bottom: 1px solid var(--line); min-height: 220px; }
+  }
+  @media (max-width: 620px) {
+    .topbar .brand { width: 100%; margin-right: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar" aria-label="Wireframe switcher">
+  <a class="brand" href="index.html" aria-label="Sanjeevani wireframes home">Sanjeevani <span class="tag">Wireframes</span></a>
+  <a class="navlink" href="index.html">Index</a>
+  <a class="navlink active" href="auth.html" aria-current="page">Auth</a>
+  <a class="navlink" href="products.html">Products</a>
+  <a class="navlink" href="blog.html">Blog</a>
+  <a class="navlink" href="admin.html">Admin</a>
+</header>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <p class="kicker">Wireframe 01 · Source: LoginPage.jsx · RegisterPage.jsx · AuthShell.jsx · AuthFields.jsx</p>
+      <h1 style="font-size:24px;margin-top:6px;">Authentication — Login / Register</h1>
+      <p>Standalone split-screen auth card (no site navbar, no site footer). Equal 6/6 columns on desktop with a softly blurred ambient backdrop; columns stack on mobile.</p>
+    </div>
+    <span class="badge">Route: /login · /register</span>
+  </div>
+
+  <div class="note">
+    <b>Shell:</b> Ambient full-bleed <b>[background photograph, blurred]</b> → centered card max-width 1060px, radius 24px, two columns:
+    <b>Left = photographic brand panel</b> (logo top-left, headline + italic subtitle bottom-left), <b>Right = white form panel</b> (tabs pinned to top, content vertically centered).
+  </div>
+
+  <div class="wf-frame">
+    <div class="split-card">
+      <!-- LEFT BRAND PANEL -->
+      <div class="brand-panel">
+        <div class="logo-ph"><span class="dot"></span> [Sanjeevani Logo]</div>
+        <div style="display:grid;gap:8px;">
+          <div class="img-ph" style="min-height:120px;">[Photograph — mother &amp; child / family hero image]<br />object-fit: cover · dark scrim at bottom</div>
+          <div class="brand-copy">
+            <h2>[Headline: “Healthy Lives. Happier You.”]</h2>
+            <div class="sub">[Italic subtitle: “Premium healthcare products, rentals and more.”]</div>
+            <div class="meta">Swaps on tab switch → “Your Health, Our Priority.” / “Join Sanjeevani for a healthier tomorrow.”</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT FORM PANEL -->
+      <div class="form-panel">
+        <div class="tabs" role="tablist" aria-label="Auth mode">
+          <div class="tab active" role="tab" aria-selected="true">Login</div>
+          <div class="tab" role="tab" aria-selected="false">Register</div>
+        </div>
+
+        <div class="form-title">
+          <h3>Welcome Back!</h3>
+          <p>Sign in to continue your healthcare journey</p>
+        </div>
+
+        <div class="alert dashed">[Error alert slot — e.g. “Please enter your email address or phone number and password.”]<br />[Notice slot — e.g. social login preview message]</div>
+
+        <div class="field">
+          <label>Email address or phone number</label>
+          <div class="input"><span>[✉ icon]</span><span style="flex:1;">[ Placeholder: “Email Address or Phone” ]</span></div>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <div class="input"><span>[🔒 icon]</span><span style="flex:1;">[ Placeholder: “Password” ]</span><span class="adorn">[eye toggle]</span></div>
+        </div>
+
+        <div class="row-between">
+          <span class="checkbox"><span class="box"></span> Remember me</span>
+          <a class="link" href="#states">Forgot password?</a>
+        </div>
+
+        <div class="btn primary">Login</div>
+
+        <div class="divider">or continue with</div>
+        <div class="social-row">
+          <div class="btn">[G] Google</div>
+          <div class="btn">[Apple] Apple</div>
+        </div>
+
+        <div class="center">Don’t have an account? <a class="link" href="#states">Register</a></div>
+      </div>
+    </div>
+
+    <div class="steps" aria-label="Register flow states">
+      <div class="step-row"><span class="n">1</span> Register form (tab 2) — fields below → validation → send OTP</div>
+      <div class="step-row"><span class="n">2</span> OTP step — “Verify Your Phone Number” → demo code box → 6-digit OTP → Verify &amp; Complete Registration</div>
+      <div class="step-row"><span class="n">3</span> Verified state — “Phone Verified!” → Proceed to Login</div>
+    </div>
+  </div>
+
+  <!-- REGISTER FORM STATE -->
+  <section id="states" class="states" aria-label="Register and OTP wireframe states">
+    <article class="state-card">
+      <span class="state-tag">State · Register tab</span>
+      <div class="form-title">
+        <h3>Create Your Account</h3>
+        <p>Start your journey with Sanjeevani</p>
+      </div>
+      <div class="alert dashed">[Error alert slot — e.g. “Passwords do not match.”]</div>
+
+      <div class="field">
+        <label>Full Name</label>
+        <div class="input"><span>[👤 icon]</span><span style="flex:1;">[ Placeholder: “Full Name” ]</span></div>
+      </div>
+      <div class="field">
+        <label>Email Address</label>
+        <div class="input"><span>[✉ icon]</span><span style="flex:1;">[ Placeholder: “Email Address” ]</span></div>
+      </div>
+      <div class="field">
+        <label>Phone Number</label>
+        <div class="input"><span>[☎ icon]</span><span style="flex:1;">[ Placeholder: “Phone Number (+977)” ]</span></div>
+      </div>
+      <div class="field">
+        <label>Password (8+ characters)</label>
+        <div class="input"><span>[🔒 icon]</span><span style="flex:1;">[ Placeholder: “Password (8+ characters)” ]</span><span class="adorn">[eye toggle]</span></div>
+        <div class="strength" aria-label="Password strength bar (4 segments)"><span class="on"></span><span class="on"></span><span></span><span></span></div>
+        <div class="rule-list">
+          <span>• 8+ characters</span><span>• Upper &amp; lowercase</span>
+          <span>• Includes a number</span><span>• Special character</span>
+        </div>
+        <div style="font-size:10px;color:#555555;">[Floating strength popover: Weak / Fair / Good / Strong]</div>
+      </div>
+      <div class="field">
+        <label>Confirm Password</label>
+        <div class="input"><span>[🔒 icon]</span><span style="flex:1;">[ Placeholder: “Confirm Password” ]</span><span class="adorn">[eye toggle]</span></div>
+      </div>
+      <div class="checkbox" style="align-items:flex-start;">
+        <span class="box" style="margin-top:2px;"></span>
+        <span>I agree to the <a class="link" href="#states">Terms and Conditions</a></span>
+      </div>
+      <div class="btn primary">Register</div>
+      <div class="center">Already have an account? <a class="link" href="#">Login</a></div>
+    </article>
+
+    <div style="display:flex;flex-direction:column;gap:18px;">
+      <article class="state-card">
+        <span class="state-tag">State · OTP verification</span>
+        <div class="form-title">
+          <h3>Verify Your Phone Number</h3>
+          <p>Enter the demo OTP for <b>[submitted phone number]</b></p>
+        </div>
+        <div class="otp-box">
+          <span>Demo code: <b>123456</b></span>
+          <span>Expires in 04:58</span>
+        </div>
+        <div class="alert dashed">[OTP notice slot: “A new demo OTP is ready.”] · [Error slot: “That code is incorrect. 4 attempts remaining.”]</div>
+        <div class="field">
+          <label>6-Digit OTP Code</label>
+          <div class="input"><span>[☎ icon]</span><span style="flex:1;">[ Placeholder: “Enter 6-digit code” ]</span></div>
+          <div style="font-size:10px;color:#555555;">5-minute lifetime · max 5 attempts · digit-only 6-char input</div>
+        </div>
+        <div class="btn primary">Verify &amp; Complete Registration</div>
+        <div class="btn">Resend OTP</div>
+        <div class="center"><a class="link" href="#">← Edit registration details</a></div>
+      </article>
+
+      <article class="state-card">
+        <span class="state-tag">State · Phone verified</span>
+        <div class="success-icon" aria-hidden="true">✓</div>
+        <h3 style="font-size:18px;">Phone Verified!</h3>
+        <p class="sub">Registration &amp; OTP verification UI completed for <b>[phone number]</b>. Connect the backend customer registration API to persist accounts.</p>
+        <div style="max-width:220px;"><div class="btn primary">Proceed to Login</div></div>
+      </article>
+    </div>
+  </section>
+
+  <div class="footer-note">
+    <span>Fields traced from AuthFields.jsx: IconInput (mail / user / phone) + PasswordField (lock icon, eye toggle, optional strength bar).</span>
+    <span>No navbar · no footer · AuthShell full-screen stage</span>
+  </div>
+</main>
+
+</body>
+</html>

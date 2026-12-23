@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Wireframe — Product Page (Listing / Details)</title>
+<style>
+  :root { --ink:#111111; --line:#222222; --muted:#555555; --soft:#f5f5f5; --mid:#e9e9e9; --bg:#f1f1f1; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Courier New", monospace; font-size:13px; line-height:1.5; color:var(--ink); background:var(--bg); }
+  h1,h2,h3,h4,h5 { margin:0; font-weight:700; letter-spacing:-0.02em; }
+  a { color:inherit; }
+
+  .topbar { position:fixed; top:0; left:0; right:0; z-index:100; display:flex; align-items:center; gap:8px; min-height:48px; padding:6px 16px; background:#111111; color:#ffffff; border-bottom:2px solid #000000; font-size:12px; flex-wrap:wrap; }
+  .topbar .brand { display:inline-flex; align-items:center; gap:8px; margin-right:auto; font-weight:700; text-transform:uppercase; letter-spacing:.08em; text-decoration:none; }
+  .topbar .brand span.tag { border:1px solid #777777; padding:1px 6px; font-weight:400; letter-spacing:.04em; }
+  .topbar a.navlink { color:#ffffff; text-decoration:none; border:1px solid #6b6b6b; padding:5px 10px; font-size:12px; white-space:nowrap; }
+  .topbar a.navlink:hover { border-color:#ffffff; }
+  .topbar a.navlink.active { background:#ffffff; color:#111111; border-color:#ffffff; font-weight:700; }
+
+  .page { max-width:1180px; margin:0 auto; padding:82px 20px 56px; }
+  .kicker { font-size:10px; text-transform:uppercase; letter-spacing:.14em; color:var(--muted); }
+  .page-head { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:14px; }
+  .page-head p { margin:6px 0 0; color:var(--muted); max-width:760px; }
+  .badge { display:inline-block; border:1px solid var(--line); padding:3px 8px; font-size:10px; letter-spacing:.08em; text-transform:uppercase; background:#ffffff; white-space:nowrap; }
+  .note { border:1px dashed #777777; padding:8px 10px; font-size:11px; color:var(--muted); background:#fafafa; margin:10px 0; }
+  .note b { color:var(--ink); }
+  .anno { font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:14px 0 6px; display:flex; align-items:center; gap:8px; }
+  .anno::after { content:""; flex:1; border-top:1px dashed #999999; }
+  .ph { border:1px dashed #444444; background:repeating-linear-gradient(45deg,#fafafa,#fafafa 8px,#efefef 8px,#efefef 16px); display:flex; align-items:center; justify-content:center; text-align:center; color:#444444; font-size:11px; padding:8px; }
+  .box { border:1px solid var(--line); background:#ffffff; }
+  .pill { display:inline-flex; align-items:center; border:1px solid #222222; background:#ffffff; padding:3px 9px; border-radius:999px; font-size:10px; white-space:nowrap; }
+  .pill.on { background:#111111; color:#ffffff; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid #111111; background:#ffffff; padding:7px 11px; font:inherit; font-size:11px; font-weight:700; white-space:nowrap; }
+  .btn.primary { background:#111111; color:#ffffff; }
+  .btn.small { padding:4px 8px; font-size:10px; }
+  .field { border:1px solid #222222; background:#fafafa; padding:7px 9px; font-size:11px; color:#555555; display:flex; align-items:center; justify-content:space-between; gap:6px; }
+  .stack { display:grid; gap:8px; }
+  .row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .between { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .section-title { font-size:10px; text-transform:uppercase; letter-spacing:.12em; color:#444444; margin-bottom:8px; }
+
+  /* Navbar wireframe */
+  .site-nav { display:flex; align-items:center; gap:12px; padding:10px 14px; border-bottom:1px solid var(--line); background:#ffffff; }
+  .site-nav .logo { border:1px solid var(--line); padding:5px 9px; font-weight:700; white-space:nowrap; }
+  .site-nav .search { flex:1; display:flex; gap:6px; min-width:160px; }
+  .site-nav .search .field { flex:1; }
+  .site-nav .icons { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .icon-btn { border:1px solid #222222; background:#ffffff; padding:5px 8px; font-size:10px; white-space:nowrap; }
+
+  /* Hero */
+  .hero { border:1px solid #222222; background:repeating-linear-gradient(45deg,#e4e4e4,#e4e4e4 12px,#dddddd 12px,#dddddd 24px); padding:20px; display:flex; justify-content:space-between; gap:16px; align-items:center; flex-wrap:wrap; }
+  .hero h2 { font-size:20px; background:#ffffff; border:1px solid var(--line); padding:4px 8px; display:inline-block; }
+  .hero .ph { min-width:200px; min-height:86px; background:#fafafa; flex:1; max-width:340px; }
+  .hero .copy { max-width:520px; display:grid; gap:8px; }
+
+  /* Pills row */
+  .pills { display:flex; gap:6px; flex-wrap:wrap; }
+
+  /* Layout */
+  .catalog { display:grid; grid-template-columns:230px minmax(0,1fr); gap:16px; align-items:start; }
+  .filters { border:1px solid var(--line); background:#ffffff; padding:12px; display:grid; gap:12px; }
+  .filters h4 { font-size:12px; display:flex; justify-content:space-between; }
+  .filters .block { border-top:1px solid #cccccc; padding-top:10px; }
+  .slider-ticks { display:flex; justify-content:space-between; font-size:10px; color:#444444; margin-top:4px; }
+  .slider-track { height:6px; border:1px solid #222222; background:#ffffff; position:relative; margin:10px 0 4px; }
+  .slider-track::after { content:""; position:absolute; left:0; top:0; bottom:0; width:100%; background:repeating-linear-gradient(90deg,#dddddd,#dddddd 2px,#ffffff 2px,#ffffff 4px); }
+  .slider-thumb { position:absolute; right:-4px; top:50%; width:12px; height:12px; border:1px solid #111111; background:#111111; border-radius:50%; transform:translateY(-50%); z-index:2; }
+  .check-row { display:flex; align-items:center; gap:7px; font-size:11px; padding:2px 0; }
+  .check-row .cb { width:13px; height:13px; border:1px solid #111111; display:inline-block; background:#ffffff; flex-shrink:0; }
+  .check-row .cnt { margin-left:auto; color:#666666; font-size:10px; }
+  .toolbar { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:10px 12px; border:1px solid var(--line); background:#ffffff; margin-bottom:12px; }
+  .grid-3 { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+  .pcard { border:1px solid var(--line); background:#ffffff; padding:10px; display:flex; flex-direction:column; gap:8px; }
+  .pcard .ph { aspect-ratio:4/3; position:relative; }
+  .pcard .ph .disc { position:absolute; left:6px; top:6px; border:1px solid #111111; background:#111111; color:#ffffff; font-size:9px; padding:1px 6px; border-radius:999px; }
+  .pcard .ph .heart { position:absolute; right:6px; top:6px; border:1px solid #222222; background:#ffffff; width:20px; height:20px; display:flex; align-items:center; justify-content:center; border-radius:50%; font-size:10px; }
+  .pcard h4 { font-size:12px; line-height:1.35; }
+  .pcard .meta { font-size:10px; color:#555555; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .rx { border:1px solid #444444; background:#f0f0f0; padding:1px 5px; font-size:9px; font-weight:700; }
+  .pcard .price-row { border-top:1px solid #dddddd; padding-top:7px; display:flex; align-items:center; justify-content:space-between; gap:6px; }
+  .price { font-weight:700; font-size:12px; }
+  .mrp { text-decoration:line-through; color:#777777; font-size:10px; }
+  .grid-note { margin-top:10px; font-size:11px; color:var(--muted); }
+
+  /* Modal wireframe */
+  .modal-wf { border:1px solid var(--line); background:#ffffff; padding:14px; display:grid; gap:12px; }
+  .modal-wf .modal-top { display:flex; align-items:center; justify-content:space-between; gap:8px; border-bottom:1px solid #cccccc; padding-bottom:8px; font-size:11px; color:#444444; }
+  .detail-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; }
+  .gallery .ph { aspect-ratio:1/1; min-height:180px; }
+  .thumbs { display:flex; gap:6px; margin-top:8px; justify-content:center; }
+  .thumbs .ph { width:44px; height:44px; min-height:44px; padding:2px; font-size:8px; }
+  .vendor-strip { border:1px solid #222222; border-left:5px solid #111111; padding:8px; display:flex; align-items:center; gap:8px; font-size:10px; margin-top:8px; background:#fafafa; }
+  .vendor-strip .btn { margin-left:auto; }
+  .tabs-row { display:flex; gap:4px; border-bottom:1px solid #222222; margin-top:4px; }
+  .tabs-row span { border:1px solid #222222; border-bottom:0; padding:5px 9px; font-size:10px; background:#f2f2f2; }
+  .tabs-row span.on { background:#ffffff; font-weight:700; }
+  .trust-row { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .trust { border:1px solid #777777; background:#fafafa; padding:8px; font-size:10px; display:flex; gap:8px; align-items:center; }
+  .trust .ico { width:22px; height:22px; border:1px solid #222222; display:flex; align-items:center; justify-content:center; background:#ffffff; flex-shrink:0; }
+
+  /* Footer wireframe */
+  .footer-wf { border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#ffffff; }
+  .footer-grid { display:grid; grid-template-columns:1.3fr .8fr .9fr .9fr 1fr 1.1fr; gap:10px; padding:14px; background:linear-gradient(90deg,#ffffff 0%,#ffffff 48%,#e2e2e2 48%,#e2e2e2 100%); }
+  .footer-grid h5 { font-size:11px; margin-bottom:5px; }
+  .footer-grid ul { list-style:none; margin:0; padding:0; display:grid; gap:3px; font-size:10px; color:#444444; }
+  .footer-grid .ph { min-height:52px; font-size:9px; }
+  .khalti-ph { border:1px dashed #222222; padding:5px 8px; font-size:10px; background:#f5f5f5; display:inline-flex; gap:6px; align-items:center; width:fit-content; }
+  .footer-bar { background:#111111; color:#ffffff; text-align:center; font-size:10px; padding:6px; }
+
+  @media (max-width: 960px) {
+    .catalog, .detail-grid { grid-template-columns:1fr; }
+    .grid-3 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .footer-grid { grid-template-columns:repeat(3,1fr); background:#ffffff; }
+  }
+  @media (max-width: 640px) {
+    .grid-3, .trust-row { grid-template-columns:1fr; }
+    .footer-grid { grid-template-columns:repeat(2,1fr); }
+    .topbar .brand { width:100%; margin-right:0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar" aria-label="Wireframe switcher">
+  <a class="brand" href="index.html" aria-label="Sanjeevani wireframes home">Sanjeevani <span class="tag">Wireframes</span></a>
+  <a class="navlink" href="index.html">Index</a>
+  <a class="navlink" href="auth.html">Auth</a>
+  <a class="navlink active" href="products.html" aria-current="page">Products</a>
+  <a class="navlink" href="blog.html">Blog</a>
+  <a class="navlink" href="admin.html">Admin</a>
+</header>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <p class="kicker">Wireframe 02 · Source: MainLayout · Navbar · MedicinesPage.jsx · ProductCard.jsx · CategoryHeroBanner.jsx · ProductDetailPage.jsx · Footer.jsx</p>
+      <h1 style="font-size:24px;margin-top:6px;">Product Page — Listing &amp; Details</h1>
+      <p>Medicines catalog landing page inside the public marketplace layout, plus the product Quick View / detail panel structure used for <code>/product/:id</code>.</p>
+    </div>
+    <span class="badge">Route: /medicines · /product/:id</span>
+  </div>
+
+  <div class="note">
+    <b>Public layout order:</b> TopStrip marquee → sticky Navbar (logo · location · search with Medicines/Equipment toggle · account dropdown · cart badge · language EN/ने · accessibility toolbar) → page content → split Footer (white left curve + brand-blue right panel + navy copyright bar).
+  </div>
+
+  <!-- TOP STRIP + NAVBAR -->
+  <div class="anno">01 · TopStrip + Navbar</div>
+  <div class="box">
+    <div style="border-bottom:1px solid #222222;padding:6px 12px;font-size:10px;color:#444444;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#f5f5f5;">
+      <span>[Marquee strip: DDA licensing · Cold chain delivery · Khalti cashback · infinite loop]</span><span>[aria toolbar / language]</span>
+    </div>
+    <div class="site-nav">
+      <div class="logo">[Logo: Sanjeevani]</div>
+      <div class="search">
+        <div class="field" style="max-width:120px;">[Medicines ▾ | Equipment]</div>
+        <div class="field">[🔍 Search medicines, brands, health concerns…]</div>
+        <div class="btn small">Search</div>
+      </div>
+      <div class="icons">
+        <span class="icon-btn">[📍 Kathmandu]</span>
+        <span class="icon-btn">[👤 Account ▾]</span>
+        <span class="icon-btn">[🛒 Cart (0)]</span>
+        <span class="icon-btn">[EN / ने]</span>
+        <span class="icon-btn">[♿ A11y]</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- BREADCRUMB + HERO -->
+  <div class="anno">02 · Breadcrumb + Category Hero Banner</div>
+  <div style="font-size:11px;color:#555555;margin-bottom:8px;">Home › Categories › <b style="color:#111111;">Medicines (OTC &amp; Rx)</b></div>
+  <div class="hero">
+    <div class="copy">
+      <span style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#444444;">[Eyebrow: Trusted pharmacy partners]</span>
+      <h2>[H1: Medicines (OTC &amp; Rx)]</h2>
+      <div class="field" style="background:#fafafa;">[Description: Browse everyday OTC essentials and prescription medicines from verified pharmacy partners.]</div>
+      <div><span class="btn">[Browse medicines →]</span></div>
+    </div>
+    <div class="ph">[Category Hero Photo — pharmacy / medicine background image, dark gradient overlay, right-aligned subject]</div>
+  </div>
+
+  <!-- HEALTH CONCERN PILLS -->
+  <div class="anno">03 · Shop by health concern — filter pills</div>
+  <div class="between" style="margin-bottom:8px;"><b style="font-size:12px;">Shop by health concern</b><span style="font-size:10px;color:#555555;">(mobile: [Filters (Active)] button opens drawer)</span></div>
+  <div class="pills">
+    <span class="pill on">All Medicines</span><span class="pill">Diabetes</span><span class="pill">Stomach &amp; Gut</span><span class="pill">Respiratory Care</span>
+    <span class="pill">Bone &amp; Joints</span><span class="pill">Skin &amp; Haircare</span><span class="pill">Women’s Wellness</span><span class="pill">Cardiac &amp; Heart Care</span><span class="pill">Pain Relief &amp; Fever</span>
+  </div>
+
+  <!-- MAIN 2-COLUMN CATALOG -->
+  <div class="anno">04 · Catalog — sticky Filters sidebar + product grid</div>
+  <div class="catalog">
+    <aside class="filters" aria-label="Filters wireframe">
+      <h4><span>≡ Filters</span><span style="font-weight:400;font-size:10px;color:#555555;">Reset</span></h4>
+      <div class="block">
+        <div class="between" style="margin-bottom:4px;"><span class="section-title" style="margin:0;">Price</span><span style="border:1px solid #666666;padding:1px 5px;font-size:10px;background:#f3f3f3;">All (Up to Rs 5,000)</span></div>
+        <div class="slider-track"><div class="slider-thumb"></div></div>
+        <div class="slider-ticks"><span>0</span><span>500</span><span>1000</span><span>2000</span><span>5000</span></div>
+        <div style="font-size:10px;color:#666666;margin-top:4px;">[5-stop checkpoint slider — single range input, step 1]</div>
+      </div>
+      <div class="block">
+        <div class="section-title">Health Concerns</div>
+        <div class="stack" style="gap:2px;">
+          <div class="check-row"><span class="cb"></span> Diabetes <span class="cnt">48</span></div>
+          <div class="check-row"><span class="cb"></span> Stomach &amp; Gut <span class="cnt">62</span></div>
+          <div class="check-row"><span class="cb"></span> Respiratory Care <span class="cnt">35</span></div>
+          <div class="check-row"><span class="cb"></span> Bone &amp; Joints <span class="cnt">54</span></div>
+          <div class="check-row"><span class="cb"></span> Skin &amp; Haircare <span class="cnt">71</span></div>
+          <div class="check-row"><span class="cb"></span> Women’s Wellness <span class="cnt">29</span></div>
+          <div class="check-row"><span class="cb"></span> Cardiac &amp; Heart Care <span class="cnt">41</span></div>
+          <div class="check-row"><span class="cb"></span> Pain Relief &amp; Fever <span class="cnt">38</span></div>
+        </div>
+        <div style="font-size:10px;color:#666666;margin-top:4px;">[multi-select checkboxes · counts right-aligned]</div>
+      </div>
+      <div class="block">
+        <div class="section-title">Manufacturer</div>
+        <div class="field" style="margin-bottom:6px;">[🔍 Search brands]</div>
+        <div class="stack" style="gap:2px;">
+          <div class="check-row"><span class="cb"></span> Deurali-Janta (DJPL) <span class="cnt">86</span></div>
+          <div class="check-row"><span class="cb"></span> Lomus Pharmaceuticals <span class="cnt">72</span></div>
+          <div class="check-row"><span class="cb"></span> Nepal Pharma (NPL) <span class="cnt">54</span></div>
+          <div class="check-row"><span class="cb"></span> Himalaya Wellness <span class="cnt">68</span></div>
+          <div class="check-row"><span class="cb"></span> Cipla Nepal <span class="cnt">45</span></div>
+          <div class="check-row"><span class="cb"></span> Sun Pharma <span class="cnt">42</span></div>
+        </div>
+        <div style="font-size:10px;color:#333333;font-weight:700;margin-top:6px;text-decoration:underline;">Show all 10 brands</div>
+        <div style="font-size:10px;color:#666666;margin-top:3px;">[scrollable list, max-height ~12rem]</div>
+      </div>
+    </aside>
+
+    <section aria-label="Product grid wireframe">
+      <div class="toolbar">
+        <div><b style="font-size:12px;">Available Medicines</b> <span style="font-size:11px;color:#555555;">(12 items)</span></div>
+        <div class="row">
+          <span style="font-size:11px;color:#555555;">Sort by:</span>
+          <div class="field" style="width:auto;padding:5px 8px;">[Popularity ▾]</div>
+          <span style="font-size:10px;color:#666666;">(Price Low→High · Price High→Low · Customer Rating · Discount % Off)</span>
+        </div>
+      </div>
+
+      <!-- 6 product card placeholders -->
+      <div class="grid-3">
+        <article class="pcard">
+          <div class="ph">[Product Image]<span class="disc">14% OFF</span><span class="heart">♡</span></div>
+          <h4>[Metformin Hydrochloride 500mg Tablets]</h4>
+          <div class="meta"><span>★ 4.8 (142)</span><span class="rx">℞ Rx Only</span></div>
+          <div style="font-size:10px;color:#666666;">[Brand: Deurali-Janta (DJPL)] · [Strip of 10 tablets]</div>
+          <div class="price-row"><span><span class="price">Rs. 180</span> <span class="mrp">Rs. 210</span></span><span class="btn primary small">[🛒 Add to Cart]</span></div>
+        </article>
+        <article class="pcard">
+          <div class="ph">[Product Image]<span class="disc">9% OFF</span><span class="heart">♡</span></div>
+          <h4>[Cetaphil Gentle Skin Hydrating Cleanser]</h4>
+          <div class="meta"><span>★ 4.7 (1,894)</span></div>
+          <div style="font-size:10px;color:#666666;">[Brand: Cetaphil] · [Bottle of 125 ml]</div>
+          <div class="price-row"><span><span class="price">Rs. 680</span> <span class="mrp">Rs. 750</span></span><span class="btn primary small">[🛒 Add to Cart]</span></div>
+        </article>
+        <article class="pcard">
+          <div class="ph">[Product Image]<span class="disc">20% OFF</span><span class="heart">♡</span></div>
+          <h4>[Amlodipine Besylate 5mg BP]</h4>
+          <div class="meta"><span>★ 4.6 (88)</span><span class="rx">℞ Rx Only</span></div>
+          <div style="font-size:10px;color:#666666;">[Brand: Nepal Pharma (NPL)] · [Strip of 14 tablets]</div>
+          <div class="price-row"><span><span class="price">Rs. 140</span> <span class="mrp">Rs. 175</span></span><span class="btn primary small">[🛒 Add to Cart]</span></div>
+        </article>
+        <article class="pcard">
+          <div class="ph">[Product Image]<span class="disc">10% OFF</span><span class="heart">♡</span></div>
+          <h4>[Organic India Immunity Turmeric Formula]</h4>
+          <div class="meta"><span>★ 4.5 (446)</span></div>
+          <div style="font-size:10px;color:#666666;">[Brand: Organic India] · [Bottle of 60 vegicaps]</div>
+          <div class="price-row"><span><span class="price">Rs. 495</span> <span class="mrp">Rs. 550</span></span><span class="btn primary small">[🛒 Add to Cart]</span></div>
+        </article>
+        <article class="pcard">
+          <div class="ph">[Product Image]<span class="disc">15% OFF</span><span class="heart">♡</span></div>
+          <h4>[Glimepiride 2mg Tablets BP]</h4>
+          <div class="meta"><span>★ 4.7 (96)</span><span class="rx">℞ Rx Only</span></div>
+          <div style="font-size:10px;color:#666666;">[Brand: Lomus Pharmaceuticals] · [Strip of 10 tablets]</div>
+          <div class="price-row"><span><span class="price">Rs. 135</span> <span class="mrp">Rs. 160</span></span><span class="btn primary small">[🛒 Add to Cart]</span></div>
+        </article>
+        <article class="pcard">
+          <div class="ph">[Product Image]<span class="disc">15% OFF</span><span class="heart">♡</span></div>
+          <h4>[Pantoprazole Gastro-Resistant 40mg (Pantocid)]</h4>
+          <div class="meta"><span>★ 4.8 (310)</span><span class="rx">℞ Rx Only</span></div>
+          <div style="font-size:10px;color:#666666;">[Brand: Lomus Pharmaceuticals] · [Strip of 10 tablets]</div>
+          <div class="price-row"><span><span class="price">Rs. 110</span> <span class="mrp">Rs. 130</span></span><span class="btn primary small">[🛒 Add to Cart]</span></div>
+        </article>
+      </div>
+      <div class="grid-note">Grid: 3 columns on wide screens · 2 on tablet · 1 on mobile. Card hover lifts shadow + zooms image; Add to Cart shows “✓ Added” state and toast; heart toggles wishlist. Empty state: [icon] “No medicines match your filter criteria” + [Reset All Filters].</div>
+    </section>
+  </div>
+
+  <!-- PRODUCT DETAIL / QUICK VIEW MODAL -->
+  <div class="anno">05 · Product Detail / Quick View modal (click any card)</div>
+  <div class="modal-wf">
+    <div class="modal-top"><span>[Modal overlay — backdrop blur · centered dialog · max-width ~1040px · scrollable]</span><span class="btn small">[✕ Close]</span></div>
+    <div class="detail-grid">
+      <div class="gallery">
+        <div class="ph">[Main Product Image — square, zoom lens on hover · top-left badge: ℞ Rx Only]</div>
+        <div class="thumbs"><span class="ph">[Img 1]</span><span class="ph">[Img 2]</span><span class="ph">[Img 3]</span><span class="ph">[Img 4]</span></div>
+        <div class="row" style="justify-content:center;font-size:10px;color:#555555;">[‹ Prev] [Next ›]</div>
+        <div class="vendor-strip">
+          <span style="width:26px;height:26px;border:1px solid #222222;display:inline-flex;align-items:center;justify-content:center;">🏪</span>
+          <span><b>SOLD BY</b> [Everest Community Pharmacy]<br />[Kathmandu, Nepal] · ★ 4.8 Rating · [DDA Licensed]</span>
+          <span class="btn small">[Chat Now]</span>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="between"><span style="font-size:10px;color:#555555;">Home › Medicines › [Allergy care]</span><span>[Share icon] [♡ Wishlist]</span></div>
+        <h3 style="font-size:18px;">[Product Name]</h3>
+        <div style="font-size:10px;color:#555555;">[Brand] · [Pack size / unit]</div>
+        <div style="font-size:11px;">★ <b>[4.8]</b> ([1,240 reviews])</div>
+        <div class="field" style="background:#fafafa;">[Short summary paragraph — 1–2 lines]</div>
+        <div class="row"><span style="font-size:18px;font-weight:700;">[Rs. 1,280]</span><span class="mrp">[Rs. 1,450]</span><span class="pill on">[12% OFF]</span></div>
+        <div class="row"><span class="pill">★ Earn [12] ePoints</span><span class="pill">℞ Rx Required</span></div>
+        <div><div style="font-size:10px;font-weight:700;margin-bottom:4px;">Quantity</div><div class="row"><span class="btn small">−</span><span class="field" style="width:46px;justify-content:center;">[1]</span><span class="btn small">+</span></div></div>
+        <div class="btn primary">[🛒 Add to Cart]</div>
+        <div class="field" style="border-style:dashed;">[Rx notice: valid prescription must be submitted at checkout and reviewed by the supplying pharmacy before payment.]</div>
+        <div class="btn">Buy Now</div>
+      </div>
+    </div>
+    <div class="trust-row">
+      <div class="trust"><span class="ico">🚚</span><span><b>Free Delivery</b><br />on orders above Rs. 1,000</span></div>
+      <div class="trust"><span class="ico">✓</span><span><b>Genuine Products</b><br />DDA Verified Quality</span></div>
+      <div class="trust"><span class="ico">↺</span><span><b>Easy Returns</b><br />Within 7 Days</span></div>
+    </div>
+    <div>
+      <div class="tabs-row"><span class="on">Description</span><span>Usage Instructions</span><span>Side Effects</span><span>Reviews</span></div>
+      <div style="border:1px solid #222222;border-top:0;padding:10px;font-size:11px;color:#444444;background:#fafafa;">
+        [Active tab panel — Description: paragraph + Brand / Pack Size / Category meta · Usage: directions text · Side Effects: text · Reviews: list of (author, location, date, ★ rating, comment, vendor reply)]
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="anno">06 · Split Footer (shared MainLayout)</div>
+  <div class="footer-wf">
+    <div class="footer-grid">
+      <div class="stack">
+        <b style="font-size:11px;">[Sanjeevani Logo]</b>
+        <div style="font-size:10px;color:#444444;">[Tagline: Healthcare Made Easier, Every Day. Your health, our priority.]</div>
+        <div style="font-size:10px;">[f] [in] [𝕏] &nbsp; [☀/☾ theme toggle]</div>
+      </div>
+      <div><h5>Quick Links</h5><ul><li>Home</li><li>Shop</li><li>Rentals</li><li>Premium Membership</li><li>Blog</li></ul></div>
+      <div><h5>Support</h5><ul><li>FAQs</li><li>Shipping &amp; Delivery</li><li>Returns &amp; Refunds</li><li>Track Order</li><li>Contact Us</li></ul></div>
+      <div><h5>About Us</h5><ul><li>Our Mission</li><li>Our Impact</li><li>Partner with Us</li><li>Careers</li><li>Terms &amp; Conditions</li></ul></div>
+      <div><h5>Need Help?</h5><ul><li>[☎] +977-1-5970432</li><li>[✉] support@sanjeevani.com</li><li>[📍] Kathmandu, Nepal</li></ul></div>
+      <div class="stack">
+        <h5 style="margin:0;">Secure Payment via Khalti</h5>
+        <div class="khalti-ph"><span style="border:1px solid #111111;width:14px;height:14px;display:inline-flex;align-items:center;justify-content:center;font-size:9px;">K</span> Khalti</div>
+        <div class="ph">[Medical team cutout image]</div>
+      </div>
+    </div>
+    <div class="footer-bar">© 2026 Sanjeevani. All rights reserved.</div>
+  </div>
+</main>
+
+</body>
+</html>

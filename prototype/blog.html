@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sanjeevani — Health Journal</title>
+<style>
+  :root {
+    --primary: #1A56DB; --primary-50: #EBF2FF; --primary-100: #DCE8FF; --primary-700: #1548BE; --primary-900: #081F5F;
+    --khalti: #5C2D91;
+    --gray-50: #F9FAFB; --gray-100: #F3F4F6; --gray-200: #E5E7EB; --gray-300: #D1D5DB; --gray-400: #9CA3AF;
+    --gray-500: #6B7280; --gray-600: #4B5563; --gray-700: #374151; --gray-800: #1F2937; --gray-900: #111827;
+    --success: #059669; --warning: #D97706; --error: #DC2626;
+    --heading: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    --shadow-sm: 0 1px 2px rgba(16,24,40,.05);
+    --shadow-md: 0 10px 26px rgba(8,31,95,.09);
+    --shadow-lg: 0 26px 60px rgba(8,31,95,.2);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; font-family: var(--body); color: var(--gray-900);
+    background: #F7F9FC; font-size: 14px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+  }
+  body.modal-open { overflow: hidden; }
+  h1, h2, h3, h4 { font-family: var(--heading); margin: 0; letter-spacing: -0.025em; line-height: 1.2; }
+  p { margin: 0; }
+  a { color: inherit; }
+  button, input, select { font: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+  /* Floating switcher pill */
+  .proto-switch {
+    position: fixed; top: 14px; right: 20px; z-index: 2000;
+    display: flex; align-items: center; gap: 3px; padding: 4px;
+    border-radius: 999px; background: rgba(255,255,255,.95);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 30px rgba(8,31,95,.18), 0 0 0 1px rgba(26,86,219,.14);
+    font-family: var(--heading);
+  }
+  .proto-switch .ps-brand {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(135deg, #1A56DB, #081F5F); color: #fff; text-decoration: none;
+  }
+  .proto-switch .ps-brand svg { width: 18px; height: 18px; }
+  .proto-switch .ps-tag { font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--gray-400); padding: 0 4px; white-space: nowrap; }
+  .proto-switch a.ps-link { padding: 6px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; color: var(--gray-700); text-decoration: none; white-space: nowrap; transition: all .16s ease; }
+  .proto-switch a.ps-link:hover { background: var(--primary-50); color: var(--primary); }
+  .proto-switch a.ps-link.active { background: var(--primary); color: #fff; box-shadow: 0 4px 10px rgba(26,86,219,.28); }
+  @media (max-width: 1100px) {
+    .proto-switch { top: auto; bottom: 14px; right: 50%; transform: translateX(50%); z-index: 2100; box-shadow: 0 12px 34px rgba(8,31,95,.3), 0 0 0 1px rgba(26,86,219,.14); }
+    .proto-switch .ps-tag { display: none; }
+    body { padding-bottom: 62px; }
+  }
+
+  /* Journal navbar */
+  .journal-nav {
+    position: sticky; top: 0; z-index: 900;
+    background: rgba(255,255,255,.96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--gray-200); box-shadow: 0 2px 12px rgba(16,24,40,.04);
+  }
+  .journal-nav .inner { max-width: 1280px; margin: 0 auto; padding: 11px 24px; padding-right: 440px; display: flex; align-items: center; gap: 20px; min-height: 70px; }
+  .sj-logo { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--primary); flex-shrink: 0; }
+  .sj-logo svg.mark { width: 40px; height: 40px; flex-shrink: 0; }
+  .sj-logo .word { display: flex; flex-direction: column; line-height: 1; }
+  .sj-logo .word b { font-family: var(--heading); font-weight: 800; font-size: 21px; letter-spacing: -0.03em; }
+  .sj-logo .word span { font-family: var(--heading); font-weight: 600; font-size: 9px; letter-spacing: .02em; color: var(--gray-500); margin-top: 3px; }
+  .jnav-links { display: flex; align-items: center; gap: 2px; margin-left: 8px; }
+  .jnav-links a {
+    text-decoration: none; padding: 8px 12px; border-radius: 9px; font-family: var(--heading);
+    font-size: 12px; font-weight: 700; color: var(--gray-600); white-space: nowrap; transition: all .15s ease;
+  }
+  .jnav-links a:hover { background: var(--primary-50); color: var(--primary); }
+  .jnav-links a.active { background: var(--primary-50); color: var(--primary); }
+  .jnav-right { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .jnav-badge {
+    display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px;
+    background: #ECFDF5; border: 1px solid #A7F3D0; color: #047857;
+    font-family: var(--heading); font-size: 9.5px; font-weight: 800; white-space: nowrap;
+  }
+  .jnav-badge i { width: 5px; height: 5px; border-radius: 50%; background: #10B981; display: block; }
+  .jnav-btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 10px;
+    border: 1px solid var(--gray-200); background: #fff; color: var(--gray-700);
+    font-family: var(--heading); font-size: 11.5px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: all .15s ease;
+  }
+  .jnav-btn:hover { border-color: var(--primary-100); background: var(--primary-50); color: var(--primary); }
+  .jnav-btn svg { width: 14px; height: 14px; }
+
+  /* Hero */
+  .journal-hero {
+    position: relative; overflow: hidden; color: #fff;
+    background: linear-gradient(115deg, #081F5F 0%, #103A9E 42%, #1A56DB 78%, #245FE0 100%);
+  }
+  .journal-hero::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(560px 280px at 86% 10%, rgba(147,197,253,.22), transparent 70%), radial-gradient(420px 260px at 8% 100%, rgba(92,45,145,.35), transparent 72%);
+  }
+  .jh-inner {
+    position: relative; z-index: 2; max-width: 1280px; margin: 0 auto; padding: 44px 24px 128px;
+    display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 30px; align-items: center;
+  }
+  .jh-copy .eyebrow {
+    display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px;
+    background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22);
+    font-family: var(--heading); font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #DBEAFE; margin-bottom: 14px;
+  }
+  .jh-copy .eyebrow i { width: 5px; height: 5px; border-radius: 50%; background: #6EE7B7; display: block; }
+  .jh-copy h1 { font-size: clamp(28px, 3.6vw, 42px); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 10px; }
+  .jh-copy h1 span { color: #93C5FD; font-weight: 700; }
+  .jh-copy p { color: rgba(255,255,255,.82); font-size: 13.5px; max-width: 560px; line-height: 1.68; }
+  .jh-meta { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 20px; }
+  .jh-meta .hm { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; color: rgba(255,255,255,.78); }
+  .jh-meta .hm b { color: #fff; font-family: var(--heading); font-weight: 800; font-size: 14px; }
+  .jh-meta .hm svg { width: 15px; height: 15px; color: #93C5FD; flex-shrink: 0; }
+  .jh-art { position: relative; min-height: 210px; display: flex; align-items: center; justify-content: center; }
+  .jh-art .jr { position: absolute; border-radius: 50%; border: 1px solid rgba(255,255,255,.16); }
+  .jh-art .jr.r1 { width: 230px; height: 230px; }
+  .jh-art .jr.r2 { width: 164px; height: 164px; border-style: dashed; }
+  .jh-card {
+    position: relative; z-index: 2; width: min(280px, 100%);
+    background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.26); border-radius: 18px;
+    padding: 16px 17px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    transform: rotate(-2deg); box-shadow: 0 22px 48px rgba(2,10,38,.3);
+  }
+  .jh-card .jc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .jh-card .jc-top b { font-family: var(--heading); font-size: 12px; font-weight: 800; }
+  .jh-card .jc-top span { font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #6EE7B7; }
+  .jh-card .jc-row { display: flex; align-items: center; gap: 9px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.12); }
+  .jh-card .jc-row .ic { width: 30px; height: 30px; border-radius: 9px; background: rgba(255,255,255,.16); color: #BFDBFE; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .jh-card .jc-row .ic svg { width: 15px; height: 15px; }
+  .jh-card .jc-row b { display: block; font-family: var(--heading); font-size: 11px; font-weight: 800; }
+  .jh-card .jc-row small { display: block; font-size: 9.5px; color: rgba(255,255,255,.68); margin-top: 1px; }
+  .jh-chip {
+    position: absolute; z-index: 3; display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 10px; border-radius: 999px; background: #fff; color: var(--gray-900);
+    font-family: var(--heading); font-size: 9.5px; font-weight: 800; box-shadow: 0 12px 26px rgba(2,10,38,.28); white-space: nowrap;
+  }
+  .jh-chip svg { width: 12px; height: 12px; color: var(--primary); }
+  .jh-chip.c1 { top: 2px; right: 2%; transform: rotate(3deg); }
+  .jh-chip.c2 { bottom: 6px; left: 2%; transform: rotate(-3deg); }
+  .jh-wave { position: absolute; left: 0; right: 0; bottom: -2px; width: 100%; height: 92px; z-index: 1; pointer-events: none; }
+
+  /* Page body */
+  .page { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+  .journal-body { margin-top: -66px; position: relative; z-index: 3; padding-bottom: 8px; }
+  .notice-strip {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    background: #fff; border: 1px solid var(--gray-200); border-radius: 14px;
+    padding: 11px 15px; box-shadow: var(--shadow-sm); margin-bottom: 18px;
+    font-size: 11.5px; color: var(--gray-600);
+  }
+  .notice-strip .n-ic { width: 28px; height: 28px; border-radius: 8px; background: var(--primary-50); color: var(--primary); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .notice-strip .n-ic svg { width: 15px; height: 15px; }
+  .notice-strip b { color: var(--gray-900); font-weight: 700; }
+  .notice-strip .n-meta { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-family: var(--heading); font-size: 10px; font-weight: 800; color: var(--primary); white-space: nowrap; }
+
+  /* Category pills */
+  .cat-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .cat-pill {
+    display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--gray-200);
+    background: #fff; color: var(--gray-700); border-radius: 999px; padding: 7px 13px;
+    font-family: var(--heading); font-size: 11.5px; font-weight: 700;
+    box-shadow: var(--shadow-sm); transition: all .15s ease;
+  }
+  .cat-pill:hover { border-color: var(--primary-100); background: var(--primary-50); color: var(--primary); }
+  .cat-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 6px 14px rgba(26,86,219,.24); }
+  .cat-pill .c-count { font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: var(--gray-100); color: var(--gray-500); }
+  .cat-pill.active .c-count { background: rgba(255,255,255,.2); color: #fff; }
+
+  /* Layout */
+  .journal-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
+  .sidebar { position: sticky; top: 90px; display: grid; gap: 14px; max-height: calc(100vh - 110px); overflow-y: auto; scrollbar-width: thin; padding-bottom: 4px; }
+  .sidebar::-webkit-scrollbar { width: 6px; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--gray-200); border-radius: 99px; }
+  .side-card { background: #fff; border: 1px solid var(--gray-200); border-radius: 16px; padding: 15px; box-shadow: var(--shadow-sm); }
+  .side-title { display: flex; align-items: center; gap: 7px; font-family: var(--heading); font-size: 12.5px; font-weight: 800; color: var(--gray-900); margin-bottom: 11px; }
+  .side-title svg { width: 14px; height: 14px; color: var(--primary); }
+  .side-search { position: relative; display: flex; align-items: center; }
+  .side-search > svg { position: absolute; left: 11px; width: 15px; height: 15px; color: var(--gray-400); pointer-events: none; }
+  .side-search input {
+    width: 100%; border: 1px solid var(--gray-200); background: var(--gray-50); border-radius: 11px;
+    padding: 10px 34px 10px 34px; font-size: 12px; color: var(--gray-900); transition: all .16s ease;
+  }
+  .side-search input::placeholder { color: var(--gray-400); }
+  .side-search input:focus { outline: 0; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(26,86,219,.12); }
+  .side-search .side-clear { position: absolute; right: 8px; width: 21px; height: 21px; border-radius: 50%; border: 0; background: var(--gray-200); color: var(--gray-600); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; line-height: 1; }
+  .side-search .side-clear:hover { background: #E5E7EB; color: var(--gray-900); }
+  .side-cat-list { display: grid; gap: 3px; }
+  .side-cat-btn {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+    border: 0; background: transparent; text-align: left; color: var(--gray-600);
+    padding: 7px 8px; margin: 0 -2px; border-radius: 9px; font-size: 11.5px; font-weight: 600; transition: all .13s ease;
+  }
+  .side-cat-btn:hover { background: var(--gray-50); color: var(--gray-900); }
+  .side-cat-btn.active { background: var(--primary-50); color: var(--primary); font-weight: 700; }
+  .side-cat-btn .sc-count { font-size: 9.5px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: var(--gray-100); color: var(--gray-500); flex-shrink: 0; }
+  .side-cat-btn.active .sc-count { background: #fff; color: var(--primary); }
+  .topic-cloud { display: flex; flex-wrap: wrap; gap: 6px; }
+  .topic-chip {
+    border: 1px solid var(--gray-200); background: var(--gray-50); color: var(--gray-600);
+    border-radius: 999px; padding: 4px 9px; font-size: 10px; font-weight: 700; transition: all .14s ease;
+  }
+  .topic-chip:hover, .topic-chip.active { background: var(--primary-50); border-color: var(--primary-100); color: var(--primary); }
+  .news-card {
+    position: relative; overflow: hidden; border-radius: 16px; padding: 16px; color: #fff;
+    background: linear-gradient(140deg, #0D3AA0, #1A56DB 60%, #1548BE);
+    box-shadow: 0 14px 30px rgba(8,31,95,.2);
+  }
+  .news-card::before { content: ""; position: absolute; right: -30px; top: -30px; width: 110px; height: 110px; border-radius: 50%; background: rgba(255,255,255,.1); pointer-events: none; }
+  .news-card h4 { position: relative; font-size: 14px; font-weight: 800; margin-bottom: 5px; }
+  .news-card p { position: relative; font-size: 11px; color: rgba(255,255,255,.8); line-height: 1.55; margin-bottom: 11px; }
+  .news-form { position: relative; display: grid; gap: 7px; }
+  .news-form input {
+    width: 100%; border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.14);
+    border-radius: 9px; padding: 9px 11px; font-size: 11.5px; color: #fff; transition: all .15s ease;
+  }
+  .news-form input::placeholder { color: rgba(255,255,255,.62); }
+  .news-form input:focus { outline: 0; border-color: #93C5FD; background: rgba(255,255,255,.2); }
+  .news-form button {
+    border: 0; background: #fff; color: var(--primary-900); border-radius: 9px; padding: 9px 12px;
+    font-family: var(--heading); font-size: 11.5px; font-weight: 800; transition: all .15s ease;
+  }
+  .news-form button:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(2,10,38,.24); }
+  .news-note { position: relative; font-size: 9px; color: rgba(255,255,255,.62); margin-top: 7px; }
+
+  /* Featured post */
+  .featured-card {
+    display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); overflow: hidden;
+    background: #fff; border: 1px solid var(--gray-200); border-radius: 20px;
+    box-shadow: var(--shadow-sm); margin-bottom: 20px; cursor: pointer;
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; text-align: left;
+  }
+  .featured-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--primary-100); }
+  .f-art { position: relative; min-height: 280px; overflow: hidden; display: flex; align-items: flex-end; padding: 18px; }
+  .f-art svg.bg-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .f-art .f-tag {
+    position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
+    background: rgba(255,255,255,.94); color: var(--primary-900); font-family: var(--heading); font-size: 10px; font-weight: 800;
+    box-shadow: 0 8px 20px rgba(2,10,38,.18);
+  }
+  .f-art .f-tag i { width: 5px; height: 5px; border-radius: 50%; background: var(--primary); display: block; }
+  .f-art .f-flag {
+    position: absolute; top: 14px; left: 14px; z-index: 2; display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 10px; border-radius: 999px; background: rgba(8,31,95,.82); color: #fff;
+    font-family: var(--heading); font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+    backdrop-filter: blur(8px);
+  }
+  .f-art .f-flag svg { width: 11px; height: 11px; color: #FCD34D; }
+  .f-body { padding: 24px 24px 22px; display: flex; flex-direction: column; }
+  .f-kicker { font-family: var(--heading); font-size: 9.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--primary); margin-bottom: 8px; }
+  .f-body h2 { font-size: clamp(19px, 2vw, 24px); font-weight: 800; line-height: 1.26; letter-spacing: -0.03em; margin-bottom: 9px; }
+  .f-body .f-excerpt { font-size: 12.5px; color: var(--gray-600); line-height: 1.68; }
+  .f-meta { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-top: auto; padding-top: 16px; }
+  .author-avatar {
+    width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+    font-family: var(--heading); font-size: 10px; font-weight: 800; color: #fff; background: linear-gradient(135deg, #1A56DB, #081F5F);
+  }
+  .f-meta .a-info b { display: block; font-size: 11px; font-weight: 700; color: var(--gray-900); line-height: 1.3; }
+  .f-meta .a-info span { display: block; font-size: 9.5px; color: var(--gray-400); }
+  .f-meta .m-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--gray-300); }
+  .f-meta .m-read { font-size: 10.5px; color: var(--gray-500); }
+  .f-read-link {
+    margin-left: auto; display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--heading); font-size: 11.5px; font-weight: 800; color: var(--primary); white-space: nowrap;
+  }
+  .f-read-link svg { width: 13px; height: 13px; transition: transform .16s ease; }
+  .featured-card:hover .f-read-link svg { transform: translateX(3px); }
+
+  /* Article grid */
+  .grid-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .grid-head h2 { font-size: 15.5px; font-weight: 800; }
+  .grid-head span { font-size: 11px; color: var(--gray-500); }
+  .article-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .article-card {
+    display: flex; flex-direction: column; overflow: hidden; background: #fff;
+    border: 1px solid var(--gray-200); border-radius: 16px; box-shadow: var(--shadow-sm);
+    cursor: pointer; text-align: left; padding: 0;
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  }
+  .article-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: var(--primary-100); }
+  .a-art { position: relative; aspect-ratio: 16 / 9; overflow: hidden; }
+  .a-art svg.bg-art { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform .4s ease; }
+  .article-card:hover .a-art svg.bg-art { transform: scale(1.05); }
+  .a-cat {
+    position: absolute; top: 10px; left: 10px; z-index: 2; display: inline-flex; align-items: center;
+    padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,.94); color: var(--primary-900);
+    font-family: var(--heading); font-size: 9px; font-weight: 800; box-shadow: 0 6px 16px rgba(2,10,38,.16); white-space: nowrap;
+  }
+  .a-read {
+    position: absolute; bottom: 10px; right: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px 8px; border-radius: 999px; background: rgba(8,31,95,.82); color: #fff;
+    font-family: var(--heading); font-size: 9px; font-weight: 800; backdrop-filter: blur(8px); white-space: nowrap;
+  }
+  .a-read svg { width: 10px; height: 10px; }
+  .a-body { padding: 14px 15px 15px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+  .a-body h3 { font-size: 14px; font-weight: 800; line-height: 1.36; letter-spacing: -0.02em; color: var(--gray-900); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .a-body .a-excerpt { font-size: 11.5px; color: var(--gray-600); line-height: 1.62; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .a-foot { margin-top: auto; padding-top: 11px; border-top: 1px solid var(--gray-100); display: flex; align-items: center; gap: 8px; }
+  .a-foot .author-avatar { width: 26px; height: 26px; font-size: 9px; }
+  .a-foot .a-info { flex: 1; min-width: 0; }
+  .a-foot .a-info b { display: block; font-size: 10.5px; font-weight: 700; color: var(--gray-800); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .a-foot .a-info span { display: block; font-size: 9px; color: var(--gray-400); }
+  .a-arrow { width: 28px; height: 28px; border-radius: 50%; background: var(--primary-50); color: var(--primary); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all .16s ease; }
+  .a-arrow svg { width: 13px; height: 13px; }
+  .article-card:hover .a-arrow { background: var(--primary); color: #fff; }
+
+  /* Empty state */
+  .empty-state {
+    border: 1px dashed var(--gray-300); background: #fff; border-radius: 18px;
+    padding: 46px 22px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 7px;
+  }
+  .empty-state .e-ic { width: 56px; height: 56px; border-radius: 16px; background: var(--primary-50); color: var(--primary); display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
+  .empty-state .e-ic svg { width: 25px; height: 25px; }
+  .empty-state h3 { font-size: 16.5px; font-weight: 800; }
+  .empty-state p { font-size: 12px; color: var(--gray-500); max-width: 340px; }
+  .empty-state .btn { margin-top: 8px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border-radius: 11px; padding: 10px 16px; font-family: var(--heading); font-size: 12.5px; font-weight: 700; text-decoration: none; border: 1px solid transparent; transition: all .16s ease; }
+  .btn-primary { background: linear-gradient(180deg, #1E5FE6, #1A56DB); color: #fff; box-shadow: 0 8px 18px rgba(26,86,219,.28); }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 12px 24px rgba(26,86,219,.34); }
+  .btn-outline { background: #fff; color: var(--gray-700); border-color: var(--gray-200); }
+  .btn-outline:hover { border-color: var(--gray-300); background: var(--gray-50); color: var(--gray-900); }
+
+  /* Footer (split curved) */
+  .site-footer {
+    position: relative; overflow: hidden; margin: 48px auto 0; max-width: 1280px;
+    border-radius: 18px; border: 1px solid var(--gray-200);
+    background: linear-gradient(90deg, #1A56DB 0%, #1548BE 55%, #103A9E 100%); color: #fff;
+  }
+  .footer-curve { position: absolute; top: 0; bottom: 0; left: 0; width: 49.5%; z-index: 1; background: #fff; border-top-right-radius: 52% 100%; border-bottom-right-radius: 10% 100%; }
+  .footer-inner { position: relative; z-index: 2; display: grid; grid-template-columns: 1.45fr .85fr .95fr .9fr 1.15fr 1.15fr; gap: 22px; padding: 32px 34px 26px; }
+  .f-col h4 { font-size: 12px; font-weight: 800; color: var(--gray-900); margin-bottom: 10px; }
+  .f-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .f-col a { text-decoration: none; font-size: 11px; color: var(--gray-600); transition: color .14s ease; }
+  .f-col a:hover { color: var(--primary); }
+  .f-col.dark { color: var(--gray-600); }
+  .f-col.light h4 { color: #fff; }
+  .f-col.light a, .f-col.light li { color: rgba(255,255,255,.8); }
+  .f-col.light a:hover { color: #fff; }
+  .footer-brand .sj-logo { margin-bottom: 10px; }
+  .footer-brand .sj-logo svg.mark { width: 36px; height: 36px; }
+  .footer-brand .sj-logo .word b { font-size: 19px; }
+  .footer-brand p { font-size: 11px; color: var(--gray-500); line-height: 1.6; max-width: 195px; }
+  .footer-socials { display: flex; gap: 6px; margin-top: 12px; }
+  .footer-socials a { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--gray-200); display: inline-flex; align-items: center; justify-content: center; color: var(--gray-500); }
+  .footer-socials a:hover { background: var(--primary-50); color: var(--primary); border-color: var(--primary-100); }
+  .footer-socials svg { width: 13px; height: 13px; }
+  .f-contact li { display: flex; align-items: flex-start; gap: 7px; font-size: 11px; }
+  .f-contact svg { width: 13px; height: 13px; flex-shrink: 0; margin-top: 2px; color: #BFDBFE; }
+  .khalti-badge { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.95); color: var(--khalti); font-family: var(--heading); font-size: 11.5px; font-weight: 800; margin-top: 4px; box-shadow: 0 6px 16px rgba(2,10,38,.2); }
+  .khalti-badge .k-mark { width: 21px; height: 21px; border-radius: 6px; background: var(--khalti); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; }
+  .khalti-note { font-size: 10px; color: rgba(255,255,255,.65); margin-top: 7px; line-height: 1.5; }
+  .footer-team-art { margin-top: 10px; border-radius: 10px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; color: rgba(255,255,255,.72); font-size: 9.5px; }
+  .footer-team-art svg { width: 72px; height: 26px; }
+  .footer-bottom { position: relative; z-index: 2; background: #081F5F; color: rgba(255,255,255,.72); text-align: center; font-size: 10.5px; padding: 9px 16px; }
+
+  /* Article reader modal */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 1500; background: rgba(8,31,95,.58);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    display: flex; align-items: flex-start; justify-content: center; padding: 30px 18px; overflow-y: auto;
+    animation: fadeIn .18s ease both;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .reader-modal {
+    width: 100%; max-width: 1040px; background: #fff; border-radius: 24px; overflow: hidden;
+    box-shadow: 0 34px 90px rgba(2,10,38,.44); animation: modalIn .28s cubic-bezier(.2,.8,.25,1) both; margin: auto 0;
+  }
+  @keyframes modalIn { from { opacity: 0; transform: translateY(16px) scale(.985); } to { opacity: 1; transform: none; } }
+  .rm-bar {
+    position: sticky; top: 0; z-index: 8; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 22px; background: rgba(255,255,255,.96); backdrop-filter: blur(10px); border-bottom: 1px solid var(--gray-100);
+  }
+  .rm-bar .rm-crumb { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--gray-500); flex-wrap: wrap; }
+  .rm-bar .rm-crumb svg { width: 10px; height: 10px; color: var(--gray-300); }
+  .rm-bar .rm-crumb b { color: var(--gray-900); font-weight: 700; }
+  .rm-actions { display: flex; align-items: center; gap: 7px; }
+  .rm-icon-btn {
+    width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--gray-200); background: #fff;
+    color: var(--gray-500); display: inline-flex; align-items: center; justify-content: center; transition: all .15s ease;
+  }
+  .rm-icon-btn:hover { background: var(--primary-50); color: var(--primary); border-color: var(--primary-100); }
+  .rm-icon-btn.close:hover { background: #FEF2F2; border-color: #FECACA; color: var(--error); }
+  .rm-icon-btn svg { width: 15px; height: 15px; }
+  .rm-hero { position: relative; height: 190px; overflow: hidden; display: flex; align-items: flex-end; padding: 20px 26px; }
+  .rm-hero svg.bg-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .rm-hero .rm-hero-tags { position: relative; z-index: 2; display: flex; gap: 6px; flex-wrap: wrap; }
+  .rm-hero .rm-tag { display: inline-flex; align-items: center; padding: 5px 11px; border-radius: 999px; background: rgba(255,255,255,.94); color: var(--primary-900); font-family: var(--heading); font-size: 10px; font-weight: 800; box-shadow: 0 8px 20px rgba(2,10,38,.18); }
+  .rm-hero .rm-tag.alt { background: rgba(8,31,95,.82); color: #fff; }
+  .rm-content { display: grid; grid-template-columns: minmax(0, 1fr) 232px; gap: 28px; padding: 24px 26px 26px; align-items: start; }
+  .rm-article h1 { font-size: clamp(21px, 2.4vw, 27px); font-weight: 800; line-height: 1.24; letter-spacing: -0.03em; margin-bottom: 11px; }
+  .rm-byline { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; padding-bottom: 15px; margin-bottom: 16px; border-bottom: 1px solid var(--gray-100); }
+  .rm-byline .author-avatar { width: 34px; height: 34px; font-size: 11px; }
+  .rm-byline .a-info b { display: block; font-size: 11.5px; font-weight: 700; color: var(--gray-900); }
+  .rm-byline .a-info span { display: block; font-size: 10px; color: var(--gray-400); }
+  .rm-byline .m-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--gray-300); }
+  .rm-byline .m-read { font-size: 10.5px; color: var(--gray-500); }
+  .rm-byline .m-date { font-size: 10.5px; color: var(--gray-500); margin-left: auto; }
+  .rm-article .lead { font-size: 13px; font-weight: 500; color: var(--gray-700); line-height: 1.72; margin-bottom: 16px; }
+  .rm-section { margin-bottom: 16px; }
+  .rm-section h2 { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; color: var(--gray-900); scroll-margin-top: 70px; }
+  .rm-section p { font-size: 12.5px; color: var(--gray-600); line-height: 1.78; margin-bottom: 8px; }
+  .rm-section p:last-child { margin-bottom: 0; }
+  .rm-takeaway { background: var(--primary-50); border: 1px solid var(--primary-100); border-radius: 13px; padding: 13px 14px; margin: 16px 0; }
+  .rm-takeaway b { display: flex; align-items: center; gap: 6px; font-family: var(--heading); font-size: 11px; font-weight: 800; color: var(--primary-900); margin-bottom: 7px; }
+  .rm-takeaway b svg { width: 13px; height: 13px; color: var(--primary); }
+  .rm-takeaway ul { margin: 0; padding-left: 17px; display: grid; gap: 4px; font-size: 11.5px; color: var(--gray-700); line-height: 1.6; }
+  .rm-disclaimer { display: flex; align-items: flex-start; gap: 9px; padding: 11px 13px; border-radius: 12px; background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; font-size: 11px; line-height: 1.58; margin-top: 18px; }
+  .rm-disclaimer svg { width: 15px; height: 15px; flex-shrink: 0; margin-top: 1px; color: #D97706; }
+  .rm-disclaimer b { display: block; font-weight: 800; color: #78350f; }
+  .rm-share-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 18px; padding-top: 15px; border-top: 1px solid var(--gray-100); }
+  .rm-share-row > span { font-family: var(--heading); font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .09em; color: var(--gray-400); }
+  .rm-share-btn { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--gray-200); background: #fff; color: var(--gray-600); border-radius: 999px; padding: 6px 11px; font-family: var(--heading); font-size: 10.5px; font-weight: 700; transition: all .14s ease; }
+  .rm-share-btn:hover { border-color: var(--primary-100); background: var(--primary-50); color: var(--primary); }
+  .rm-share-btn svg { width: 12px; height: 12px; }
+  .rm-side { position: sticky; top: 74px; display: grid; gap: 13px; }
+  .rm-toc { background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: 13px; padding: 12px 13px; }
+  .rm-toc h4 { display: flex; align-items: center; gap: 6px; font-family: var(--heading); font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .09em; color: var(--gray-500); margin-bottom: 8px; }
+  .rm-toc h4 svg { width: 12px; height: 12px; color: var(--primary); }
+  .rm-toc a { display: block; text-decoration: none; font-size: 11px; color: var(--gray-600); padding: 5px 8px; border-left: 2px solid var(--gray-200); margin-left: 1px; line-height: 1.42; transition: all .13s ease; }
+  .rm-toc a:hover { color: var(--primary); border-left-color: var(--primary); background: var(--primary-50); }
+  .rm-related { background: #fff; border: 1px solid var(--gray-200); border-radius: 13px; padding: 12px 13px; }
+  .rm-related h4 { font-family: var(--heading); font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .09em; color: var(--gray-500); margin-bottom: 9px; }
+  .rm-rel-item { display: block; width: 100%; border: 0; background: transparent; text-align: left; padding: 8px 0; border-top: 1px solid var(--gray-100); }
+  .rm-rel-item:first-of-type { border-top: 0; padding-top: 0; }
+  .rm-rel-item small { display: block; font-size: 8.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--primary); margin-bottom: 2px; }
+  .rm-rel-item b { display: block; font-family: var(--heading); font-size: 11px; font-weight: 700; color: var(--gray-800); line-height: 1.42; transition: color .13s ease; }
+  .rm-rel-item:hover b { color: var(--primary); }
+  .rm-rel-item span { display: block; font-size: 9.5px; color: var(--gray-400); margin-top: 2px; }
+
+  /* Toast */
+  .toast-wrap { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 3000; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; width: min(92vw, 440px); }
+  .toast { display: flex; align-items: center; gap: 9px; background: #111827; color: #fff; border-radius: 12px; padding: 11px 14px; font-size: 12px; font-weight: 500; box-shadow: 0 16px 40px rgba(8,31,95,.32); animation: toastIn .25s ease both; width: fit-content; max-width: 100%; line-height: 1.45; }
+  .toast.leaving { animation: toastOut .22s ease both; }
+  .toast svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .toast.success { background: #065F46; }
+  .toast.info { background: #081F5F; }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+  @keyframes toastOut { to { opacity: 0; transform: translateY(8px) scale(.97); } }
+
+  /* Responsive */
+  @media (max-width: 1180px) {
+    .footer-inner { grid-template-columns: 1.3fr .8fr .9fr .9fr 1.1fr 1.05fr; gap: 16px; padding: 26px 24px 22px; }
+  }
+  @media (max-width: 1380px) {
+    .jnav-links { display: none; }
+  }
+  @media (max-width: 1100px) {
+    .journal-nav .inner { padding-right: 24px; }
+    .toast-wrap { bottom: 70px; }
+  }
+  @media (max-width: 1000px) {
+    .journal-layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; max-height: none; order: 2; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
+    .sidebar .news-card { grid-column: 1 / -1; }
+    .rm-content { grid-template-columns: 1fr; gap: 20px; }
+    .rm-side { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .footer-curve { display: none; }
+    .footer-inner { grid-template-columns: repeat(3, 1fr); }
+    .f-col.light h4, .f-col h4 { color: #fff; }
+    .f-col.dark a, .f-col.dark li, .f-col a, .f-col li { color: rgba(255,255,255,.8); }
+    .f-col a:hover { color: #fff; }
+    .f-col.dark { color: rgba(255,255,255,.8); }
+    .footer-brand p { color: rgba(255,255,255,.72); }
+    .footer-brand .sj-logo { color: #fff; }
+    .footer-brand .sj-logo .word span { color: rgba(255,255,255,.72); }
+    .footer-socials a { border-color: rgba(255,255,255,.25); color: #fff; }
+    .khalti-note { color: rgba(255,255,255,.68); }
+  }
+  @media (max-width: 900px) {
+    .jh-inner { grid-template-columns: 1fr; padding: 32px 20px 118px; }
+    .jh-art { display: none; }
+    .jnav-links { display: none; }
+    .jnav-badge { display: none; }
+  }
+  @media (max-width: 760px) {
+    .page { padding: 0 16px; }
+    .journal-nav .inner { padding: 10px 16px; }
+    .featured-card { grid-template-columns: 1fr; }
+    .f-art { min-height: 190px; }
+    .article-grid { grid-template-columns: 1fr; }
+    .sidebar { grid-template-columns: 1fr; }
+    .rm-content { padding: 18px 16px 20px; }
+    .rm-bar { padding: 10px 14px; }
+    .rm-hero { height: 150px; padding: 16px; }
+    .rm-side { grid-template-columns: 1fr; }
+    .modal-overlay { padding: 16px 10px; }
+    .notice-strip .n-meta { margin-left: 0; }
+    .site-footer { margin: 36px 12px 0; }
+    .footer-inner { grid-template-columns: repeat(2, 1fr); padding: 24px 20px 20px; }
+    .footer-brand { grid-column: 1 / -1; }
+    .toast-wrap { bottom: 70px; }
+  }
+  @media (max-width: 460px) {
+    .footer-inner { grid-template-columns: 1fr; }
+    .jnav-right .jnav-btn span { display: none; }
+    .new-note { display: none; }
+  }
+</style>
+</head>
+<body>
+<nav class="proto-switch" aria-label="Prototype pages switcher">
+  <a class="ps-brand" href="index.html" aria-label="Prototype home" title="Prototype home">
+    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><g transform="translate(38 25) rotate(45)"><rect x="-8" y="-20" width="16" height="40" rx="8" stroke="currentColor" stroke-width="4"/><rect x="-4.5" y="-6" width="9" height="12" rx="2" fill="currentColor"/></g><g transform="translate(27 33) rotate(-44)" stroke="currentColor" stroke-width="4" fill="none"><rect x="-8" y="-20" width="16" height="40" rx="8"/><rect x="-4.5" y="-6" width="9" height="12" rx="2" fill="currentColor" stroke="none"/></g></svg>
+  </a>
+  <span class="ps-tag">Prototype</span>
+  <a class="ps-link" href="index.html">Home</a>
+  <a class="ps-link" href="auth.html">Auth</a>
+  <a class="ps-link" href="products.html">Products</a>
+  <a class="ps-link active" href="blog.html" aria-current="page">Blog</a>
+  <a class="ps-link" href="admin.html">Admin</a>
+</nav>
+
+<!-- Journal navbar -->
+<header class="journal-nav">
+  <div class="inner">
+    <a class="sj-logo" href="index.html" aria-label="Sanjeevani — Medicine and Equipments">
+      <svg class="mark" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+        <defs><mask id="m-blog-logo"><rect width="128" height="128" fill="#fff"/><g transform="translate(57 65) rotate(-44)"><rect x="-22" y="-54" width="44" height="108" rx="22" fill="#000"/></g></mask></defs>
+        <g color="#1A56DB">
+          <g mask="url(#m-blog-logo)"><g transform="translate(76 55) rotate(45)"><rect x="-18" y="-48" width="36" height="96" rx="18" stroke="currentColor" stroke-width="6"/><rect x="-10" y="-15" width="20" height="30" rx="3" fill="currentColor"/></g></g>
+          <g transform="translate(57 65) rotate(-44)"><rect x="-18" y="-48" width="36" height="96" rx="18" stroke="currentColor" stroke-width="6"/><rect x="-10" y="-15" width="20" height="30" rx="3" fill="currentColor"/><circle cx="-5.5" cy="-35" r="2.2" fill="currentColor"/><circle cx="0" cy="-38" r="2.2" fill="currentColor"/><circle cx="5.5" cy="-35" r="2.2" fill="currentColor"/><circle cx="-5.5" cy="-26" r="2.2" fill="currentColor"/><circle cx="0" cy="-26" r="2.2" fill="currentColor"/><circle cx="5.5" cy="-26" r="2.2" fill="currentColor"/><circle cx="-5.5" cy="26" r="2.2" fill="currentColor"/><circle cx="0" cy="26" r="2.2" fill="currentColor"/><circle cx="5.5" cy="26" r="2.2" fill="currentColor"/><circle cx="-5.5" cy="35" r="2.2" fill="currentColor"/><circle cx="0" cy="38" r="2.2" fill="currentColor"/><circle cx="5.5" cy="35" r="2.2" fill="currentColor"/></g>
+        </g>
+      </svg>
+      <span class="word"><b>Sanjeevani</b><span>Medicine and Equipments</span></span>
+    </a>
+    <nav class="jnav-links" aria-label="Journal navigation">
+      <a href="index.html">Home</a>
+      <a href="products.html">Medicines</a>
+      <a href="products.html#catalog">Equipment Rentals</a>
+      <a class="active" href="blog.html" aria-current="page">Health Journal</a>
+      <a href="index.html#about">About</a>
+    </nav>
+    <div class="jnav-right">
+      <span class="jnav-badge"><i></i> Awareness only</span>
+      <a class="jnav-btn" href="products.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.5L21 7H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="17.5" cy="20" r="1.4"/></svg>
+        <span>Shop Medicines</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="journal-hero" aria-label="Health Journal hero">
+  <div class="jh-inner">
+    <div class="jh-copy">
+      <span class="eyebrow"><i></i> The Sanjeevani Health Journal</span>
+      <h1>Health awareness, <span>explained simply.</span></h1>
+      <p>Practical, plain-language guides on medicine handling, home wellness habits, and caring for rented medical equipment — written in Nepal, for Nepali families. Informational only, never medical advice.</p>
+      <div class="jh-meta">
+        <span class="hm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z"/><path d="M8 7h7M8 11h5"/></svg> <b>12</b> articles published</span>
+        <span class="hm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg> <b>4 min</b> average read</span>
+        <span class="hm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg> <b>Reviewed</b> by pharmacy team</span>
+      </div>
+    </div>
+    <div class="jh-art" aria-hidden="true">
+      <span class="jr r1"></span><span class="jr r2"></span>
+      <div class="jh-card">
+        <div class="jc-top"><b>Latest issue</b><span>Dec 2026</span></div>
+        <div class="jc-row">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg></span>
+          <div><b>Medicine safety at home</b><small>Storage, labels &amp; expiry basics</small></div>
+        </div>
+        <div class="jc-row">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15h16M6 15V9a6 6 0 0 1 12 0v6"/><path d="M9 19h6"/></svg></span>
+          <div><b>Equipment care guides</b><small>Nebulizers, BP monitors &amp; more</small></div>
+        </div>
+        <div class="jc-row">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.6"/></svg></span>
+          <div><b>Seasonal wellness</b><small>Monsoon, winter &amp; festival tips</small></div>
+        </div>
+      </div>
+      <span class="jh-chip c1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> No medical advice</span>
+      <span class="jh-chip c2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z"/></svg> Plain-language guides</span>
+    </div>
+  </div>
+  <svg class="jh-wave" viewBox="0 0 1440 110" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 64 C 240 104, 460 22, 720 56 C 980 90, 1200 26, 1440 62 L 1440 110 L 0 110 Z" fill="#F7F9FC"/>
+  </svg>
+</section>
+
+<main class="page">
+  <div class="journal-body">
+    <div class="notice-strip">
+      <span class="n-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span>
+      <span><b>Editorial note:</b> Health Journal articles are for general awareness only. They do not diagnose, treat, or replace a consultation with a qualified healthcare professional.</span>
+      <span class="n-meta">Sanjeevani Editorial · Kathmandu</span>
+    </div>
+
+    <div class="cat-bar" id="catBar" role="tablist" aria-label="Filter articles by category"></div>
+
+    <div class="journal-layout">
+      <div class="journal-main">
+        <div id="featuredWrap"></div>
+
+        <div class="grid-head">
+          <h2 id="gridTitle">Latest Articles</h2>
+          <span id="gridMeta"></span>
+        </div>
+
+        <div class="article-grid" id="articleGrid"></div>
+
+        <div class="empty-state" id="emptyState" hidden>
+          <span class="e-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2M8.5 11h5"/></svg>
+          </span>
+          <h3>No articles match your search</h3>
+          <p>Try a different keyword or category, or clear the filters to browse all published journal articles.</p>
+          <button class="btn btn-primary" type="button" id="resetEmptyBtn">Reset Filters</button>
+        </div>
+      </div>
+
+      <aside class="sidebar" aria-label="Journal sidebar">
+        <div class="side-card">
+          <div class="side-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+            Search articles
+          </div>
+          <div class="side-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+            <input id="sideSearch" type="search" placeholder="e.g. monsoon, Khalti, labels…" aria-label="Search journal articles" autocomplete="off" />
+            <button class="side-clear" id="sideClear" type="button" aria-label="Clear search" hidden>×</button>
+          </div>
+        </div>
+
+        <div class="side-card">
+          <div class="side-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+            Categories
+          </div>
+          <div class="side-cat-list" id="sideCatList"></div>
+        </div>
+
+        <div class="side-card">
+          <div class="side-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 11 3.8H4v7l9.6 9.6a2 2 0 0 0 2.8 0l4.2-4.2a2 2 0 0 0 0-2.8Z"/><circle cx="7.5" cy="7.5" r="1.4"/></svg>
+            Popular Topics
+          </div>
+          <div class="topic-cloud" id="topicCloud"></div>
+        </div>
+
+        <div class="news-card">
+          <h4>Journal updates, once a month</h4>
+          <p>New awareness guides, medicine safety reminders, and equipment care tips — straight to your inbox. No spam, unsubscribe anytime.</p>
+          <form class="news-form" id="newsForm" novalidate>
+            <input id="newsEmail" type="email" placeholder="you@example.com" aria-label="Email address" autocomplete="email" />
+            <button type="submit">Subscribe to Journal</button>
+          </form>
+          <div class="news-note">Prototype only — subscriptions are simulated and nothing is sent.</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-curve" aria-hidden="true"></div>
+    <div class="footer-inner">
+      <div class="f-col footer-brand dark">
+        <a class="sj-logo" href="index.html" aria-label="Sanjeevani — Medicine and Equipments">
+          <svg class="mark" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+            <defs><mask id="m-blog-foot"><rect width="128" height="128" fill="#fff"/><g transform="translate(57 65) rotate(-44)"><rect x="-22" y="-54" width="44" height="108" rx="22" fill="#000"/></g></mask></defs>
+            <g color="#1A56DB">
+              <g mask="url(#m-blog-foot)"><g transform="translate(76 55) rotate(45)"><rect x="-18" y="-48" width="36" height="96" rx="18" stroke="currentColor" stroke-width="6"/><rect x="-10" y="-15" width="20" height="30" rx="3" fill="currentColor"/></g></g>
+              <g transform="translate(57 65) rotate(-44)"><rect x="-18" y="-48" width="36" height="96" rx="18" stroke="currentColor" stroke-width="6"/><rect x="-10" y="-15" width="20" height="30" rx="3" fill="currentColor"/><circle cx="-5.5" cy="-35" r="2.2" fill="currentColor"/><circle cx="0" cy="-38" r="2.2" fill="currentColor"/><circle cx="5.5" cy="-35" r="2.2" fill="currentColor"/><circle cx="-5.5" cy="-26" r="2.2" fill="currentColor"/><circle cx="0" cy="-26" r="2.2" fill="currentColor"/><circle cx="5.5" cy="-26" r="2.2" fill="currentColor"/><circle cx="-5.5" cy="26" r="2.2" fill="currentColor"/><circle cx="0" cy="26" r="2.2" fill="currentColor"/><circle cx="5.5" cy="26" r="2.2" fill="currentColor"/><circle cx="-5.5" cy="35" r="2.2" fill="currentColor"/><circle cx="0" cy="38" r="2.2" fill="currentColor"/><circle cx="5.5" cy="35" r="2.2" fill="currentColor"/></g>
+            </g>
+          </svg>
+          <span class="word"><b>Sanjeevani</b><span>Medicine and Equipments</span></span>
+        </a>
+        <p>Healthcare Made Easier, Every Day. Your trusted marketplace for medicines and medical equipment rentals across Nepal.</p>
+        <div class="footer-socials" aria-label="Social links">
+          <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H8v3h2v6h3v-6h2.6l.4-3H13v-2c0-.6.4-1 1-1Z"/></svg></a>
+          <a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 9h3v10H5zM6.5 4.5A1.75 1.75 0 1 1 6.5 8a1.75 1.75 0 0 1 0-3.5ZM10 9h2.9v1.4c.6-1 1.8-1.7 3.3-1.7 2.5 0 3.8 1.6 3.8 4.4V19h-3v-5.3c0-1.4-.6-2.2-1.8-2.2-1.3 0-2.2.9-2.2 2.4V19h-3V9Z"/></svg></a>
+          <a href="#" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h4.2l4 5.5L17 4h2.6l-6 7.8L20 20h-4.2l-4.3-5.9L6.6 20H4l6.4-8.2L4 4Z"/></svg></a>
+        </div>
+      </div>
+      <div class="f-col dark">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="products.html">Shop Medicines</a></li>
+          <li><a href="products.html#catalog">Rentals</a></li>
+          <li><a href="auth.html">Premium Membership</a></li>
+          <li><a href="blog.html">Health Journal</a></li>
+        </ul>
+      </div>
+      <div class="f-col dark">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="#">FAQs</a></li>
+          <li><a href="#">Shipping &amp; Delivery</a></li>
+          <li><a href="#">Returns &amp; Refunds</a></li>
+          <li><a href="#">Track Order</a></li>
+          <li><a href="#">Contact Us</a></li>
+        </ul>
+      </div>
+      <div class="f-col light">
+        <h4>About Us</h4>
+        <ul>
+          <li><a href="#">Our Mission</a></li>
+          <li><a href="#">Our Impact</a></li>
+          <li><a href="#">Partner with Us</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Terms &amp; Conditions</a></li>
+        </ul>
+      </div>
+      <div class="f-col light">
+        <h4>Need Help?</h4>
+        <ul class="f-contact">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L8 9.6a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.8.3 1.7.5 2.6.6a2 2 0 0 1 1.7 2Z"/></svg> +977-1-5970432</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m3 7 9 6 9-6"/></svg> support@sanjeevani.com</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg> Kathmandu, Nepal</li>
+        </ul>
+      </div>
+      <div class="f-col light">
+        <h4>Secure Payment via Khalti</h4>
+        <span class="khalti-badge"><span class="k-mark">K</span> Khalti</span>
+        <p class="khalti-note">Every online payment on Sanjeevani is processed securely through our official digital payment partner, Khalti.</p>
+        <div class="footer-team-art" aria-hidden="true">
+          <svg viewBox="0 0 90 30" fill="none"><circle cx="14" cy="15" r="9" stroke="rgba(255,255,255,.6)" stroke-width="2"/><path d="M14 10v10M9 15h10" stroke="rgba(255,255,255,.6)" stroke-width="2" stroke-linecap="round"/><path d="M30 19c5-10 11-10 16 0s11 6 16 0 11-8 16-4" stroke="rgba(147,197,253,.85)" stroke-width="2" stroke-linecap="round"/></svg>
+          <span>Trusted by families across Nepal</span>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2026 Sanjeevani. All rights reserved.</div>
+  </footer>
+</main>
+
+<!-- Article reader modal root -->
+<div class="modal-overlay" id="readerRoot" hidden>
+  <div class="reader-modal" role="dialog" aria-modal="true" aria-labelledby="rmTitle" id="readerModal"></div>
+</div>
+
+<!-- Toasts -->
+<div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------- Categories & art palettes ---------------- */
+  var CATEGORIES = [
+    { id: 'all', label: 'All Articles' },
+    { id: 'medicine-safety', label: 'Medicine Safety' },
+    { id: 'healthy-living', label: 'Healthy Living' },
+    { id: 'equipment-care', label: 'Equipment Care' },
+    { id: 'seasonal', label: 'Seasonal Wellness' },
+    { id: 'nutrition', label: 'Nutrition & Supplements' },
+    { id: 'community', label: 'Community & Pharmacy' }
+  ];
+  var CAT_LABEL = {};
+  CATEGORIES.forEach(function (c) { CAT_LABEL[c.id] = c.label; });
+
+  var HUES = {
+    blue: { g1: '#0C3C9C', g2: '#1A56DB', g3: '#60A5FA', soft: 'rgba(147,197,253,.35)' },
+    teal: { g1: '#0F766E', g2: '#0D9488', g3: '#5EEAD4', soft: 'rgba(94,234,212,.32)' },
+    indigo: { g1: '#1E1B4B', g2: '#4338CA', g3: '#A5B4FC', soft: 'rgba(165,180,252,.32)' },
+    purple: { g1: '#4C1D95', g2: '#6D28D9', g3: '#C4B5FD', soft: 'rgba(196,181,253,.3)' },
+    amber: { g1: '#92400E', g2: '#D97706', g3: '#FCD34D', soft: 'rgba(252,211,77,.3)' },
+    rose: { g1: '#881337', g2: '#E11D48', g3: '#FDA4AF', soft: 'rgba(253,164,175,.3)' },
+    green: { g1: '#065F46', g2: '#059669', g3: '#6EE7B7', soft: 'rgba(110,231,183,.3)' },
+    slate: { g1: '#0F172A', g2: '#334155', g3: '#94A3B8', soft: 'rgba(148,163,184,.3)' }
+  };
+
+  var AUTHORS = {
+    aayushma: { name: 'Aayushma Karki', role: 'Pharmacy Content Lead', initials: 'AK' },
+    rajan: { name: 'Rajan Maharjan', role: 'Community Pharmacist, B.Pharm', initials: 'RM' },
+    sneha: { name: 'Sneha Gurung', role: 'Health Writer', initials: 'SG' },
+    bikash: { name: 'Bikash Thapa', role: 'Equipment Care Specialist', initials: 'BT' },
+    pooja: { name: 'Pooja Lama', role: 'Nutrition Writer', initials: 'PL' },
+    editorial: { name: 'Sanjeevani Editorial', role: 'Editorial Team', initials: 'SE' }
+  };
+
+  function A(id, date, readTime, topics, hue, art, sections, takeaways) {
+    return { author: AUTHORS[id], date: date, readTime: readTime, topics: topics, hue: hue, art: art, sections: sections, takeaways: takeaways };
+  }
+
+  var ARTICLES = [
+    {
+      id: 'monsoon-medicine-storage',
+      title: "How to Store Medicines Safely at Home During Nepal's Monsoon",
+      excerpt: 'Humidity, heat and power cuts can quietly affect the quality of everyday medicines. Here is a practical, no-fuss guide to keeping your home medicine box in good condition through the rainy season.',
+      category: 'medicine-safety', featured: true,
+      meta: A('aayushma', '18 Dec 2026', '6 min read', ['#medicinesafety', '#monsoon', '#homestorage'], 'blue', 'storage',
+        [
+          { h: 'Why monsoon humidity matters', p: [
+            "Nepal's monsoon brings weeks of damp air, and many homes see humidity climb well above what a medicine cupboard was designed for. Tablets, capsules and dry syrups can absorb moisture, causing them to soften, stick together or lose their intended quality before the expiry date.",
+            'The good news is that a few consistent habits — dry storage, closed lids and regular checks — make a real difference. This guide covers general storage awareness only; always follow the storage instructions printed on your own product pack.'
+          ] },
+          { h: 'Where to keep your medicine box', p: [
+            'Choose a cool, dry cupboard away from direct sunlight, the kitchen stove and bathroom steam. Keeping medicines in a kitchen or bathroom cabinet may feel convenient, but both rooms tend to be the most humid spaces in a Nepali home.',
+            'Keep products in their original cartons with the leaflet inside. Original packaging carries the batch number, expiry date and storage wording. If you use a weekly pill organiser, remember that it is handy for remembering doses but not ideal for long-term storage because it exposes tablets to air.'
+          ] },
+          { h: 'Checks worth doing every month', p: [
+            'Set aside a few minutes each month to look through your home supply: check expiry dates, look for discoloured or damp packaging, and keep a simple list of what you have so you do not buy duplicates.',
+            'During power cuts, avoid repeatedly opening the fridge if a product is labelled for refrigeration. Keep the door closed as much as possible and move the product to the coolest safe spot only if the label allows. When in doubt about whether a medicine is still fit for use, ask your dispensing pharmacist.'
+          ] }
+        ],
+        ['Store medicines in a cool, dry cupboard — not the bathroom or kitchen counter.', 'Keep products in their original cartons with the leaflet inside.', 'Check expiry dates and packaging condition once a month.', 'Ask your dispensing pharmacist if a product looks damp, discoloured or damaged.']
+      )
+    },
+    {
+      id: 'reading-medicine-labels',
+      title: 'Reading a Medicine Label: Batch Number, Expiry and Storage Explained',
+      excerpt: 'A medicine pack is packed with small print that matters. Here is what each block of text on a Nepali medicine label tells you and why it is worth a second look before you use it.',
+      category: 'medicine-safety',
+      meta: A('rajan', '12 Dec 2026', '5 min read', ['#medicinesafety', '#labels', '#pharmacy101'], 'teal', 'label',
+        [
+          { h: 'The name and strength block', p: [
+            'Every pack lists the generic name and the active ingredient strength, often alongside a brand name in larger letters. Two products with different brand names can share the same generic ingredient and strength, so reading the generic name helps you avoid keeping duplicates at home.',
+            'The pack also states the dosage form — tablet, capsule, syrup, gel or inhaler — and the pack size, such as "strip of 10" or "bottle of 100 ml". These details are what your dispensing pharmacist checks when fulfilling an order.'
+          ] },
+          { h: 'Batch number and expiry date', p: [
+            "The batch number is the manufacturer's production reference; the expiry date tells you the month and year until which the product is expected to remain within specification when stored correctly. Both are usually printed near the crimp of a strip or on the side of a bottle.",
+            'Write the expiry date in your stock list when you bring a new medicine home. Products with different batch numbers should not be mixed together in one loose container, because you lose the ability to trace which strip belongs to which expiry date.'
+          ] },
+          { h: 'Storage wording and prescription marks', p: [
+            'Phrases such as "store below 25°C", "protect from light" or "keep out of reach of children" are part of the label, not optional advice. Prescription-only products also carry a dispensing legend, which is why Sanjeevani asks for a valid prescription upload at checkout for Rx items.',
+            'If any part of the label is unclear or damaged, take the pack to your pharmacy and ask the pharmacist to explain it. They can confirm the storage wording and help you read the pack correctly.'
+          ] }
+        ],
+        ['Check the generic name and strength, not just the brand name.', 'Note the batch number and expiry date when you first open a pack.', 'Follow the storage wording printed on the pack.', 'Ask a pharmacist to clarify anything that is unclear or damaged.']
+      )
+    },
+    {
+      id: 'ordering-prescription-online',
+      title: 'What to Know Before Ordering Prescription Medicines Online',
+      excerpt: 'Ordering an Rx medicine online involves one extra step: a valid prescription upload reviewed by the supplying pharmacy. Here is a walkthrough of how that process works on Sanjeevani.',
+      category: 'medicine-safety',
+      meta: A('editorial', '05 Dec 2026', '6 min read', ['#prescription', '#rx', '#howitworks'], 'indigo', 'rx',
+        [
+          { h: 'What counts as a valid prescription', p: [
+            "A prescription for an Rx medicine should be issued by a registered healthcare professional and include the patient details, the medicine name and strength, and the prescriber's signature and date. Clear, well-lit photos or scans of the full prescription are easiest for the pharmacy team to read.",
+            'Prescriptions are reviewed by the supplying pharmacy before dispatch. This is a normal safety step in a licensed pharmacy workflow, and it is the reason an Rx order may take a little longer to confirm than an OTC order.'
+          ] },
+          { h: 'How the upload step works', p: [
+            'At checkout, Rx items in your cart are flagged and you will be prompted to upload your prescription. You can add a clear photo or PDF, and the pharmacy partner reviews it alongside your order before packing it.',
+            'If the prescription is unclear, missing a detail or appears to need prescriber confirmation, the pharmacy may contact you to clarify before dispatch. Keeping a valid phone number on your account helps this move quickly.'
+          ] },
+          { h: 'Receiving and storing your order', p: [
+            'When your parcel arrives, check the seal, batch number and expiry date against the invoice before putting items away. Keep the prescription and invoice with your records in case you need to reorder the same medicine later.',
+            'Never share prescription medicines with others, and never order an Rx product without a valid prescription for the person who will use it. Your pharmacist is the right person to answer questions about your prescription order.'
+          ] }
+        ],
+        ['Rx orders need a valid prescription uploaded at checkout.', 'Clear, full-page photos are easiest for the pharmacy to review.', 'The supplying pharmacy checks the prescription before dispatch.', 'Verify the seal, batch number and expiry date on delivery.']
+      )
+    },
+    {
+      id: 'home-first-aid-kit',
+      title: 'A Simple Checklist for Your Home First-Aid Kit',
+      excerpt: 'A well-organised first-aid box helps a household respond calmly to minor everyday scrapes and spills. Here is a practical checklist to build or refresh yours.',
+      category: 'healthy-living',
+      meta: A('sneha', '28 Nov 2026', '4 min read', ['#firstaid', '#homecare', '#preparedness'], 'rose', 'kit',
+        [
+          { h: 'Choosing the right box', p: [
+            'Start with a clean, waterproof container with a secure lid and a clear label. A small plastic box kept in a dry, easy-to-reach cupboard works well, and a smaller pouch can be packed for travel or trekking.',
+            'Keep the box out of reach of young children, and let every adult in the household know where it lives. When you use something, replace it at the next opportunity rather than leaving gaps.'
+          ] },
+          { h: 'Basic supplies worth stocking', p: [
+            'Common household items include sterile adhesive dressings in a few sizes, sterile gauze pads, a roll of medical tape, a crepe bandage for support, blunt-tipped scissors, tweezers, disposable gloves, antiseptic wipes, saline sachets, a digital thermometer and an oral rehydration solution — always check expiry dates.',
+            'Add a small notepad with emergency contact numbers and a list of medicines anyone in the home uses regularly. For prescription medicines, keep them in their original labelled packs rather than mixed in the first-aid box.'
+          ] },
+          { h: 'Keeping the kit ready', p: [
+            'Check the box every three months: replace anything expired or used, wipe down the container and confirm the thermometer still works. A simple checklist taped inside the lid makes restocking quick.',
+            'For anything beyond a minor everyday scrape or spill, or if you are unsure how to care for an injury, contact a qualified healthcare professional. This checklist is general awareness, not a treatment guide.'
+          ] }
+        ],
+        ['Use a clean, waterproof, clearly labelled container.', 'Stock a small range of dressings, wipes, thermometer and ORS sachets.', 'Keep prescription medicines in their original labelled packs.', 'Check and restock the kit every three months.']
+      )
+    },
+    {
+      id: 'generic-vs-branded',
+      title: 'Generic vs. Branded Medicines: What the Label Tells You',
+      excerpt: 'Two boxes with different brand names may carry the same generic ingredient and strength. Understanding the difference helps you shop smartly and ask better questions at the pharmacy counter.',
+      category: 'medicine-safety',
+      meta: A('rajan', '21 Nov 2026', '5 min read', ['#generics', '#medicinesafety', '#pharmacy101'], 'teal', 'pills',
+        [
+          { h: 'What "generic" actually means', p: [
+            "The generic name is the common name of the active ingredient — for example, paracetamol or metformin hydrochloride. A branded medicine is sold under a manufacturer's trade name, while the generic name describes what is inside.",
+            "Regulators such as Nepal's Department of Drug Administration (DDA) oversee the licensing and quality standards of medicines supplied in the country. Both branded and generic products from licensed manufacturers must meet applicable quality requirements."
+          ] },
+          { h: 'Why two packs can look so different', p: [
+            "Branded packs often differ in appearance, packaging size, price and the manufacturer's formulation of non-active ingredients. Two products with the same generic name can still differ in pack size or release form, such as plain tablets versus extended-release tablets.",
+            'That is why the generic name, strength and dosage form matter more than the colour of the box. If your prescriber has specified a particular brand or formulation, share the prescription with your dispensing pharmacist so they can check it.'
+          ] },
+          { h: 'Questions worth asking at the counter', p: [
+            'Ask your pharmacist whether a proposed alternative has the same generic name, strength and dosage form as your prescription, and confirm the pack size and price in NPR before purchase. If you are switching from a product you already use, check with your prescriber first.',
+            'Never switch a prescription medicine on your own based on price alone. Your pharmacist and prescriber are the right people to guide that decision.'
+          ] }
+        ],
+        ['Generic name = the active ingredient; brand name = the trade name.', 'Match generic name, strength and dosage form before comparing products.', "Follow your prescriber's instructions if they named a specific brand.", 'Ask your pharmacist before switching any prescription medicine.']
+      )
+    },
+    {
+      id: 'equipment-care-nebulizer-bp',
+      title: 'Caring for a Rented Nebulizer or Blood Pressure Monitor',
+      excerpt: "Rented home medical equipment works best when it is cleaned and handled correctly. Here are everyday care habits for two of Sanjeevani's most-rented devices.",
+      category: 'equipment-care',
+      meta: A('bikash', '15 Nov 2026', '4 min read', ['#equipmentrental', '#devicecare', '#homehealth'], 'purple', 'device',
+        [
+          { h: 'Everyday care for a nebulizer', p: [
+            "After each use, wash the mask and medicine cup according to the manufacturer's instructions, shake off excess water and leave them to air-dry on a clean cloth. Wipe the outside of the compressor unit with a dry or slightly damp cloth — never submerge it in water.",
+            'Keep the tube free of kinks and check that the air filter area is clean and dry. Follow the device manual for tubing replacement and cleaning frequency; the manual that comes with your rental is the best reference for your specific model.'
+          ] },
+          { h: 'Caring for a blood pressure monitor', p: [
+            'Store the monitor, cuff and adapter together in a dry place, and avoid folding the cuff tightly or twisting the tube. Wipe the cuff gently with a dry cloth if needed, and keep the device away from direct sunlight and heat.',
+            'If the readings look unusual or the device shows an error code, do not rely on that reading for decisions about medicines or treatment. Contact your healthcare professional or our rental support team for help.'
+          ] },
+          { h: 'Returns and deposit refunds', p: [
+            'Before returning rented equipment, clean the external surfaces, pack everything in the original box with all accessories, and check that nothing is missing. Our rental team inspects returned devices before processing the refund of your 100% refundable security deposit.',
+            'If something is damaged or not working as expected, tell us early so we can troubleshoot or arrange a replacement. Quick communication usually solves small issues before they affect your rental period.'
+          ] }
+        ],
+        ['Clean reusable parts after use and let them air-dry fully.', 'Wipe the main unit with a dry or slightly damp cloth only.', 'Do not fold the BP cuff tightly or kink the tube.', 'Return all accessories in the original box for a smooth deposit refund.']
+      )
+    },
+    {
+      id: 'how-equipment-deposits-work',
+      title: 'Refundable Equipment Deposits: How Rentals Work on Sanjeevani',
+      excerpt: 'Renting medical equipment in Nepal can involve a security deposit. Here is a clear walkthrough of rental dates, deposit handling and returns, so there are no surprises.',
+      category: 'equipment-care',
+      meta: A('bikash', '09 Nov 2026', '4 min read', ['#equipmentrental', '#deposits', '#howitworks'], 'amber', 'box',
+        [
+          { h: 'Booking by date range', p: [
+            'Equipment rentals are booked by date range — you choose a start date and an end date, and the daily rental fee is calculated for that period. When you search on Sanjeevani, check that the device is available for your full date range before reserving.',
+            'Prices are shown in NPR. The rental fee and any delivery charges, if applicable, are separate from the security deposit, so read the order summary carefully at checkout.'
+          ] },
+          { h: 'Why there is a security deposit', p: [
+            'A security deposit is a temporary holding amount collected when you rent equipment. It is 100% refundable once the device is returned in good working condition with all listed accessories, within the agreed rental period.',
+            'The deposit is not a fee or a charge. It is held to cover the rental agreement and is returned to you after the return inspection is complete. Online payments on Sanjeevani are processed through our official payment partner, Khalti.'
+          ] },
+          { h: 'Returning equipment smoothly', p: [
+            'On or before your end date, pack the device, charger or adapter, tube, cuff and manual as provided, and hand everything back to the rental partner. A quick clean of the outer surfaces is appreciated and helps the inspection go faster.',
+            'Once the partner confirms everything is in order, the deposit refund is initiated. Keep your rental receipt until the refund appears, and contact support if you have any questions about the timeline.'
+          ] }
+        ],
+        ['Rentals are priced by date range, with fees shown in NPR.', 'The security deposit is 100% refundable after inspection.', 'Return the device with all accessories by your end date.', 'Keep your receipt until the deposit refund is completed.']
+      )
+    },
+    {
+      id: 'dry-winter-hydration',
+      title: "Staying Hydrated Through Kathmandu's Dry Winter Days",
+      excerpt: 'Cooler weather can make thirst easy to miss, but steady hydration still matters in winter. These simple habits make it easier to remember to drink water through the day.',
+      category: 'seasonal',
+      meta: A('pooja', '03 Nov 2026', '3 min read', ['#winterwellness', '#hydration', '#dailyhabits'], 'blue', 'drop',
+        [
+          { h: 'Why winter thirst is easy to overlook', p: [
+            'In the summer, heat and sweat make thirst obvious. In winter, dry air and cooler temperatures can mask how much fluid you are losing, especially indoors where heaters and sunny windows dry out the air.',
+            'The result is that people often drink less water in winter without noticing. General hydration guidance is simple, but individual needs vary with activity, weather and health conditions — ask a healthcare professional if you are unsure what is right for you.'
+          ] },
+          { h: 'Habits that make drinking water easier', p: [
+            'Keep a covered water bottle on your desk or kitchen counter where you can see it, and fill it at the same times each day. A warm cup of plain hot water in the morning and a glass with each meal can make the routine feel natural.',
+            'Soup, dal, vegetables and seasonal fruits like citrus also contribute to daily fluid intake. Pairing a glass of water with things you already do — after breakfast, before tea, after a walk — removes the need to remember.'
+          ] },
+          { h: 'Signs to pay attention to', p: [
+            'Dry lips, dark yellow urine and tiredness can be everyday clues that you may need more fluid, though they can have other causes too. If you notice persistent changes, or if you have a health condition that affects fluid balance, check with a qualified healthcare professional.',
+            'This article is general awareness only and does not set a personal fluid target. Your own requirements should be discussed with a healthcare professional.'
+          ] }
+        ],
+        ['Keep a visible water bottle and refill it at set times.', 'Warm plain water, soup and dal all add to daily fluid intake.', 'Pair a glass of water with habits you already have.', 'Ask a professional about personal fluid needs if you have a health condition.']
+      )
+    },
+    {
+      id: 'iron-rich-nepali-foods',
+      title: 'Iron-Rich Foods in a Typical Nepali Kitchen',
+      excerpt: 'From mustard greens to lentils, familiar Nepali ingredients can support a varied diet. Here is a look at everyday iron sources and easy ways to include them in meals.',
+      category: 'nutrition',
+      meta: A('pooja', '27 Oct 2026', '4 min read', ['#nutrition', '#iron', '#localfoods'], 'green', 'food',
+        [
+          { h: 'Plant and animal sources in daily meals', p: [
+            'Iron comes in two forms: haem iron from animal foods such as meat, fish and eggs, and non-haem iron from plant foods. In a typical Nepali kitchen, lentils (dal), chickpeas, kidney beans, leafy greens like rayo saag and palungo, and sesame (til) are familiar plant sources.',
+            'Jaggery (chaku), beaten rice (chiura) and millet roti also appear in everyday meals and contribute small amounts. Animal sources include buffalo or goat meat, chicken, fish and eggs, which are often eaten on special days or weekly menus.'
+          ] },
+          { h: 'Pairing foods for better absorption', p: [
+            'Vitamin C helps the body absorb non-haem iron from plant foods. Pairing dal or saag with lemon, amla pickle, tomato or citrus fruit is a simple, familiar way to make meals more iron-friendly.',
+            'Tea and coffee contain compounds that can reduce iron absorption when taken with meals, so leaving a gap between strong tea and main meals is a practical habit for many households.'
+          ] },
+          { h: 'A varied plate beats a single fix', p: [
+            'No single food does everything. A varied diet with lentils, greens, seasonal vegetables, fruit and — if you eat them — eggs or meat supports overall nutrition better than focusing on one ingredient.',
+            'If you have been told you need more iron, or are considering supplements, speak with a qualified healthcare professional before starting anything. Supplements sold on Sanjeevani are products, not a treatment plan, and some supplements should not be combined without guidance.'
+          ] }
+        ],
+        ['Dal, saag, til and chickpeas are familiar plant iron sources.', 'Pair plant iron sources with lemon, amla or citrus for vitamin C.', 'Leave a gap between strong tea and main meals.', 'Ask a professional before starting any supplement.']
+      )
+    },
+    {
+      id: 'how-partners-are-verified',
+      title: 'How Sanjeevani Verifies Pharmacy Partners (DDA Licensing Explained)',
+      excerpt: 'Every pharmacy listed on Sanjeevani is checked for licensing and good practice before joining. Here is what verification means for you as a customer.',
+      category: 'community',
+      meta: A('aayushma', '20 Oct 2026', '5 min read', ['#trustandsafety', '#pharmacies', '#dda'], 'indigo', 'shield',
+        [
+          { h: 'Licensing and registration checks', p: [
+            "Sanjeevani works with pharmacy partners registered with Nepal's Department of Drug Administration (DDA). During onboarding, partners submit their licence details and pharmacy registration information for review before they can list products.",
+            "We also confirm the pharmacy's location and contact details so customers know where their order is being fulfilled from. Verified partners are shown with their name and location on product listings and order summaries."
+          ] },
+          { h: 'Product listing standards', p: [
+            'Listings must use clear generic names, strengths, pack sizes and manufacturer details. Products that require a prescription are marked as Rx, and those orders cannot be completed without a valid prescription upload reviewed by the supplying pharmacy.',
+            'We do not allow listings for services outside our marketplace scope. Sanjeevani focuses on buying medicines and renting medical equipment — we do not offer doctor consultations, lab tests, diagnoses or medical advice.'
+          ] },
+          { h: 'Keeping standards in place', p: [
+            'Verification is not a one-time event. We review partner activity, customer feedback and reported issues, and we can pause a partner listing if there is a concern about product authenticity or fulfilment.',
+            'If something about an order feels wrong — a damaged seal, unclear batch printing or a missing invoice — report it through customer support right away so the team can investigate.'
+          ] }
+        ],
+        ['Sanjeevani pharmacy partners are verified against DDA licensing information.', 'Rx products require a prescription review by the supplying pharmacy.', 'We do not offer consultations, lab tests, diagnoses or medical advice.', 'Report any concern about a product or order to customer support promptly.']
+      )
+    },
+    {
+      id: 'seasonal-allergies-comfort',
+      title: 'Seasonal Allergies and Everyday Comfort Habits',
+      excerpt: 'When the seasons change, many people notice sneezing, itchy eyes or a runny nose. Here is a plain-language overview of everyday habits that can make home life more comfortable.',
+      category: 'seasonal',
+      meta: A('sneha', '14 Oct 2026', '4 min read', ['#seasonalwellness', '#everydaycomfort', '#homehabits'], 'amber', 'sun',
+        [
+          { h: 'What seasonal allergies are', p: [
+            'Seasonal allergic rhinitis is a common reaction that some people experience when exposed to airborne particles such as pollen or dust that rise with particular seasons. It is different from a cold, though the two can feel similar.',
+            'This article does not diagnose or treat any condition. If symptoms are bothersome, persistent or affecting sleep, speak with a qualified healthcare professional about what might be causing them.'
+          ] },
+          { h: 'Small comfort habits at home', p: [
+            'Keeping windows closed on windy days when outdoor dust is high, wiping dusty surfaces with a damp cloth, and washing hands and face after time outdoors are simple habits many people find helpful. Changing bed linen regularly can also reduce dust build-up.',
+            'If you use a vacuum cleaner or dust mask while cleaning, that can reduce exposure during tidying. For medicines, including antihistamines or nasal sprays, ask a pharmacist or healthcare professional rather than self-selecting — some products are not suitable for everyone.'
+          ] },
+          { h: 'When to seek guidance', p: [
+            'Seek qualified medical guidance if you notice wheezing, difficulty breathing, fever or symptoms that keep getting worse. These are not things to manage by guesswork or online articles.',
+            'Awareness is the goal here: understanding triggers and keeping your home comfortable is useful, but a proper assessment belongs with a healthcare professional.'
+          ] }
+        ],
+        ['Seasonal allergies can feel like a cold — a professional can help tell them apart.', 'Damp-dusting and regular bed linen changes reduce dust at home.', 'Ask a pharmacist before starting any allergy medicine.', 'Seek medical guidance for wheezing, breathing difficulty or fever.']
+      )
+    },
+    {
+      id: 'evening-wind-down-routine',
+      title: 'Building a Simple Evening Wind-Down Routine',
+      excerpt: 'A calm, repeatable evening routine can help your household shift from busy daytime mode to rest. Try these low-effort ideas that fit easily into Nepali homes.',
+      category: 'healthy-living',
+      meta: A('sneha', '06 Oct 2026', '3 min read', ['#dailyhabits', '#rest', '#wellnessroutines'], 'purple', 'moon',
+        [
+          { h: 'Start with a consistent time cue', p: [
+            'A routine works best when it starts at roughly the same time each evening. Pick a simple cue — switching off the main kitchen lights, rinsing the dinner dishes or setting an alarm for 9:30 pm — and let it signal that wind-down time has begun.',
+            'The goal is not a strict schedule or perfect discipline. A predictable sequence of two or three small steps tells your brain that the busy part of the day is over.'
+          ] },
+          { h: 'Lower the stimulation around you', p: [
+            "Dim bright lights, set phones to silent or let them charge away from the bed, and choose a quiet activity such as light reading, tidying tomorrow's bag or listening to calm music. If you share a home, a short shared tidy-up can double as family wind-down time.",
+            'Keeping screens out of the final half hour before bed is a common suggestion, though the best routine is one you can actually keep. Start small and add steps only when they feel natural.'
+          ] },
+          { h: 'Make it gentle and flexible', p: [
+            'Some evenings will go off-script — guests, festivals, late shifts. Treat the routine as a helpful habit rather than something to feel guilty about missing, and restart the next evening.',
+            'If sleep difficulties are persistent or affecting your daily life, speak with a qualified healthcare professional. This article offers general lifestyle awareness only.'
+          ] }
+        ],
+        ['Use a simple time cue to start wind-down at the same time each evening.', 'Dim lights and keep screens away from the bed.', 'Choose one or two quiet activities you can repeat.', 'Restart the routine the next day if an evening goes off-script.']
+      )
+    }
+  ];
+
+  var ALL_TOPICS = [];
+  ARTICLES.forEach(function (a) { a.meta.topics.forEach(function (t) { if (ALL_TOPICS.indexOf(t) === -1) ALL_TOPICS.push(t); }); });
+
+  /* ---------- SVG cover art generator (offline, no images) ---------- */
+  function artSVG(kind, hueKey) {
+    var h = HUES[hueKey] || HUES.blue;
+    var gradId = 'bg-' + kind + '-' + hueKey + '-' + Math.floor(Math.random() * 1e6);
+    var motif = '';
+    if (kind === 'storage') {
+      motif = '<g transform="translate(760 190)"><rect x="-150" y="-112" width="300" height="224" rx="28" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.5)" stroke-width="3"/><rect x="-118" y="-74" width="236" height="66" rx="14" fill="rgba(255,255,255,.92)"/><rect x="-90" y="-52" width="110" height="10" rx="5" fill="' + h.g1 + '"/><rect x="-90" y="-32" width="64" height="8" rx="4" fill="' + h.g1 + '" fill-opacity=".45"/><rect x="-118" y="16" width="100" height="62" rx="14" fill="rgba(255,255,255,.28)"/><rect x="2" y="16" width="116" height="62" rx="14" fill="rgba(255,255,255,.78)"/><path d="M98 -144c14 20 22 32 22 46a22 22 0 1 1-44 0c0-14 8-26 22-46Z" fill="rgba(147,197,253,.85)"/><circle cx="-186" cy="38" r="9" fill="rgba(255,255,255,.5)"/><circle cx="-206" cy="66" r="5" fill="rgba(255,255,255,.4)"/></g>';
+    } else if (kind === 'label') {
+      motif = '<g transform="translate(760 190) rotate(-6)"><rect x="-170" y="-120" width="340" height="240" rx="26" fill="rgba(255,255,255,.94)"/><rect x="-140" y="-92" width="150" height="16" rx="8" fill="' + h.g1 + '"/><rect x="-140" y="-62" width="220" height="9" rx="4.5" fill="' + h.g1 + '" fill-opacity=".28"/><rect x="-140" y="-44" width="180" height="9" rx="4.5" fill="' + h.g1 + '" fill-opacity=".2"/><rect x="-140" y="-10" width="132" height="54" rx="12" fill="' + h.g2 + '" fill-opacity=".14"/><rect x="-124" y="4" width="74" height="9" rx="4.5" fill="' + h.g1 + '"/><rect x="-124" y="20" width="48" height="8" rx="4" fill="' + h.g1 + '" fill-opacity=".45"/><rect x="20" y="-10" width="120" height="54" rx="12" fill="' + h.g2 + '" fill-opacity=".1"/><rect x="36" y="4" width="62" height="9" rx="4.5" fill="' + h.g1 + '"/><rect x="36" y="20" width="84" height="8" rx="4" fill="' + h.g1 + '" fill-opacity=".4"/><rect x="-140" y="70" width="280" height="26" rx="13" fill="' + h.g1 + '" fill-opacity=".12"/></g>';
+    } else if (kind === 'rx') {
+      motif = '<g transform="translate(760 190)"><circle r="118" fill="rgba(255,255,255,.13)" stroke="rgba(255,255,255,.42)" stroke-width="3"/><path d="M-24 -66h34a34 34 0 0 1 0 68h-34Z" fill="none" stroke="#fff" stroke-width="14" stroke-linejoin="round"/><path d="M18 2 62 58" stroke="#fff" stroke-width="14" stroke-linecap="round"/><circle cx="-92" cy="58" r="12" fill="rgba(255,255,255,.5)"/><circle cx="86" cy="-62" r="8" fill="rgba(255,255,255,.55)"/><rect x="70" y="62" width="66" height="44" rx="10" fill="rgba(255,255,255,.22)" stroke="rgba(255,255,255,.5)" stroke-width="2.5"/><path d="m88 84 8 8 14-16" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>';
+    } else if (kind === 'kit') {
+      motif = '<g transform="translate(760 190)"><rect x="-150" y="-92" width="300" height="188" rx="28" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.5)" stroke-width="3"/><path d="M-42 -92v-26a18 18 0 0 1 18-18h48a18 18 0 0 1 18 18v26" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="10" stroke-linecap="round"/><rect x="-40" y="-34" width="80" height="80" rx="18" fill="rgba(255,255,255,.92)"/><path d="M0 -20v52M-26 6h52" stroke="' + h.g2 + '" stroke-width="12" stroke-linecap="round"/><circle cx="-112" cy="-42" r="10" fill="rgba(255,255,255,.45)"/><circle cx="118" cy="50" r="14" fill="rgba(255,255,255,.3)"/></g>';
+    } else if (kind === 'pills') {
+      motif = '<g transform="translate(760 190)"><g transform="rotate(-28)"><rect x="-140" y="-44" width="280" height="88" rx="44" fill="rgba(255,255,255,.92)"/><path d="M0 -44h96a44 44 0 0 1 0 88H0Z" fill="' + h.g2 + '" fill-opacity=".62"/><line x1="0" y1="-44" x2="0" y2="44" stroke="rgba(255,255,255,.6)" stroke-width="4"/></g><g transform="translate(84 62) rotate(18)"><circle r="44" fill="rgba(255,255,255,.24)" stroke="rgba(255,255,255,.55)" stroke-width="3"/><path d="M-20 0h40" stroke="#fff" stroke-width="8" stroke-linecap="round"/></g><circle cx="-128" cy="66" r="14" fill="rgba(255,255,255,.4)"/></g>';
+    } else if (kind === 'device') {
+      motif = '<g transform="translate(760 190)"><rect x="-120" y="-104" width="240" height="150" rx="26" fill="rgba(255,255,255,.94)"/><rect x="-90" y="-74" width="118" height="58" rx="12" fill="' + h.g1 + '"/><path d="M-72 -50h20l10-14 12 28 10-14h20" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="72" cy="-62" r="14" fill="' + h.g2 + '" fill-opacity=".3"/><circle cx="72" cy="-22" r="14" fill="' + h.g2 + '" fill-opacity=".3"/><rect x="-90" y="14" width="180" height="14" rx="7" fill="' + h.g1 + '" fill-opacity=".22"/><path d="M-40 46c-30 26-30 54 0 66s30-18 60-8 34 22 58 4" fill="none" stroke="rgba(255,255,255,.72)" stroke-width="9" stroke-linecap="round"/><circle cx="-140" cy="88" r="16" fill="rgba(255,255,255,.32)"/></g>';
+    } else if (kind === 'box') {
+      motif = '<g transform="translate(760 190)"><path d="M-140 -40 0 -110 140 -40 0 30Z" fill="rgba(255,255,255,.3)"/><path d="M-140 -40v100L0 172V30Z" fill="rgba(255,255,255,.16)"/><path d="M140 -40v100L0 172V30Z" fill="rgba(255,255,255,.24)"/><path d="M-70 -75 70 34" stroke="rgba(255,255,255,.5)" stroke-width="4" stroke-dasharray="10 10"/><circle cx="0" cy="-40" r="30" fill="rgba(255,255,255,.92)"/><path d="m-12 -42 9 9 15-17" stroke="' + h.g2 + '" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>';
+    } else if (kind === 'drop') {
+      motif = '<g transform="translate(760 190)"><path d="M0 -130C34 -74 84 -26 84 30a84 84 0 0 1-168 0c0-56 50-104 84-160Z" fill="rgba(255,255,255,.2)" stroke="rgba(255,255,255,.6)" stroke-width="4"/><path d="M-30 24a34 34 0 0 0 34 38" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="8" stroke-linecap="round"/><circle cx="-118" cy="-64" r="12" fill="rgba(255,255,255,.42)"/><circle cx="126" cy="56" r="18" fill="rgba(255,255,255,.25)"/><circle cx="98" cy="-86" r="7" fill="rgba(255,255,255,.5)"/></g>';
+    } else if (kind === 'food') {
+      motif = '<g transform="translate(760 190)"><circle r="128" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.45)" stroke-width="3"/><circle r="94" fill="rgba(255,255,255,.16)"/><path d="M-56 34c6-52 44-82 96-82-4 54-40 88-96 82Z" fill="rgba(255,255,255,.85)"/><path d="M-56 34c24-26 50-48 84-68" stroke="' + h.g2 + '" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="-48" cy="-54" r="22" fill="rgba(255,255,255,.42)"/><circle cx="70" cy="56" r="16" fill="rgba(255,255,255,.36)"/></g>';
+    } else if (kind === 'shield') {
+      motif = '<g transform="translate(760 190)"><path d="M0 -128 108 -84v72c0 66-108 112-108 112S-108 54-108-12v-72Z" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.62)" stroke-width="4"/><path d="m-40 2 28 28 56-62" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-140" cy="-80" r="12" fill="rgba(255,255,255,.4)"/><circle cx="138" cy="70" r="16" fill="rgba(255,255,255,.26)"/></g>';
+    } else if (kind === 'sun') {
+      motif = '<g transform="translate(760 190)"><circle r="76" fill="rgba(255,255,255,.24)" stroke="rgba(255,255,255,.6)" stroke-width="4"/><g stroke="rgba(255,255,255,.6)" stroke-width="8" stroke-linecap="round"><path d="M0 -128v-30M0 128v30M-128 0h-30M128 0h30M-92 -92l-22 -22M92 92l22 22M92 -92l22 -22M-92 92l-22 22"/></g><path d="M-28 -20c0-18 12-30 28-30s28 12 28 30" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M-40 8c14 28 66 28 80 0" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/></g>';
+    } else if (kind === 'moon') {
+      motif = '<g transform="translate(760 190)"><path d="M44 -104A108 108 0 1 0 98 84 86 86 0 0 1 44 -104Z" fill="rgba(255,255,255,.86)"/><circle cx="-96" cy="-72" r="7" fill="rgba(255,255,255,.6)"/><circle cx="112" cy="-44" r="10" fill="rgba(255,255,255,.45)"/><circle cx="-58" cy="92" r="5" fill="rgba(255,255,255,.5)"/><path d="M74 -4h26M66 32h34M58 68h26" stroke="rgba(255,255,255,.42)" stroke-width="5" stroke-linecap="round"/></g>';
+    }
+    return '<svg class="bg-art" viewBox="0 0 900 380" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<defs><linearGradient id="' + gradId + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + h.g1 + '"/><stop offset=".55" stop-color="' + h.g2 + '"/><stop offset="1" stop-color="' + h.g3 + '"/></linearGradient></defs>' +
+      '<rect width="900" height="380" fill="url(#' + gradId + ')"/>' +
+      '<circle cx="700" cy="-40" r="180" fill="' + h.soft + '"/>' +
+      '<circle cx="90" cy="360" r="150" fill="rgba(255,255,255,.06)"/>' +
+      '<path d="M0 300 C 180 250, 340 352, 560 306 C 720 272, 820 320, 900 292 L 900 380 L 0 380 Z" fill="rgba(8,31,95,.14)"/>' +
+      '<path d="M0 330 C 200 292, 400 372, 640 334 C 780 312, 850 340, 900 330 L 900 380 L 0 380 Z" fill="rgba(8,31,95,.16)"/>' +
+      '<g opacity=".55"><circle cx="120" cy="86" r="4" fill="#fff"/><circle cx="176" cy="54" r="2.5" fill="#fff"/><circle cx="58" cy="142" r="3" fill="#fff"/><circle cx="840" cy="316" r="4" fill="#fff"/><circle cx="800" cy="342" r="2.5" fill="#fff"/></g>' + motif + '</svg>';
+  }
+
+  /* ---------------- State & helpers ---------------- */
+  var state = { category: 'all', search: '', topic: '' };
+  var lastFocused = null;
+  var catCounts = {};
+  ARTICLES.forEach(function (a) { catCounts[a.category] = (catCounts[a.category] || 0) + 1; });
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(str) {
+    return String(str).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function articleById(id) {
+    for (var i = 0; i < ARTICLES.length; i++) if (ARTICLES[i].id === id) return ARTICLES[i];
+    return null;
+  }
+  function searchText(a) {
+    var hay = [a.title, a.excerpt, CAT_LABEL[a.category], a.meta.author.name, a.meta.topics.join(' ')].join(' ');
+    a.meta.sections.forEach(function (s) { hay += ' ' + s.h + ' ' + s.p.join(' '); });
+    return hay.toLowerCase();
+  }
+  function hasActiveFilters() { return state.category !== 'all' || state.search.trim() !== '' || state.topic !== ''; }
+
+  function getFiltered() {
+    var q = state.search.trim().toLowerCase().replace(/^#/, '');
+    return ARTICLES.filter(function (a) {
+      if (state.category !== 'all' && a.category !== state.category) return false;
+      if (state.topic && a.meta.topics.indexOf(state.topic) === -1) return false;
+      if (q && searchText(a).indexOf(q) === -1) return false;
+      return true;
+    });
+  }
+
+  /* ---------------- Toast ---------------- */
+  var TOAST_ICONS = {
+    success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>'
+  };
+  function showToast(message, type) {
+    var wrap = $('#toastWrap');
+    var el = document.createElement('div');
+    el.className = 'toast ' + (type || '');
+    el.innerHTML = (TOAST_ICONS[type] || TOAST_ICONS.info) + '<span>' + esc(message) + '</span>';
+    wrap.appendChild(el);
+    while (wrap.children.length > 3) wrap.removeChild(wrap.firstElementChild);
+    setTimeout(function () {
+      el.classList.add('leaving');
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 230);
+    }, 2700);
+  }
+
+  /* ---------------- Filter chips rendering ---------------- */
+  function renderCatBar() {
+    var bar = $('#catBar');
+    bar.innerHTML = CATEGORIES.map(function (c) {
+      var count = c.id === 'all' ? ARTICLES.length : (catCounts[c.id] || 0);
+      var active = state.category === c.id;
+      return '<button class="cat-pill' + (active ? ' active' : '') + '" type="button" role="tab" aria-selected="' + (active ? 'true' : 'false') + '" data-cat="' + c.id + '">' +
+        esc(c.label) + ' <span class="c-count">' + count + '</span></button>';
+    }).join('');
+
+    $('#sideCatList').innerHTML = CATEGORIES.map(function (c) {
+      var count = c.id === 'all' ? ARTICLES.length : (catCounts[c.id] || 0);
+      var active = state.category === c.id;
+      return '<button class="side-cat-btn' + (active ? ' active' : '') + '" type="button" data-cat="' + c.id + '">' +
+        '<span>' + esc(c.label) + '</span><span class="sc-count">' + count + '</span></button>';
+    }).join('');
+  }
+
+  function renderTopics() {
+    $('#topicCloud').innerHTML = ALL_TOPICS.map(function (t) {
+      var active = state.topic === t;
+      return '<button class="topic-chip' + (active ? ' active' : '') + '" type="button" data-topic="' + esc(t) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' + esc(t) + '</button>';
+    }).join('');
+  }
+
+  /* ---------------- Cards ---------------- */
+  function avatar(a) { return '<span class="author-avatar" aria-hidden="true">' + esc(a.meta.author.initials) + '</span>'; }
+
+  function featuredHTML(a) {
+    return '<article class="featured-card" role="button" tabindex="0" data-open="' + a.id + '" aria-label="Read featured article: ' + esc(a.title) + '">' +
+      '<div class="f-art">' + artSVG(a.meta.art, a.meta.hue) +
+        '<span class="f-flag"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9 2.9-6Z"/></svg> Featured Story</span>' +
+        '<span class="f-tag"><i></i> ' + esc(CAT_LABEL[a.category]) + '</span>' +
+      '</div>' +
+      '<div class="f-body">' +
+        '<span class="f-kicker">' + esc(a.meta.date) + ' · ' + esc(a.meta.readTime) + '</span>' +
+        '<h2>' + esc(a.title) + '</h2>' +
+        '<p class="f-excerpt">' + esc(a.excerpt) + '</p>' +
+        '<div class="f-meta">' + avatar(a) +
+          '<span class="a-info"><b>' + esc(a.meta.author.name) + '</b><span>' + esc(a.meta.author.role) + '</span></span>' +
+          '<span class="m-dot"></span><span class="m-read">' + esc(a.meta.readTime) + '</span>' +
+          '<span class="f-read-link">Read Article <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>' +
+        '</div>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function cardHTML(a) {
+    return '<article class="article-card" role="button" tabindex="0" data-open="' + a.id + '" aria-label="Read article: ' + esc(a.title) + '">' +
+      '<div class="a-art">' + artSVG(a.meta.art, a.meta.hue) +
+        '<span class="a-cat">' + esc(CAT_LABEL[a.category]) + '</span>' +
+        '<span class="a-read"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg> ' + esc(a.meta.readTime) + '</span>' +
+      '</div>' +
+      '<div class="a-body">' +
+        '<h3>' + esc(a.title) + '</h3>' +
+        '<p class="a-excerpt">' + esc(a.excerpt) + '</p>' +
+        '<div class="a-foot">' + avatar(a) +
+          '<span class="a-info"><b>' + esc(a.meta.author.name) + '</b><span>' + esc(a.meta.date) + '</span></span>' +
+          '<span class="a-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>' +
+        '</div>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function renderArticles() {
+    var list = getFiltered();
+    var featuredWrap = $('#featuredWrap');
+    var grid = $('#articleGrid');
+    var empty = $('#emptyState');
+    var gridTitle = $('#gridTitle');
+    var gridMeta = $('#gridMeta');
+    var filtersOn = hasActiveFilters();
+    var featured = null;
+    var gridList = list;
+
+    if (!filtersOn) {
+      var f = ARTICLES.filter(function (a) { return a.featured; })[0];
+      if (f) {
+        featured = f;
+        gridList = list.filter(function (a) { return a.id !== f.id; });
+      }
+      gridTitle.textContent = 'Latest Articles';
+    } else {
+      if (state.category !== 'all') gridTitle.textContent = CAT_LABEL[state.category];
+      else if (state.search.trim()) gridTitle.textContent = 'Search Results';
+      else gridTitle.textContent = 'Filtered Articles';
+    }
+
+    featuredWrap.innerHTML = featured ? featuredHTML(featured) : '';
+
+    if (!list.length) {
+      grid.innerHTML = '';
+      empty.hidden = false;
+      gridMeta.textContent = '0 articles found';
+      return;
+    }
+    empty.hidden = true;
+    gridMeta.textContent = 'Showing ' + gridList.length + (gridList.length === 1 ? ' article' : ' articles') + (filtersOn ? ' matching your filters' : '');
+    grid.innerHTML = gridList.map(cardHTML).join('');
+  }
+
+  function renderAll() {
+    renderCatBar();
+    renderTopics();
+    renderArticles();
+  }
+
+  /* ---------------- Article reader modal ---------------- */
+  var SHARE_ICONS = {
+    x: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h4.2l4 5.5L17 4h2.6l-6 7.8L20 20h-4.2l-4.3-5.9L6.6 20H4l6.4-8.2L4 4Z"/></svg>',
+    fb: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H8v3h2v6h3v-6h2.6l.4-3H13v-2c0-.6.4-1 1-1Z"/></svg>',
+    link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1"/><path d="M14 11a5 5 0 0 0-7.1-.1l-2 2A5 5 0 0 0 12 20l1.1-1.1"/></svg>'
+  };
+
+  function relatedArticles(a) {
+    var same = ARTICLES.filter(function (x) { return x.id !== a.id && x.category === a.category; });
+    var others = ARTICLES.filter(function (x) { return x.id !== a.id && x.category !== a.category; });
+    return same.concat(others).slice(0, 3);
+  }
+
+  function readerHTML(a) {
+    var rel = relatedArticles(a);
+    var toc = a.meta.sections.map(function (s, i) {
+      return '<a href="#rm-sec-' + i + '" data-toc="' + i + '">' + esc(s.h) + '</a>';
+    }).join('');
+    var body = a.meta.sections.map(function (s, i) {
+      return '<div class="rm-section" id="rm-sec-' + i + '">' +
+        '<h2>' + esc(s.h) + '</h2>' +
+        s.p.map(function (para) { return '<p>' + esc(para) + '</p>'; }).join('') +
+      '</div>';
+    }).join('');
+    return '<div class="rm-bar">' +
+        '<div class="rm-crumb"><span>Health Journal</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><b>' + esc(CAT_LABEL[a.category]) + '</b></div>' +
+        '<div class="rm-actions">' +
+          '<button class="rm-icon-btn" type="button" data-rm-copy aria-label="Copy article link" title="Copy link">' + SHARE_ICONS.link + '</button>' +
+          '<button class="rm-icon-btn close" type="button" data-rm-close aria-label="Close article" title="Close (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="rm-hero">' + artSVG(a.meta.art, a.meta.hue) +
+        '<div class="rm-hero-tags"><span class="rm-tag">' + esc(CAT_LABEL[a.category]) + '</span><span class="rm-tag alt">' + esc(a.meta.readTime) + '</span></div>' +
+      '</div>' +
+      '<div class="rm-content">' +
+        '<article class="rm-article">' +
+          '<h1 id="rmTitle">' + esc(a.title) + '</h1>' +
+          '<div class="rm-byline">' +
+            '<span class="author-avatar" aria-hidden="true">' + esc(a.meta.author.initials) + '</span>' +
+            '<span class="a-info"><b>' + esc(a.meta.author.name) + '</b><span>' + esc(a.meta.author.role) + '</span></span>' +
+            '<span class="m-dot"></span><span class="m-read">' + esc(a.meta.readTime) + '</span>' +
+            '<span class="m-date">' + esc(a.meta.date) + '</span>' +
+          '</div>' +
+          '<p class="lead">' + esc(a.excerpt) + '</p>' +
+          body +
+          '<div class="rm-takeaway"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Key takeaways</b><ul>' +
+            a.meta.takeaways.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') +
+          '</ul></div>' +
+          '<div class="rm-disclaimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.8 19h18.4L12 3Z"/><path d="M12 9.5v4M12 16.5h.01"/></svg><div><b>Awareness only — not medical advice</b>This article is general information and does not diagnose, treat, or replace a consultation with a qualified healthcare professional. Always follow the instructions on your medicine pack or ask your pharmacist.</div></div>' +
+          '<div class="rm-share-row"><span>Share</span>' +
+            '<button class="rm-share-btn" type="button" data-rm-share="x">' + SHARE_ICONS.x + ' Share on X</button>' +
+            '<button class="rm-share-btn" type="button" data-rm-share="fb">' + SHARE_ICONS.fb + ' Facebook</button>' +
+            '<button class="rm-share-btn" type="button" data-rm-copy>' + SHARE_ICONS.link + ' Copy link</button>' +
+          '</div>' +
+        '</article>' +
+        '<aside class="rm-side">' +
+          '<div class="rm-toc"><h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg> On this page</h4>' + toc + '</div>' +
+          '<div class="rm-related"><h4>Related reading</h4>' +
+            rel.map(function (r) {
+              return '<button class="rm-rel-item" type="button" data-related="' + r.id + '"><small>' + esc(CAT_LABEL[r.category]) + '</small><b>' + esc(r.title) + '</b><span>' + esc(r.meta.readTime) + '</span></button>';
+            }).join('') +
+          '</div>' +
+        '</aside>' +
+      '</div>';
+  }
+
+  function openArticle(id) {
+    var a = articleById(id);
+    if (!a) return;
+    var root = $('#readerRoot');
+    if (root.hidden) lastFocused = document.activeElement;
+    $('#readerModal').innerHTML = readerHTML(a);
+    root.hidden = false;
+    root.scrollTop = 0;
+    document.body.classList.add('modal-open');
+    setTimeout(function () {
+      var btn = $('.rm-icon-btn.close');
+      if (btn) btn.focus();
+    }, 40);
+  }
+
+  function closeReader() {
+    var root = $('#readerRoot');
+    if (root.hidden) return;
+    root.hidden = true;
+    document.body.classList.remove('modal-open');
+    $('#readerModal').innerHTML = '';
+    if (lastFocused && document.body.contains(lastFocused) && lastFocused.focus) lastFocused.focus({ preventScroll: true });
+  }
+
+  function copyArticleLink(title) {
+    var text = 'Sanjeevani Health Journal — ' + title + ' (prototype article)';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { showToast('Article link copied to clipboard (demo).', 'success'); }, function () { showToast('Article link copied to clipboard (demo).', 'success'); });
+    } else {
+      showToast('Article link copied to clipboard (demo).', 'success');
+    }
+  }
+
+  /* ---------------- Events ---------------- */
+  function setCategory(cat) {
+    state.category = cat;
+    renderAll();
+  }
+  function clearAllFilters() {
+    state.category = 'all';
+    state.topic = '';
+    state.search = '';
+    var si = $('#sideSearch'); if (si) si.value = '';
+    var sc = $('#sideClear'); if (sc) sc.hidden = true;
+    renderAll();
+  }
+
+  $('#catBar').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-cat]');
+    if (btn) setCategory(btn.getAttribute('data-cat'));
+  });
+  $('#sideCatList').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-cat]');
+    if (btn) setCategory(btn.getAttribute('data-cat'));
+  });
+  $('#topicCloud').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-topic]');
+    if (!btn) return;
+    var t = btn.getAttribute('data-topic');
+    state.topic = state.topic === t ? '' : t;
+    renderTopics();
+    renderArticles();
+  });
+
+  $('#sideSearch').addEventListener('input', function () {
+    state.search = this.value;
+    $('#sideClear').hidden = !this.value;
+    renderArticles();
+  });
+  $('#sideClear').addEventListener('click', function () {
+    state.search = '';
+    $('#sideSearch').value = '';
+    this.hidden = true;
+    $('#sideSearch').focus();
+    renderArticles();
+  });
+  $('#resetEmptyBtn').addEventListener('click', function () {
+    clearAllFilters();
+    showToast('Filters cleared — showing all journal articles.', 'info');
+  });
+
+  function handleOpenClick(e) {
+    var opener = e.target.closest('[data-open]');
+    if (opener) openArticle(opener.getAttribute('data-open'));
+  }
+  function handleOpenKey(e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var opener = e.target.closest('[data-open]');
+    if (!opener || e.target.closest('button, a')) return;
+    e.preventDefault();
+    openArticle(opener.getAttribute('data-open'));
+  }
+  $('#featuredWrap').addEventListener('click', handleOpenClick);
+  $('#articleGrid').addEventListener('click', handleOpenClick);
+  $('#featuredWrap').addEventListener('keydown', handleOpenKey);
+  $('#articleGrid').addEventListener('keydown', handleOpenKey);
+
+  var rRoot = $('#readerRoot');
+  rRoot.addEventListener('click', function (e) {
+    if (e.target === rRoot) { closeReader(); return; }
+    if (e.target.closest('[data-rm-close]')) { closeReader(); return; }
+    var relBtn = e.target.closest('[data-related]');
+    if (relBtn) {
+      openArticle(relBtn.getAttribute('data-related'));
+      return;
+    }
+    var toc = e.target.closest('[data-toc]');
+    if (toc) {
+      e.preventDefault();
+      var idx = toc.getAttribute('data-toc');
+      var sec = $('#rm-sec-' + idx, rRoot);
+      if (sec) {
+        var bar = $('.rm-bar', rRoot);
+        var offset = (bar ? bar.offsetHeight : 0) + 12;
+        var top = rRoot.scrollTop + sec.getBoundingClientRect().top - rRoot.getBoundingClientRect().top - offset;
+        rRoot.scrollTo({ top: top, behavior: 'smooth' });
+      }
+      return;
+    }
+    var copyBtn = e.target.closest('[data-rm-copy]');
+    if (copyBtn) {
+      var h1 = $('#rmTitle', rRoot);
+      copyArticleLink(h1 ? h1.textContent : 'Article');
+      return;
+    }
+    var shareBtn = e.target.closest('[data-rm-share]');
+    if (shareBtn) {
+      var net = shareBtn.getAttribute('data-rm-share');
+      var title = $('#rmTitle', rRoot) ? $('#rmTitle', rRoot).textContent : 'Sanjeevani Health Journal';
+      showToast('Sharing to ' + (net === 'x' ? 'X' : 'Facebook') + ' is simulated in this prototype for “' + title + '”.', 'info');
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !rRoot.hidden) closeReader();
+  });
+
+  $('#newsForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var input = $('#newsEmail');
+    var val = input.value.trim();
+    var ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val);
+    if (!ok) {
+      showToast('Please enter a valid email address, e.g. you@example.com.', 'info');
+      input.focus();
+      return;
+    }
+    showToast('Subscribed (demo) — journal updates would be sent to ' + val + '.', 'success');
+    input.value = '';
+  });
+
+  $$('a[href="#"]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      showToast('This link belongs to the full Sanjeevani site and is not part of this standalone prototype.', 'info');
+    });
+  });
+  $$('.jnav-links a').forEach(function (a) {
+    var href = a.getAttribute('href');
+    if (href === 'index.html' || href === 'products.html' || href === 'blog.html' || href === 'auth.html') return;
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      showToast('This section belongs to the full Sanjeevani site and is not part of this standalone prototype.', 'info');
+    });
+  });
+
+  /* Init */
+  renderAll();
+})();
+</script>
+</body>
+</html>

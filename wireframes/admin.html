@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Wireframe — Admin Dashboard</title>
+<style>
+  :root { --ink:#111111; --line:#222222; --muted:#555555; --soft:#f5f5f5; --mid:#e9e9e9; --bg:#f1f1f1; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Courier New", monospace; font-size:13px; line-height:1.5; color:var(--ink); background:var(--bg); }
+  h1,h2,h3,h4,h5 { margin:0; font-weight:700; letter-spacing:-0.02em; }
+  a { color:inherit; }
+
+  .topbar { position:fixed; top:0; left:0; right:0; z-index:100; display:flex; align-items:center; gap:8px; min-height:48px; padding:6px 16px; background:#111111; color:#ffffff; border-bottom:2px solid #000000; font-size:12px; flex-wrap:wrap; }
+  .topbar .brand { display:inline-flex; align-items:center; gap:8px; margin-right:auto; font-weight:700; text-transform:uppercase; letter-spacing:.08em; text-decoration:none; }
+  .topbar .brand span.tag { border:1px solid #777777; padding:1px 6px; font-weight:400; letter-spacing:.04em; }
+  .topbar a.navlink { color:#ffffff; text-decoration:none; border:1px solid #6b6b6b; padding:5px 10px; font-size:12px; white-space:nowrap; }
+  .topbar a.navlink:hover { border-color:#ffffff; }
+  .topbar a.navlink.active { background:#ffffff; color:#111111; border-color:#ffffff; font-weight:700; }
+
+  .page { max-width:1320px; margin:0 auto; padding:82px 20px 56px; }
+  .kicker { font-size:10px; text-transform:uppercase; letter-spacing:.14em; color:var(--muted); }
+  .page-head { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:14px; }
+  .page-head p { margin:6px 0 0; color:var(--muted); max-width:780px; }
+  .badge { display:inline-block; border:1px solid var(--line); padding:3px 8px; font-size:10px; letter-spacing:.08em; text-transform:uppercase; background:#ffffff; white-space:nowrap; }
+  .note { border:1px dashed #777777; padding:8px 10px; font-size:11px; color:var(--muted); background:#fafafa; margin:10px 0; }
+  .note b { color:var(--ink); }
+  .anno { font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:16px 0 6px; display:flex; align-items:center; gap:8px; }
+  .anno::after { content:""; flex:1; border-top:1px dashed #999999; }
+  .ph { border:1px dashed #444444; background:repeating-linear-gradient(45deg,#fafafa,#fafafa 8px,#efefef 8px,#efefef 16px); display:flex; align-items:center; justify-content:center; text-align:center; color:#444444; font-size:11px; padding:8px; }
+  .box { border:1px solid var(--line); background:#ffffff; }
+  .row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .between { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .field { border:1px solid #222222; background:#fafafa; padding:7px 9px; font-size:11px; color:#555555; display:flex; align-items:center; justify-content:space-between; gap:6px; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid #111111; background:#ffffff; padding:7px 11px; font:inherit; font-size:11px; font-weight:700; white-space:nowrap; }
+  .btn.primary { background:#111111; color:#ffffff; }
+  .btn.small { padding:4px 8px; font-size:10px; }
+  .pill { display:inline-flex; align-items:center; border:1px solid #222222; background:#f0f0f0; padding:2px 8px; border-radius:999px; font-size:10px; white-space:nowrap; font-weight:700; }
+  .pill.ghost { background:#ffffff; font-weight:400; }
+
+  /* Workspace shell */
+  .shell { display:grid; grid-template-columns:220px minmax(0,1fr); border:1px solid var(--line); background:#ffffff; min-height:760px; }
+  .side { border-right:1px solid var(--line); background:#fafafa; padding:12px; display:flex; flex-direction:column; gap:12px; }
+  .side .logo { border:1px solid var(--line); background:#ffffff; padding:6px 8px; font-weight:700; font-size:11px; text-align:center; }
+  .ws-badge { border:1px solid #222222; background:#f0f0f0; padding:8px; font-size:10px; }
+  .ws-badge b { display:block; font-size:11px; letter-spacing:.06em; }
+  .nav-group { display:grid; gap:3px; }
+  .nav-label { font-size:9px; text-transform:uppercase; letter-spacing:.12em; color:#666666; margin:5px 4px 2px; }
+  .nav-item { display:flex; align-items:center; gap:7px; border:1px solid transparent; padding:5px 7px; font-size:11px; color:#333333; }
+  .nav-item .ico { width:16px; height:16px; border:1px solid #666666; display:inline-flex; align-items:center; justify-content:center; font-size:8px; background:#ffffff; flex-shrink:0; }
+  .nav-item.active { border-color:#111111; background:#e2e2e2; font-weight:700; color:#111111; }
+  .side .theme-btn { margin-top:auto; width:30px; height:30px; border:1px solid #222222; display:flex; align-items:center; justify-content:center; background:#ffffff; font-size:12px; }
+
+  .ws-main { display:flex; flex-direction:column; min-width:0; }
+  .ws-header { display:flex; align-items:center; gap:10px; padding:10px 14px; border-bottom:1px solid var(--line); background:#ffffff; flex-wrap:wrap; }
+  .ws-header .title small { display:block; font-size:9px; color:#666666; }
+  .ws-header .title b { font-size:13px; }
+  .ws-header .hspace { flex:1; }
+  .ws-header .tools { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .ws-content { padding:14px; display:grid; gap:14px; background:#f7f7f7; }
+
+  .hero { border:1px solid #222222; background:repeating-linear-gradient(45deg,#e1e1e1,#e1e1e1 12px,#d8d8d8 12px,#d8d8d8 24px); padding:18px; display:flex; justify-content:space-between; gap:14px; align-items:center; flex-wrap:wrap; }
+  .hero .copy { display:grid; gap:6px; max-width:560px; }
+  .hero h2 { font-size:19px; background:#ffffff; border:1px solid var(--line); padding:3px 8px; display:inline-block; }
+  .hero .eyebrow { font-size:9px; text-transform:uppercase; letter-spacing:.12em; color:#333333; font-weight:700; }
+  .hero .ph { min-width:180px; min-height:60px; background:#fafafa; }
+
+  .kpi-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+  .kpi { border:1px solid var(--line); background:#ffffff; padding:11px; display:grid; gap:7px; }
+  .kpi .top { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
+  .kpi .label { font-size:10px; color:#555555; font-weight:700; }
+  .kpi .value { font-size:17px; font-weight:700; margin-top:3px; }
+  .kpi .delta { font-size:10px; color:#444444; }
+  .kpi .ico { width:28px; height:28px; border:1px solid #222222; display:flex; align-items:center; justify-content:center; background:#f0f0f0; flex-shrink:0; font-size:11px; }
+  .kpi .spark { height:28px; border:1px dashed #777777; background:#fafafa; display:flex; align-items:center; justify-content:center; font-size:9px; color:#555555; }
+
+  .analytics { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(0,.95fr); gap:12px; align-items:start; }
+  .panel { border:1px solid var(--line); background:#ffffff; padding:12px; display:grid; gap:10px; align-content:start; }
+  .panel .p-head { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; flex-wrap:wrap; }
+  .panel h3 { font-size:13px; }
+  .panel .sub { font-size:10px; color:#555555; }
+  .seg { display:inline-flex; border:1px solid #222222; background:#f3f3f3; padding:2px; gap:2px; }
+  .seg span { padding:3px 8px; font-size:10px; border:1px solid transparent; }
+  .seg span.on { background:#111111; color:#ffffff; border-color:#111111; font-weight:700; }
+  .chart-ph { min-height:170px; border:1px dashed #555555; background:repeating-linear-gradient(180deg,#fafafa,#fafafa 32px,#eeeeee 32px,#eeeeee 33px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font-size:11px; color:#444444; text-align:center; padding:10px; }
+  .chart-axis { display:flex; justify-content:space-between; font-size:9px; color:#555555; padding:0 4px; }
+  .donut-wrap { display:grid; grid-template-columns:96px minmax(0,1fr); gap:12px; align-items:center; }
+  .donut { width:92px; height:92px; border:14px solid #d8d8d8; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-direction:column; font-size:9px; color:#444444; text-align:center; background:#fafafa; }
+  .donut b { font-size:13px; color:#111111; }
+  .legend-list { display:grid; gap:5px; font-size:10px; }
+  .legend-list .li { display:flex; justify-content:space-between; gap:8px; align-items: center; }
+  .legend-list .dot { width:8px; height:8px; border:1px solid #111111; display:inline-block; margin-right:5px; background:#d5d5d5; }
+  .goal { display:grid; gap:4px; }
+  .goal .g-top { display:flex; justify-content:space-between; font-size:10px; }
+  .goal .track { height:8px; border:1px solid #222222; background:#ffffff; position:relative; }
+  .goal .fill { height:100%; background:#cfcfcf; border-right:1px solid #222222; }
+  .goal .g-meta { display:flex; justify-content:space-between; font-size:9px; color:#555555; }
+
+  .ops { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,.85fr); gap:12px; align-items:start; }
+  .table-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:11px; min-width:520px; }
+  th { text-align:left; border-top:1px solid var(--line); border-bottom:1px solid var(--line); background:#efefef; padding:7px 9px; font-size:9px; text-transform:uppercase; letter-spacing:.08em; }
+  td { padding:8px 9px; border-bottom:1px solid #dddddd; color:#333333; }
+  td b { color:#111111; }
+  tr:last-child td { border-bottom:0; }
+  .table-link { font-size:10px; font-weight:700; text-decoration:underline; white-space:nowrap; }
+
+  .queue { display:grid; gap:7px; }
+  .q-item { border:1px solid #777777; background:#fafafa; padding:7px 9px; display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11px; }
+  .q-item .nm { display:flex; align-items:center; gap:7px; }
+  .q-item .dot { width:8px; height:8px; border:1px solid #111111; background:#cccccc; display:inline-block; border-radius:50%; }
+  .quick { border-top:1px solid #cccccc; padding-top:9px; display:grid; gap:6px; }
+  .quick .lbl { font-size:9px; text-transform:uppercase; letter-spacing:.12em; color:#555555; font-weight:700; }
+  .quick .btns { display:flex; gap:6px; flex-wrap:wrap; }
+
+  /* Operations page / modal annotation */
+  .ops-pattern { border:1px solid var(--line); background:#ffffff; padding:12px; display:grid; gap:10px; }
+  .ops-toolbar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
+  .ops-toolbar .left { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .modal-wf { border:1px solid var(--line); background:#ffffff; padding:12px; display:grid; gap:10px; }
+  .modal-wf .m-head { display:flex; justify-content:space-between; gap:8px; align-items:center; border-bottom:1px solid #cccccc; padding-bottom:8px; font-size:11px; color:#444444; }
+  .modal-wf .m-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px 14px; background:#fafafa; border:1px solid #aaaaaa; padding:10px; font-size:10px; }
+  .modal-wf .m-grid dt { font-size:9px; text-transform:uppercase; letter-spacing:.08em; color:#666666; }
+  .modal-wf .m-grid dd { margin:3px 0 0; font-weight:700; }
+
+  .footer-note { margin-top:16px; border-top:1px solid var(--line); padding-top:10px; font-size:11px; color:var(--muted); display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+
+  @media (max-width: 1020px) {
+    .kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .analytics, .ops { grid-template-columns:1fr; }
+  }
+  @media (max-width: 820px) {
+    .shell { grid-template-columns:1fr; }
+    .side { border-right:0; border-bottom:1px solid var(--line); }
+    .side nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .side .theme-btn { display:none; }
+    .modal-wf .m-grid { grid-template-columns:1fr; }
+  }
+  @media (max-width: 560px) {
+    .kpi-grid { grid-template-columns:1fr; }
+    .side nav { grid-template-columns:1fr; }
+    .topbar .brand { width:100%; margin-right:0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar" aria-label="Wireframe switcher">
+  <a class="brand" href="index.html" aria-label="Sanjeevani wireframes home">Sanjeevani <span class="tag">Wireframes</span></a>
+  <a class="navlink" href="index.html">Index</a>
+  <a class="navlink" href="auth.html">Auth</a>
+  <a class="navlink" href="products.html">Products</a>
+  <a class="navlink" href="blog.html">Blog</a>
+  <a class="navlink active" href="admin.html" aria-current="page">Admin</a>
+</header>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <p class="kicker">Wireframe 04 · Source: WorkspaceLayout.jsx · WorkspacePage.jsx (workspace="admin")</p>
+      <h1 style="font-size:24px;margin-top:6px;">Admin Dashboard — Platform Control</h1>
+      <p>Admin workspace shell: fixed 268px left sidebar (collapsible to 78px; off-canvas drawer on mobile), sticky 76px workspace header, Admin hero banner, KPI cards, analytics cards, data tables, review queue and record modals. No public navbar or footer.</p>
+    </div>
+    <span class="badge">Route: /admin/dashboard</span>
+  </div>
+
+  <div class="note">
+    <b>Desktop proportions:</b> sidebar 268px fixed → content column fills remaining width (no capped narrow column / no awkward side gaps); main content padding 24–32px; header controls: hamburger (mobile only) · breadcrumb “Sanjeevani / Admin” + page title · global search · currency NPR · notification bell · profile menu.
+  </div>
+
+  <!-- WORKSPACE SHELL -->
+  <div class="anno">01 · Workspace shell — Sidebar + Header + Dashboard content</div>
+  <div class="shell">
+    <!-- SIDEBAR -->
+    <aside class="side" aria-label="Admin navigation wireframe">
+      <div class="between" style="gap:4px;">
+        <div class="logo" style="flex:1;">[Sanjeevani Logo]</div>
+        <span style="border:1px solid #222222;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;background:#ffffff;">‹</span>
+      </div>
+      <div class="ws-badge"><b>PLATFORM CONTROL</b>Sanjeevani administration</div>
+
+      <nav aria-label="Admin nav groups">
+        <div class="nav-group">
+          <div class="nav-label">Overview</div>
+          <div class="nav-item active"><span class="ico">▦</span> Dashboard</div>
+        </div>
+        <div class="nav-group">
+          <div class="nav-label">Users &amp; Partners</div>
+          <div class="nav-item"><span class="ico">👥</span> Customers</div>
+          <div class="nav-item"><span class="ico">🏪</span> Vendors</div>
+          <div class="nav-item"><span class="ico">🛡</span> Verification</div>
+        </div>
+        <div class="nav-group">
+          <div class="nav-label">Operations</div>
+          <div class="nav-item"><span class="ico">📦</span> Products</div>
+          <div class="nav-item"><span class="ico">🛒</span> Orders</div>
+          <div class="nav-item"><span class="ico">↔</span> Rentals</div>
+          <div class="nav-item"><span class="ico">💳</span> Payments</div>
+          <div class="nav-item"><span class="ico">↺</span> Returns &amp; Refunds</div>
+          <div class="nav-item"><span class="ico">₨</span> Vendor Payouts</div>
+        </div>
+        <div class="nav-group">
+          <div class="nav-label">Growth &amp; Trust</div>
+          <div class="nav-item"><span class="ico">📣</span> Advertisement Management</div>
+          <div class="nav-item"><span class="ico">⚑</span> Reports</div>
+          <div class="nav-item"><span class="ico">💬</span> Customer Support</div>
+          <div class="nav-item"><span class="ico">📊</span> Analytics</div>
+        </div>
+        <div class="nav-group">
+          <div class="nav-label">System</div>
+          <div class="nav-item"><span class="ico">👤</span> Profile &amp; Access</div>
+          <div class="nav-item"><span class="ico">⚙</span> Settings</div>
+        </div>
+      </nav>
+      <span class="theme-btn" title="Theme toggle">☾</span>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="ws-main">
+      <header class="ws-header">
+        <span class="field" style="padding:4px 7px;">☰</span>
+        <div class="title"><small>Sanjeevani / Admin</small><b>Dashboard</b></div>
+        <span class="hspace"></span>
+        <div class="tools">
+          <span class="field" style="width:180px;">[🔍 Search users, vendors…]</span>
+          <span class="field" style="width:auto;padding:5px 8px;">[🇳🇵 NPR ▾]</span>
+          <span class="field" style="width:auto;padding:5px 8px;">🔔</span>
+          <span class="field" style="width:auto;padding:5px 8px;">[PA] Platform Admin ▾</span>
+        </div>
+      </header>
+
+      <div class="ws-content">
+        <!-- HERO -->
+        <section class="hero">
+          <div class="copy">
+            <span class="eyebrow">[Eyebrow: PLATFORM OVERVIEW]</span>
+            <h2>[H1: Control Centre]</h2>
+            <div class="field" style="background:#fafafa;">[Subtitle: A clear view of marketplace activity, partner trust, and day-to-day operations.]</div>
+          </div>
+          <div class="ph">[Hero background photo + blue gradient overlay + layered SVG wave shapes]</div>
+        </section>
+
+        <!-- KPI CARDS -->
+        <div class="kpi-grid">
+          <article class="kpi">
+            <div class="top"><div><div class="label">Marketplace Volume</div><div class="value">Rs. 42,86,500</div></div><span class="ico">₨</span></div>
+            <div class="delta">[↗ +14.2% vs last month]</div>
+            <div class="spark">[Sparkline SVG]</div>
+          </article>
+          <article class="kpi">
+            <div class="top"><div><div class="label">Active Accounts</div><div class="value">12,840</div></div><span class="ico">👥</span></div>
+            <div class="delta">[↗ +8.8% vs last month]</div>
+            <div class="spark">[Sparkline SVG]</div>
+          </article>
+          <article class="kpi">
+            <div class="top"><div><div class="label">Platform Orders</div><div class="value">8,420</div></div><span class="ico">🛒</span></div>
+            <div class="delta">[↗ +6.4% vs last month]</div>
+            <div class="spark">[Sparkline SVG]</div>
+          </article>
+          <article class="kpi">
+            <div class="top"><div><div class="label">Pending Reviews</div><div class="value">9</div></div><span class="ico">👁</span></div>
+            <div class="delta">[↘ 3 urgent vs last month]</div>
+            <div class="spark">[Sparkline SVG]</div>
+          </article>
+        </div>
+
+        <!-- ANALYTICS -->
+        <div class="analytics">
+          <section class="panel">
+            <div class="p-head">
+              <div><h3>Overview</h3><div class="sub">Monthly performance for the current year</div></div>
+              <div class="seg"><span class="on">Volume</span><span>Orders</span><span>Vendors</span></div>
+            </div>
+            <div class="chart-ph">
+              [Interactive line / area chart — SVG]
+              <span style="font-size:10px;">Y-axis: Rs. 48,00,000 / 31,00,000 / 16,00,000 / Rs. 0 · hover column shows tooltip (month + value)</span>
+            </div>
+            <div class="chart-axis"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div>
+            <div style="font-size:10px;color:#666666;">Tabs: Volume (Rs. 18.5L → 42.87L) · Orders (410 → 960) · Vendors (92 → 186). Dashed horizontal gridlines + active dot + tooltip card.</div>
+          </section>
+
+          <div style="display:grid;gap:12px;">
+            <section class="panel">
+              <div><h3>Traffic Sources</h3><div class="sub">Where your visitors come from</div></div>
+              <div class="donut-wrap">
+                <div class="donut"><b>284K</b><span>Visits</span></div>
+                <div class="legend-list">
+                  <div class="li"><span><span class="dot"></span>Direct</span><b>35%</b></div>
+                  <div class="li"><span><span class="dot"></span>Organic Search</span><b>28%</b></div>
+                  <div class="li"><span><span class="dot"></span>Pharmacy Referrals</span><b>22%</b></div>
+                  <div class="li"><span><span class="dot"></span>Social &amp; Campaigns</span><b>15%</b></div>
+                </div>
+              </div>
+              <div style="font-size:10px;color:#666666;">[Hover legend or donut segment → centre shows channel visits + %] · Visits: 99.4K · 79.5K · 62.5K · 42.6K</div>
+            </section>
+
+            <section class="panel">
+              <div><h3>Monthly Goals</h3><div class="sub">Track progress toward targets</div></div>
+              <div class="goal">
+                <div class="g-top"><b>Monthly Volume</b><span>86%</span></div>
+                <div class="track"><div class="fill" style="width:86%;"></div></div>
+                <div class="g-meta"><span>Rs. 42,86,500</span><span>Target: Rs. 50,00,000</span></div>
+              </div>
+              <div class="goal">
+                <div class="g-top"><b>New Customers</b><span>85%</span></div>
+                <div class="track"><div class="fill" style="width:85%;"></div></div>
+                <div class="g-meta"><span>847</span><span>Target: 1,000</span></div>
+              </div>
+              <div class="goal">
+                <div class="g-top"><b>Vendor Onboarding</b><span>76%</span></div>
+                <div class="track"><div class="fill" style="width:76%;"></div></div>
+                <div class="g-meta"><span>186</span><span>Target: 245</span></div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- TABLE + QUEUE -->
+        <div class="ops">
+          <section class="panel">
+            <div class="p-head">
+              <div><h3>Recent Vendor Applications</h3><div class="sub">Latest activity across your workspace</div></div>
+              <span class="table-link">View all →</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Vendor</th><th>Type</th><th>Location</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td><b>Everest Community Pharmacy</b></td><td>Licensed pharmacy</td><td>Kathmandu</td><td><span class="pill">Verified</span></td></tr>
+                  <tr><td><b>Lalitpur Mobility Care</b></td><td>Equipment supplier</td><td>Lalitpur</td><td><span class="pill">Review needed</span></td></tr>
+                  <tr><td><b>Pokhara Family Medical</b></td><td>Licensed pharmacy</td><td>Pokhara</td><td><span class="pill">Verified</span></td></tr>
+                  <tr><td><b>Janakpur Care Supplies</b></td><td>Equipment supplier</td><td>Janakpur</td><td><span class="pill">Review needed</span></td></tr>
+                  <tr><td><b>Biratnagar Wellness Pharmacy</b></td><td>Licensed pharmacy</td><td>Biratnagar</td><td><span class="pill">Verified</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="p-head">
+              <div><h3>Review Queue</h3><div class="sub">Priority items requiring attention</div></div>
+              <span class="pill ghost">9 pending</span>
+            </div>
+            <div class="queue">
+              <div class="q-item"><span class="nm"><span class="dot"></span> Vendor verification</span><span>5 applications →</span></div>
+              <div class="q-item"><span class="nm"><span class="dot"></span> Reports to review</span><span>2 reports →</span></div>
+              <div class="q-item"><span class="nm"><span class="dot"></span> Payments processing</span><span>4 payments →</span></div>
+            </div>
+            <div class="quick">
+              <span class="lbl">Quick Actions</span>
+              <div class="btns"><span class="btn small">+ Review vendors</span><span class="btn small">+ View payments</span><span class="btn small">+ Open reports</span></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OPERATIONS TABLE PATTERN -->
+  <div class="anno">02 · Operations sub-pages — table pattern (Customers · Vendors · Verification · Products · Orders · Rentals · Payments · Advertisements · Reports)</div>
+  <div class="ops-pattern">
+    <div class="field" style="border:0;background:transparent;padding:0;font-weight:700;color:#111111;">[Admin hero banner: eyebrow + page title + subtitle — same deep-blue wave style as dashboard]</div>
+    <div class="ops-toolbar">
+      <div class="left">
+        <span class="field" style="width:190px;">[🔍 Search records…]</span>
+        <span class="field" style="width:auto;padding:5px 8px;">[Status: All status ▾]</span>
+      </div>
+      <div class="row"><span style="font-size:10px;color:#555555;">[Showing 1–5 of N]</span><span class="btn small">[‹ Prev]</span><span class="btn small">[Next ›]</span></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Record (name + ID)</th><th>Detail column(s)</th><th>Meta / location</th><th>Amount / count</th><th>Status pill</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td><b>ORD-2841</b><br />Cetirizine, Vitamin C, ORS (3 items)</td><td>Maya Shrestha · Everest Community Pharmacy</td><td>Khalti · Lazimpat, Kathmandu</td><td>Rs. 1,280</td><td><span class="pill">Processing</span></td><td><span class="table-link">View</span></td></tr>
+          <tr><td><b>ORD-2840</b><br />Nutrition and wellness products (2 items)</td><td>Kiran Thapa · Pokhara Family Medical</td><td>Khalti · Lakeside, Pokhara</td><td>Rs. 860</td><td><span class="pill">Dispatched</span></td><td><span class="table-link">View</span></td></tr>
+          <tr><td><b>ORD-2838</b><br />Digital thermometer (1 item)</td><td>Rohan Karki · Everest Community Pharmacy</td><td>Khalti · Jawalakhel, Lalitpur</td><td>Rs. 420</td><td><span class="pill">Delivered</span></td><td><span class="table-link">View</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="font-size:10px;color:#555555;">Pagination: 5 rows per page. Live search matches every visible field across name, ID, customer, vendor, contact, location, status, dates. Status filter options are generated from the dataset.</div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-size:10px;color:#444444;">
+      <div style="border:1px solid #888888;padding:8px;background:#fafafa;"><b>Customers</b> — Customer (name, email, phone) · Location · Orders · Status [Active / Review needed]</div>
+      <div style="border:1px solid #888888;padding:8px;background:#fafafa;"><b>Vendors / Verification</b> — Business · Business type [Licensed pharmacy / Equipment supplier] · Location · Submitted/Joined · Status [Verified / Review needed] · licenseNumber, panNumber, documents</div>
+      <div style="border:1px solid #888888;padding:8px;background:#fafafa;"><b>Products</b> — Product · Vendor · Category · Price · Stock · Status [Active / Review needed / Low stock / Out of stock]</div>
+      <div style="border:1px solid #888888;padding:8px;background:#fafafa;"><b>Orders</b> — Order · Customer · Vendor · Amount · Payment (Khalti) · Placed · Delivery area · Status [Processing / Dispatched / Delivered]</div>
+      <div style="border:1px solid #888888;padding:8px;background:#fafafa;"><b>Rentals</b> — Booking · Customer · Vendor · Amount · Security deposit (100% refundable) · Schedule · Location · Status [Requested / Active / Completed]</div>
+      <div style="border:1px solid #888888;padding:8px;background:#fafafa;"><b>Payments</b> — Payment · Account party · Amount · Method (Khalti) · Transaction ref · Created · Related order · Status [Settled / Processing / Refundable deposit]</div>
+      <div style="border:1px solid #888888;padding:8px;background:#fafafa;"><b>Advertisements</b> — Campaign · Placement [Medicine listings / Marketplace home / Health Devices / Category page / Rental listings] · Reach · Budget · Sponsor · Start/End · Status [Active / In review / Scheduled / Paused]</div>
+      <div style="border:1px solid #888888;padding:8px;background:#fafafa;"><b>Reports</b> — Report · Submitted by · Received date · Related ID · Details · Status [Open / Resolved / Needs follow-up / Under review]</div>
+    </div>
+  </div>
+
+  <!-- RECORD MODAL -->
+  <div class="anno">03 · Record details modal</div>
+  <div class="modal-wf">
+    <div class="m-head"><span>[Modal overlay — “Record details” · label e.g. ORDER OPERATIONS]</span><span class="btn small">[✕ Close]</span></div>
+    <div class="between">
+      <div><b style="font-size:14px;">[Row name / title]</b><div style="font-size:10px;color:#555555;">[Record ID e.g. ORD-2841]</div></div>
+      <span class="pill">[Status]</span>
+    </div>
+    <dl class="m-grid" style="margin:0;">
+      <div><dt>Customer</dt><dd>Maya Shrestha</dd></div>
+      <div><dt>Vendor</dt><dd>Everest Community Pharmacy</dd></div>
+      <div><dt>Amount</dt><dd>Rs. 1,280</dd></div>
+      <div><dt>Payment</dt><dd>Khalti</dd></div>
+      <div><dt>Placed</dt><dd>14 Dec 2026, 10:42 AM</dd></div>
+      <div><dt>Delivery area</dt><dd>Lazimpat, Kathmandu</dd></div>
+    </dl>
+    <div class="row" style="justify-content:flex-end;"><span class="btn small">[Secondary action]</span><span class="btn primary small">[Primary action e.g. Approve / Update status]</span></div>
+  </div>
+
+  <div class="footer-note">
+    <span>Sidebar collapse: 268px ↔ 78px (logo mark only, tooltip labels). Mobile: off-canvas drawer + backdrop + hamburger.</span>
+    <span>Keyboard: Escape closes modals/dropdowns/drawer · focus rings on interactive controls</span>
+  </div>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sanjeevani — Login &amp; Sign Up</title>
+<style>
+  :root {
+    --primary: #1A56DB;
+    --primary-50: #EBF2FF;
+    --primary-100: #DCE8FF;
+    --primary-700: #1548BE;
+    --primary-900: #081F5F;
+    --khalti: #5C2D91;
+    --gray-50: #F9FAFB;
+    --gray-100: #F3F4F6;
+    --gray-200: #E5E7EB;
+    --gray-300: #D1D5DB;
+    --gray-400: #9CA3AF;
+    --gray-500: #6B7280;
+    --gray-600: #4B5563;
+    --gray-700: #374151;
+    --gray-900: #111827;
+    --success: #059669;
+    --warning: #D97706;
+    --error: #DC2626;
+    --heading: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { min-height: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--body);
+    color: var(--gray-900);
+    background: #EEF3FF;
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+  h1, h2, h3 { font-family: var(--heading); margin: 0; letter-spacing: -0.025em; }
+  p { margin: 0; }
+  a { color: inherit; }
+
+  /* Floating prototype switcher pill */
+  .proto-switch {
+    position: fixed; top: 16px; right: 20px; z-index: 2000;
+    display: flex; align-items: center; gap: 3px; padding: 4px;
+    border-radius: 999px; background: rgba(255,255,255,.94);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 30px rgba(8,31,95,.16), 0 0 0 1px rgba(26,86,219,.12);
+    font-family: var(--heading);
+  }
+  .proto-switch .ps-brand {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(135deg, #1A56DB, #081F5F); color: #fff; text-decoration: none;
+  }
+  .proto-switch .ps-brand svg { width: 18px; height: 18px; }
+  .proto-switch .ps-tag { font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--gray-400); padding: 0 4px; white-space: nowrap; }
+  .proto-switch a.ps-link { padding: 6px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; color: var(--gray-700); text-decoration: none; white-space: nowrap; transition: all .16s ease; }
+  .proto-switch a.ps-link:hover { background: var(--primary-50); color: var(--primary); }
+  .proto-switch a.ps-link.active { background: var(--primary); color: #fff; box-shadow: 0 4px 10px rgba(26,86,219,.28); }
+  @media (max-width: 760px) {
+    .proto-switch { top: auto; bottom: 14px; right: 50%; transform: translateX(50%); box-shadow: 0 12px 34px rgba(8,31,95,.28), 0 0 0 1px rgba(26,86,219,.14); }
+    .proto-switch .ps-tag { display: none; }
+  }
+
+  /* Stage */
+  .auth-stage {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 74px 22px 34px;
+    position: relative; overflow: hidden;
+    background:
+      radial-gradient(900px 500px at 8% 8%, #DCE8FF 0%, rgba(220,232,255,0) 62%),
+      radial-gradient(820px 520px at 94% 92%, #E9DDF9 0%, rgba(233,221,249,0) 62%),
+      linear-gradient(135deg, #F3F6FF 0%, #EDF3FF 46%, #F9F6FF 100%);
+  }
+  .auth-stage::before, .auth-stage::after {
+    content: ""; position: absolute; border-radius: 50%; filter: blur(10px); pointer-events: none;
+  }
+  .auth-stage::before { width: 380px; height: 380px; left: -120px; bottom: -140px; background: radial-gradient(circle, rgba(26,86,219,.16), transparent 66%); }
+  .auth-stage::after { width: 420px; height: 420px; right: -140px; top: -150px; background: radial-gradient(circle, rgba(92,45,145,.14), transparent 66%); }
+
+  .auth-card {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 1060px;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    background: #fff; border-radius: 26px; overflow: hidden;
+    min-height: 672px;
+    box-shadow: 0 32px 80px rgba(8, 31, 95, .18), 0 4px 14px rgba(8, 31, 95, .06), 0 0 0 1px rgba(255,255,255,.65);
+  }
+
+  /* Left brand panel */
+  .brand-panel {
+    position: relative; overflow: hidden;
+    background: linear-gradient(155deg, #081F5F 0%, #0B3691 48%, #1A56DB 100%);
+    color: #fff; padding: 34px 36px 32px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 22px;
+  }
+  .brand-decor { position: absolute; inset: 0; pointer-events: none; }
+  .brand-decor .blob { position: absolute; border-radius: 50%; filter: blur(4px); }
+  .brand-decor .b1 { width: 280px; height: 280px; right: -110px; top: -80px; background: radial-gradient(circle, rgba(147,197,253,.32), transparent 68%); }
+  .brand-decor .b2 { width: 320px; height: 320px; left: -120px; bottom: -120px; background: radial-gradient(circle, rgba(92,45,145,.42), transparent 68%); }
+  .brand-decor .decor-waves { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 200px; opacity: .55; }
+  .brand-decor .grid-dots {
+    position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(255,255,255,.1) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(180deg, rgba(0,0,0,.55), transparent 72%);
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.55), transparent 72%);
+  }
+  .brand-top { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .sj-logo { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--primary); }
+  .sj-logo svg.mark { width: 40px; height: 40px; flex-shrink: 0; }
+  .sj-logo .word { display: flex; flex-direction: column; line-height: 1; }
+  .sj-logo .word b { font-family: var(--heading); font-weight: 800; font-size: 22px; letter-spacing: -0.03em; }
+  .sj-logo .word span { font-family: var(--heading); font-weight: 600; font-size: 9.5px; letter-spacing: .02em; margin-top: 3px; }
+  .sj-logo.on-dark { color: #fff; }
+  .sj-logo.on-dark .word span { color: rgba(255,255,255,.72); }
+  .brand-chip {
+    padding: 5px 11px; border-radius: 999px; font-family: var(--heading);
+    font-size: 9.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+    background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); color: #DBEAFE; white-space: nowrap;
+  }
+
+  .brand-art { position: relative; z-index: 2; flex: 1; display: flex; align-items: center; justify-content: center; min-height: 240px; }
+  .art-ring { position: absolute; border-radius: 50%; border: 1px solid rgba(255,255,255,.14); }
+  .art-ring.r1 { width: 250px; height: 250px; }
+  .art-ring.r2 { width: 180px; height: 180px; border-style: dashed; opacity: .8; }
+  .art-card {
+    position: relative; z-index: 2; width: min(310px, 100%);
+    background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.25);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-radius: 18px; padding: 16px 17px;
+    box-shadow: 0 22px 50px rgba(2, 10, 38, .3);
+    transform: rotate(-1.6deg);
+  }
+  .art-card-top { display: flex; align-items: center; gap: 11px; margin-bottom: 12px; }
+  .art-ic { width: 36px; height: 36px; border-radius: 10px; background: rgba(255,255,255,.18); display: inline-flex; align-items: center; justify-content: center; color: #BFDBFE; flex-shrink: 0; }
+  .art-card-top b { display: block; font-family: var(--heading); font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em; }
+  .art-card-top span { display: block; font-size: 10.5px; color: rgba(255,255,255,.7); margin-top: 1px; }
+  .art-ecg { width: 100%; height: 42px; display: block; margin-bottom: 10px; }
+  .art-card-foot { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .art-pill { font-family: var(--heading); font-size: 9px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 4px 8px; border-radius: 999px; background: rgba(255,255,255,.14); color: #DBEAFE; border: 1px solid rgba(255,255,255,.16); }
+  .art-chip {
+    position: absolute; z-index: 3; display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--heading); font-size: 9.5px; font-weight: 800; color: #fff;
+    padding: 7px 11px; border-radius: 999px; background: rgba(8, 31, 95, .72);
+    border: 1px solid rgba(255,255,255,.25); box-shadow: 0 12px 26px rgba(2, 10, 38, .3);
+    backdrop-filter: blur(6px); white-space: nowrap;
+  }
+  .art-chip svg { width: 12px; height: 12px; color: #93C5FD; }
+  .art-chip.c1 { top: 16px; left: 2%; transform: rotate(-4deg); }
+  .art-chip.c2 { bottom: 14px; right: 0; transform: rotate(3deg); }
+
+  .brand-copy { position: relative; z-index: 2; }
+  .brand-eyebrow { display: inline-block; font-family: var(--heading); font-size: 9.5px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #93C5FD; margin-bottom: 10px; }
+  .brand-copy h2 { font-size: clamp(27px, 3vw, 35px); font-weight: 800; line-height: 1.1; color: #fff; }
+  .brand-copy p { margin-top: 10px; font-style: italic; color: rgba(255,255,255,.76); font-size: 13.5px; }
+  .brand-points { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 7px; }
+  .brand-points li {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 600;
+    color: rgba(255,255,255,.88); background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16);
+  }
+  .brand-points li svg { width: 11px; height: 11px; color: #6EE7B7; flex-shrink: 0; }
+
+  /* Right form panel */
+  .form-panel {
+    position: relative; background: #fff; padding: 22px 44px 28px;
+    display: flex; flex-direction: column; min-width: 0;
+  }
+  .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--gray-200); }
+  .auth-tab {
+    position: relative; border: 0; background: transparent; padding: 13px 10px 14px;
+    font-family: var(--heading); font-size: 13.5px; font-weight: 700; color: var(--gray-500);
+    transition: color .16s ease;
+  }
+  .auth-tab::after {
+    content: ""; position: absolute; left: 18%; right: 18%; bottom: -1px; height: 2.5px; border-radius: 999px 999px 0 0;
+    background: transparent; transition: background .16s ease;
+  }
+  .auth-tab:hover { color: var(--gray-700); }
+  .auth-tab.active { color: var(--primary); }
+  .auth-tab.active::after { background: var(--primary); }
+  .auth-tab:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: 8px; }
+
+  .form-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 18px 0 4px; }
+  .view { animation: viewIn .28s ease both; }
+  @keyframes viewIn { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+  .form-head { margin-bottom: 14px; }
+  .form-head h1 { font-size: 25px; font-weight: 800; color: var(--gray-900); }
+  .form-head p { margin-top: 4px; color: var(--gray-500); font-size: 12.5px; }
+  .form-head p b { color: var(--gray-700); font-weight: 700; }
+
+  .alert {
+    display: flex; align-items: flex-start; gap: 8px; padding: 9px 11px;
+    border-radius: 10px; font-size: 12px; line-height: 1.45; margin-bottom: 12px;
+    border: 1px solid transparent; animation: viewIn .22s ease both;
+  }
+  .alert svg { width: 15px; height: 15px; flex-shrink: 0; margin-top: 1px; }
+  .alert.error { background: #FEF2F2; border-color: #FECACA; color: #B91C1C; }
+  .alert.success { background: #ECFDF5; border-color: #A7F3D0; color: #047857; }
+  .alert.info { background: var(--primary-50); border-color: #BFDBFE; color: #1548BE; }
+  .alert.warn { background: #FFFBEB; border-color: #FDE68A; color: #B45309; }
+
+  .field { margin-bottom: 11px; }
+  .field label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; font-weight: 700; color: var(--gray-700); margin-bottom: 5px; }
+  .field label .opt { font-weight: 500; color: var(--gray-400); font-size: 10.5px; }
+  .input-wrap {
+    position: relative; display: flex; align-items: center; gap: 8px;
+    min-height: 43px; padding: 0 12px; border-radius: 10px;
+    border: 1px solid var(--gray-200); background: var(--gray-50);
+    transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+  }
+  .input-wrap:focus-within { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(26,86,219,.13); }
+  .input-wrap.invalid { border-color: var(--error); background: #FFF8F8; }
+  .input-wrap.invalid:focus-within { box-shadow: 0 0 0 3px rgba(220,38,38,.12); }
+  .input-wrap.valid { border-color: #6EE7B7; }
+  .input-wrap .lead-ic { width: 16px; height: 16px; color: var(--gray-400); flex-shrink: 0; }
+  .input-wrap:focus-within .lead-ic { color: var(--primary); }
+  .input-wrap.invalid .lead-ic { color: var(--error); }
+  .input-wrap input {
+    flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
+    padding: 11px 0; font-size: 13px; color: var(--gray-900);
+  }
+  .input-wrap input::placeholder { color: var(--gray-400); }
+  .input-wrap .prefix {
+    font-size: 12px; font-weight: 700; color: var(--gray-600); padding-right: 8px;
+    border-right: 1px solid var(--gray-200); flex-shrink: 0;
+  }
+  .eye-btn {
+    border: 0; background: transparent; padding: 4px; margin-right: -4px; border-radius: 6px;
+    display: inline-flex; align-items: center; justify-content: center; color: var(--gray-400);
+    transition: color .15s ease, background .15s ease;
+  }
+  .eye-btn:hover { color: var(--primary); background: var(--primary-50); }
+  .eye-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+  .eye-btn svg { width: 17px; height: 17px; }
+  .eye-btn .ico-off { display: none; }
+  .eye-btn.revealed .ico-on { display: none; }
+  .eye-btn.revealed .ico-off { display: block; }
+  .field-msg { display: none; margin-top: 4px; font-size: 11px; color: var(--error); font-weight: 500; align-items: center; gap: 4px; }
+  .field-msg.show { display: flex; }
+  .field-msg svg { width: 12px; height: 12px; flex-shrink: 0; }
+
+  .form-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 14px; flex-wrap: wrap; }
+  .check { display: inline-flex; align-items: flex-start; gap: 7px; font-size: 11.5px; color: var(--gray-600); cursor: pointer; user-select: none; }
+  .check input { position: absolute; opacity: 0; pointer-events: none; }
+  .check .box {
+    width: 15px; height: 15px; border-radius: 4px; border: 1.5px solid var(--gray-300); background: #fff;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
+    transition: all .14s ease;
+  }
+  .check .box svg { width: 10px; height: 10px; color: #fff; opacity: 0; transform: scale(.5); transition: all .14s ease; }
+  .check input:checked + .box { background: var(--primary); border-color: var(--primary); }
+  .check input:checked + .box svg { opacity: 1; transform: scale(1); }
+  .check input:focus-visible + .box { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .check.invalid .box { border-color: var(--error); box-shadow: 0 0 0 3px rgba(220,38,38,.1); }
+  .check a, .link-btn { color: var(--primary); font-weight: 700; text-decoration: none; }
+  .check a:hover, .link-btn:hover { text-decoration: underline; }
+  .link-btn { border: 0; background: transparent; padding: 0; font-size: 11.5px; font-weight: 700; }
+  .link-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; min-height: 44px; padding: 11px 16px; border-radius: 11px;
+    border: 1px solid transparent; font-family: var(--heading); font-size: 13px; font-weight: 700;
+    transition: transform .15s ease, box-shadow .15s ease, background .15s ease, border-color .15s ease;
+  }
+  .btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .btn-primary { background: linear-gradient(180deg, #1E5FE6, #1A56DB); color: #fff; box-shadow: 0 10px 22px rgba(26,86,219,.26); }
+  .btn-primary:hover { background: linear-gradient(180deg, #1954D4, #1548BE); box-shadow: 0 12px 26px rgba(26,86,219,.34); transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary:disabled { opacity: .75; cursor: default; transform: none; box-shadow: 0 6px 14px rgba(26,86,219,.2); }
+  .btn-secondary { background: #fff; color: var(--gray-700); border-color: var(--gray-200); }
+  .btn-secondary:hover { background: var(--gray-50); border-color: var(--gray-300); color: var(--gray-900); }
+  .btn .spinner { width: 15px; height: 15px; border-radius: 50%; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .divider { display: flex; align-items: center; gap: 10px; margin: 14px 0 11px; color: var(--gray-400); font-size: 10.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+  .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--gray-200); }
+  .social-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .social-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 41px;
+    border: 1px solid var(--gray-200); border-radius: 10px; background: #fff; color: var(--gray-700);
+    font-family: var(--heading); font-size: 12px; font-weight: 700; transition: all .15s ease;
+  }
+  .social-btn:hover { border-color: var(--gray-300); background: var(--gray-50); transform: translateY(-1px); }
+  .social-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .social-btn svg { width: 16px; height: 16px; }
+  .form-foot { text-align: center; margin-top: 15px; font-size: 12px; color: var(--gray-500); }
+  .form-foot .link-btn { margin-left: 3px; }
+  .demo-hint { margin-top: 12px; display: flex; align-items: flex-start; gap: 7px; padding: 8px 10px; border-radius: 9px; background: var(--gray-50); border: 1px dashed var(--gray-200); font-size: 10.5px; color: var(--gray-500); line-height: 1.45; }
+  .demo-hint svg { width: 13px; height: 13px; flex-shrink: 0; margin-top: 1px; color: var(--gray-400); }
+  .demo-hint code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #fff; border: 1px solid var(--gray-200); padding: 1px 5px; border-radius: 4px; color: var(--gray-700); font-size: 10px; }
+
+  /* Password strength */
+  .strength-wrap { margin-top: 8px; }
+  .strength-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+  .strength-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; flex: 1; }
+  .strength-bars i { height: 4px; border-radius: 999px; background: var(--gray-200); transition: background .2s ease; display: block; }
+  .strength-label { font-size: 10.5px; font-weight: 700; color: var(--gray-400); min-width: 62px; text-align: right; }
+  .strength-wrap[data-level="1"] .strength-bars i:nth-child(-n+1) { background: #EF4444; }
+  .strength-wrap[data-level="1"] .strength-label { color: var(--error); }
+  .strength-wrap[data-level="2"] .strength-bars i:nth-child(-n+2) { background: #F59E0B; }
+  .strength-wrap[data-level="2"] .strength-label { color: var(--warning); }
+  .strength-wrap[data-level="3"] .strength-bars i:nth-child(-n+3) { background: var(--primary); }
+  .strength-wrap[data-level="3"] .strength-label { color: var(--primary); }
+  .strength-wrap[data-level="4"] .strength-bars i:nth-child(-n+4) { background: #10B981; }
+  .strength-wrap[data-level="4"] .strength-label { color: var(--success); }
+  .rule-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px; margin-top: 7px; }
+  .rule-grid span { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; color: var(--gray-400); transition: color .16s ease; }
+  .rule-grid span i { width: 5px; height: 5px; border-radius: 50%; background: var(--gray-300); display: inline-block; transition: background .16s ease; }
+  .rule-grid span.ok { color: var(--success); font-weight: 600; }
+  .rule-grid span.ok i { background: var(--success); }
+
+  /* OTP + verified */
+  .otp-view { text-align: center; }
+  .otp-view .form-head { text-align: left; }
+  .otp-icon {
+    width: 56px; height: 56px; border-radius: 16px; margin: 0 auto 12px;
+    background: var(--primary-50); color: var(--primary); display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 0 0 1px rgba(26,86,219,.12);
+  }
+  .otp-icon svg { width: 26px; height: 26px; }
+  .demo-otp {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 9px 12px; border-radius: 10px; background: #FFFBEB; border: 1px dashed #FCD34D;
+    font-size: 11px; color: #92400E; margin-bottom: 12px; text-align: left;
+  }
+  .demo-otp b { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .14em; font-size: 12.5px; color: #78350F; }
+  .otp-input-wrap input { text-align: center; letter-spacing: .5em; font-family: var(--heading); font-weight: 800; font-size: 19px; padding-left: .5em; }
+  .otp-actions { display: grid; gap: 8px; margin-top: 4px; }
+  .resend-row { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; font-size: 11.5px; color: var(--gray-500); }
+  .verified-view { text-align: center; padding: 8px 0 4px; }
+  .success-badge {
+    width: 78px; height: 78px; border-radius: 50%; margin: 0 auto 16px;
+    background: linear-gradient(145deg, #34D399, #059669); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 16px 34px rgba(5,150,105,.28), 0 0 0 8px rgba(16,185,129,.12);
+    animation: pop .5s cubic-bezier(.2,.9,.3,1.3) both;
+  }
+  .success-badge svg { width: 36px; height: 36px; }
+  @keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .verified-view h1 { font-size: 27px; font-weight: 800; }
+  .verified-view .vsub { margin: 8px auto 16px; color: var(--gray-500); font-size: 12.5px; max-width: 330px; line-height: 1.6; }
+  .verified-view .vphone { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: #ECFDF5; border: 1px solid #A7F3D0; color: #047857; font-size: 11.5px; font-weight: 700; margin-bottom: 18px; }
+  .verified-view .vphone svg { width: 13px; height: 13px; }
+
+  .stage-foot { position: relative; z-index: 1; margin-top: 18px; font-size: 11px; color: var(--gray-500); text-align: center; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .stage-foot b { color: var(--gray-700); font-family: var(--heading); }
+  .stage-foot .sep { width: 3px; height: 3px; border-radius: 50%; background: var(--gray-300); }
+
+  @media (max-width: 940px) {
+    .auth-card { grid-template-columns: 1fr; max-width: 540px; min-height: 0; }
+    .brand-panel { padding: 24px 26px 22px; gap: 16px; }
+    .brand-art { display: none; }
+    .brand-copy h2 { font-size: 25px; }
+    .brand-points { margin-top: 12px; }
+    .form-panel { padding: 16px 26px 24px; }
+    .form-body { padding-top: 14px; }
+  }
+  @media (max-width: 560px) {
+    .auth-stage { padding: 58px 12px 78px; }
+    .auth-card { border-radius: 20px; }
+    .brand-panel { padding: 20px 20px 18px; }
+    .brand-chip { display: none; }
+    .sj-logo svg.mark { width: 34px; height: 34px; }
+    .sj-logo .word b { font-size: 19px; }
+    .brand-copy h2 { font-size: 22px; }
+    .brand-points li { font-size: 9.5px; padding: 4px 8px; }
+    .form-panel { padding: 12px 18px 20px; }
+    .form-head h1 { font-size: 22px; }
+    .rule-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="proto-switch" aria-label="Prototype pages switcher">
+  <a class="ps-brand" href="index.html" aria-label="Prototype home" title="Prototype home">
+    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><g transform="translate(38 25) rotate(45)"><rect x="-8" y="-20" width="16" height="40" rx="8" stroke="currentColor" stroke-width="4"/><rect x="-4.5" y="-6" width="9" height="12" rx="2" fill="currentColor"/></g><g transform="translate(27 33) rotate(-44)" stroke="currentColor" stroke-width="4" fill="none"><rect x="-8" y="-20" width="16" height="40" rx="8"/><rect x="-4.5" y="-6" width="9" height="12" rx="2" fill="currentColor" stroke="none"/></g></svg>
+  </a>
+  <span class="ps-tag">Prototype</span>
+  <a class="ps-link" href="index.html">Home</a>
+  <a class="ps-link active" href="auth.html" aria-current="page">Auth</a>
+  <a class="ps-link" href="products.html">Products</a>
+  <a class="ps-link" href="blog.html">Blog</a>
+  <a class="ps-link" href="admin.html">Admin</a>
+</nav>
+
+<div class="auth-stage">
+  <div class="auth-card">
+
+    <!-- LEFT BRAND PANEL -->
+    <section class="brand-panel" aria-label="Sanjeevani brand panel">
+      <div class="brand-decor" aria-hidden="true">
+        <span class="blob b1"></span><span class="blob b2"></span><span class="grid-dots"></span>
+        <svg class="decor-waves" viewBox="0 0 600 220" preserveAspectRatio="none">
+          <path d="M0 150 C 120 90, 220 200, 360 150 C 460 112, 540 142, 600 118 L 600 220 L 0 220 Z" fill="rgba(255,255,255,.07)"/>
+          <path d="M0 178 C 150 128, 280 196, 420 168 C 500 152, 560 162, 600 152 L 600 220 L 0 220 Z" fill="rgba(255,255,255,.08)"/>
+        </svg>
+      </div>
+
+      <div class="brand-top">
+        <a class="sj-logo on-dark" href="index.html" aria-label="Sanjeevani — Medicine and Equipments">
+          <svg class="mark" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+            <defs><mask id="m-auth-logo"><rect width="128" height="128" fill="#fff"/><g transform="translate(57 65) rotate(-44)"><rect x="-22" y="-54" width="44" height="108" rx="22" fill="#000"/></g></mask></defs>
+            <g color="currentColor">
+              <g mask="url(#m-auth-logo)"><g transform="translate(76 55) rotate(45)"><rect x="-18" y="-48" width="36" height="96" rx="18" stroke="currentColor" stroke-width="6"/><rect x="-10" y="-15" width="20" height="30" rx="3" fill="currentColor"/></g></g>
+              <g transform="translate(57 65) rotate(-44)"><rect x="-18" y="-48" width="36" height="96" rx="18" stroke="currentColor" stroke-width="6"/><rect x="-10" y="-15" width="20" height="30" rx="3" fill="currentColor"/><circle cx="-5.5" cy="-35" r="2.2" fill="currentColor"/><circle cx="0" cy="-38" r="2.2" fill="currentColor"/><circle cx="5.5" cy="-35" r="2.2" fill="currentColor"/><circle cx="-5.5" cy="-26" r="2.2" fill="currentColor"/><circle cx="0" cy="-26" r="2.2" fill="currentColor"/><circle cx="5.5" cy="-26" r="2.2" fill="currentColor"/><circle cx="-5.5" cy="26" r="2.2" fill="currentColor"/><circle cx="0" cy="26" r="2.2" fill="currentColor"/><circle cx="5.5" cy="26" r="2.2" fill="currentColor"/><circle cx="-5.5" cy="35" r="2.2" fill="currentColor"/><circle cx="0" cy="38" r="2.2" fill="currentColor"/><circle cx="5.5" cy="35" r="2.2" fill="currentColor"/></g>
+            </g>
+          </svg>
+          <span class="word"><b>Sanjeevani</b><span>Medicine and Equipments</span></span>
+        </a>
+        <span class="brand-chip">Nepal · 2026</span>
+      </div>
+
+      <div class="brand-art" aria-hidden="true">
+        <span class="art-ring r1"></span><span class="art-ring r2"></span>
+        <div class="art-card">
+          <div class="art-card-top">
+            <span class="art-ic">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+            </span>
+            <div><b>Verified pharmacy partners</b><span>DDA-licensed stores across Nepal</span></div>
+          </div>
+          <svg class="art-ecg" viewBox="0 0 260 42" fill="none" aria-hidden="true">
+            <path d="M0 26 H 56 L 66 26 L 74 10 L 84 36 L 92 20 L 100 26 H 140 L 150 26 L 158 14 L 168 34 L 176 22 L 184 26 H 260" stroke="rgba(147,197,253,.85)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="84" cy="36" r="3" fill="#6EE7B7"/>
+            <circle cx="158" cy="14" r="3" fill="#6EE7B7"/>
+          </svg>
+          <div class="art-card-foot">
+            <span class="art-pill">Rs. NPR</span>
+            <span class="art-pill">Khalti secured</span>
+            <span class="art-pill">Rx upload</span>
+          </div>
+        </div>
+        <span class="art-chip c1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> Buy medicines</span>
+        <span class="art-chip c2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z"/></svg> Rent equipment</span>
+      </div>
+
+      <div class="brand-copy">
+        <span class="brand-eyebrow" id="brandEyebrow">Trusted healthcare marketplace</span>
+        <h2 id="brandHeadline">Healthy Lives.<br>Happier You.</h2>
+        <p id="brandSub">Premium healthcare products, rentals and more.</p>
+        <ul class="brand-points">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Verified pharmacies</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Refundable rental deposit</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Khalti payments</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- RIGHT FORM PANEL -->
+    <section class="form-panel" aria-label="Authentication form">
+      <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+        <button class="auth-tab active" id="tabLogin" type="button" role="tab" aria-selected="true" aria-controls="loginView" data-tab="login">Login</button>
+        <button class="auth-tab" id="tabRegister" type="button" role="tab" aria-selected="false" aria-controls="registerView" data-tab="register">Sign Up</button>
+      </div>
+
+      <div class="form-body">
+
+        <!-- LOGIN VIEW -->
+        <div class="view" id="loginView" role="tabpanel" aria-labelledby="tabLogin">
+          <div class="form-head">
+            <h1>Welcome Back!</h1>
+            <p>Sign in to continue your healthcare journey.</p>
+          </div>
+
+          <div class="alert" id="loginAlert" role="alert" hidden></div>
+
+          <form id="loginForm" novalidate>
+            <div class="field">
+              <label for="loginIdentifier">Email address or phone number</label>
+              <div class="input-wrap" id="loginIdentifierWrap">
+                <svg class="lead-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m3 7 9 6 9-6"/></svg>
+                <input id="loginIdentifier" name="identifier" type="text" placeholder="Email Address or Phone" autocomplete="username" aria-describedby="loginIdentifierMsg" />
+              </div>
+              <div class="field-msg" id="loginIdentifierMsg"></div>
+            </div>
+
+            <div class="field">
+              <label for="loginPassword">Password</label>
+              <div class="input-wrap" id="loginPasswordWrap">
+                <svg class="lead-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+                <input id="loginPassword" name="password" type="password" placeholder="Password" autocomplete="current-password" aria-describedby="loginPasswordMsg" />
+                <button class="eye-btn" type="button" data-toggle-password="loginPassword" aria-label="Show password" title="Show password">
+                  <svg class="ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>
+                  <svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A11 11 0 0 1 12 5.5c6.4 0 10 6.5 10 6.5a17.5 17.5 0 0 1-2.7 3.5M6.5 6.9A17.2 17.2 0 0 0 2 12s3.6 6.5 10 6.5a10.7 10.7 0 0 0 4.1-.8"/><path d="M9.9 9.9a2.8 2.8 0 0 0 4.2 4.2"/></svg>
+                </button>
+              </div>
+              <div class="field-msg" id="loginPasswordMsg"></div>
+            </div>
+
+            <div class="form-row">
+              <label class="check" for="rememberMe">
+                <input type="checkbox" id="rememberMe" />
+                <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+                <span>Remember me</span>
+              </label>
+              <button class="link-btn" type="button" id="forgotBtn">Forgot password?</button>
+            </div>
+
+            <button class="btn btn-primary" type="submit" id="loginSubmitBtn">
+              <span class="btn-label">Login</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </form>
+
+          <div class="divider">or continue with</div>
+          <div class="social-row">
+            <button class="social-btn" type="button" data-social="Google">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.8 3-4.3 3-7.4Z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1a5.9 5.9 0 0 1-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.4 14a6 6 0 0 1 0-3.9V7.5H3.1a10 10 0 0 0 0 9L6.4 14Z"/><path fill="#EA4335" d="M12 6.1c1.5 0 2.8.5 3.9 1.5l2.9-2.9A9.8 9.8 0 0 0 12 2a10 10 0 0 0-8.9 5.5l3.3 2.6A5.9 5.9 0 0 1 12 6.1Z"/></svg>
+              Google
+            </button>
+            <button class="social-btn" type="button" data-social="Apple">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.7c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.5-.2-2.8.8-3.6.8-.7 0-1.9-.8-3.1-.8-1.6 0-3.1.9-3.9 2.4-1.7 2.9-.4 7.2 1.2 9.5.8 1.1 1.7 2.4 3 2.4 1.2 0 1.6-.8 3.1-.8 1.4 0 1.8.8 3.1.7 1.3 0 2.1-1.1 2.9-2.3.9-1.3 1.3-2.6 1.3-2.7-.1 0-2.6-1-2.6-3.9ZM14 5.7c.7-.8 1.1-1.9 1-3-1 .1-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.5Z"/></svg>
+              Apple
+            </button>
+          </div>
+
+          <div class="form-foot">Don’t have an account? <button class="link-btn" type="button" data-switch="register">Sign Up</button></div>
+          <div class="demo-hint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+            <span>Demo mode: enter any valid email or phone with a <code>6+</code> character password. No data leaves this page.</span>
+          </div>
+        </div>
+
+        <!-- REGISTER VIEW -->
+        <div class="view" id="registerView" role="tabpanel" aria-labelledby="tabRegister" hidden>
+          <div class="form-head">
+            <h1>Create Your Account</h1>
+            <p>Start your journey with Sanjeevani.</p>
+          </div>
+
+          <div class="alert" id="registerAlert" role="alert" hidden></div>
+
+          <form id="registerForm" novalidate>
+            <div class="field">
+              <label for="regName">Full Name</label>
+              <div class="input-wrap" id="regNameWrap">
+                <svg class="lead-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+                <input id="regName" name="name" type="text" placeholder="Full Name" autocomplete="name" aria-describedby="regNameMsg" />
+              </div>
+              <div class="field-msg" id="regNameMsg"></div>
+            </div>
+
+            <div class="field">
+              <label for="regEmail">Email Address</label>
+              <div class="input-wrap" id="regEmailWrap">
+                <svg class="lead-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m3 7 9 6 9-6"/></svg>
+                <input id="regEmail" name="email" type="email" placeholder="Email Address" autocomplete="email" aria-describedby="regEmailMsg" />
+              </div>
+              <div class="field-msg" id="regEmailMsg"></div>
+            </div>
+
+            <div class="field">
+              <label for="regPhone">Phone Number</label>
+              <div class="input-wrap" id="regPhoneWrap">
+                <span class="prefix">+977</span>
+                <input id="regPhone" name="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="98XXXXXXXX" autocomplete="tel-national" aria-describedby="regPhoneMsg" />
+              </div>
+              <div class="field-msg" id="regPhoneMsg"></div>
+            </div>
+
+            <div class="field">
+              <label for="regPassword">Password <span class="opt">8+ characters</span></label>
+              <div class="input-wrap" id="regPasswordWrap">
+                <svg class="lead-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+                <input id="regPassword" name="password" type="password" placeholder="Create a strong password" autocomplete="new-password" aria-describedby="regPasswordMsg" />
+                <button class="eye-btn" type="button" data-toggle-password="regPassword" aria-label="Show password" title="Show password">
+                  <svg class="ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>
+                  <svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A11 11 0 0 1 12 5.5c6.4 0 10 6.5 10 6.5a17.5 17.5 0 0 1-2.7 3.5M6.5 6.9A17.2 17.2 0 0 0 2 12s3.6 6.5 10 6.5a10.7 10.7 0 0 0 4.1-.8"/><path d="M9.9 9.9a2.8 2.8 0 0 0 4.2 4.2"/></svg>
+                </button>
+              </div>
+              <div class="field-msg" id="regPasswordMsg"></div>
+              <div class="strength-wrap" id="strengthWrap" data-level="0">
+                <div class="strength-head">
+                  <span class="strength-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                  <span class="strength-label" id="strengthLabel">Strength</span>
+                </div>
+                <div class="rule-grid" aria-live="polite">
+                  <span data-rule="length"><i></i>8+ characters</span>
+                  <span data-rule="case"><i></i>Upper &amp; lowercase</span>
+                  <span data-rule="number"><i></i>Includes a number</span>
+                  <span data-rule="symbol"><i></i>Special character</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="regConfirm">Confirm Password</label>
+              <div class="input-wrap" id="regConfirmWrap">
+                <svg class="lead-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+                <input id="regConfirm" name="confirm" type="password" placeholder="Confirm Password" autocomplete="new-password" aria-describedby="regConfirmMsg" />
+                <button class="eye-btn" type="button" data-toggle-password="regConfirm" aria-label="Show password" title="Show password">
+                  <svg class="ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>
+                  <svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A11 11 0 0 1 12 5.5c6.4 0 10 6.5 10 6.5a17.5 17.5 0 0 1-2.7 3.5M6.5 6.9A17.2 17.2 0 0 0 2 12s3.6 6.5 10 6.5a10.7 10.7 0 0 0 4.1-.8"/><path d="M9.9 9.9a2.8 2.8 0 0 0 4.2 4.2"/></svg>
+                </button>
+              </div>
+              <div class="field-msg" id="regConfirmMsg"></div>
+            </div>
+
+            <div class="field" style="margin-top:2px;">
+              <label class="check" for="regTerms" id="regTermsLabel" style="font-weight:500;color:var(--gray-600);font-size:11.5px;">
+                <input type="checkbox" id="regTerms" />
+                <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+                <span>I agree to the <a href="#" data-terms>Terms &amp; Conditions</a> and <a href="#" data-terms>Privacy Policy</a>.</span>
+              </label>
+              <div class="field-msg" id="regTermsMsg" style="margin-left:22px;"></div>
+            </div>
+
+            <button class="btn btn-primary" type="submit" id="registerSubmitBtn" style="margin-top:4px;">
+              <span class="btn-label">Create Account</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </form>
+
+          <div class="form-foot">Already have an account? <button class="link-btn" type="button" data-switch="login">Login</button></div>
+        </div>
+
+        <!-- OTP VIEW -->
+        <div class="view otp-view" id="otpView" hidden>
+          <div class="otp-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/><path d="M9.5 8.5h5M9.5 12h5"/></svg>
+          </div>
+          <div class="form-head">
+            <h1>Verify Your Phone Number</h1>
+            <p>Enter the 6-digit code sent to <b id="otpPhone">+977 98XXXXXXXX</b>.</p>
+          </div>
+
+          <div class="alert" id="otpAlert" role="alert" hidden></div>
+
+          <div class="demo-otp">
+            <span>Demo code: <b>123456</b> · valid for 5 minutes</span>
+            <button class="link-btn" type="button" id="otpAutofill" style="font-size:11px;">Autofill code</button>
+          </div>
+
+          <form id="otpForm" novalidate>
+            <div class="field">
+              <label for="otpInput">6-Digit OTP Code</label>
+              <div class="input-wrap otp-input-wrap" id="otpInputWrap">
+                <input id="otpInput" name="otp" type="text" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="one-time-code" aria-describedby="otpInputMsg" />
+              </div>
+              <div class="field-msg" id="otpInputMsg" style="justify-content:center;"></div>
+            </div>
+            <div class="otp-actions">
+              <button class="btn btn-primary" type="submit" id="otpSubmitBtn">
+                <span class="btn-label">Verify &amp; Complete Registration</span>
+              </button>
+              <button class="btn btn-secondary" type="button" id="resendOtpBtn">Resend OTP</button>
+            </div>
+          </form>
+          <div class="resend-row">
+            <span>Wrong number?</span>
+            <button class="link-btn" type="button" id="editRegBtn">← Edit registration details</button>
+          </div>
+        </div>
+
+        <!-- VERIFIED VIEW -->
+        <div class="view verified-view" id="verifiedView" hidden>
+          <div class="success-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </div>
+          <h1>Phone Verified!</h1>
+          <p class="vsub">Your Sanjeevani account is ready. Sign in to shop medicines from verified pharmacies, rent medical equipment, and track your orders.</p>
+          <div class="vphone">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            <span id="verifiedPhone">+977 98XXXXXXXX</span> verified
+          </div>
+          <div class="alert success" id="verifiedAlert" role="alert" hidden style="text-align:left;"></div>
+          <button class="btn btn-primary" type="button" id="proceedLoginBtn">
+            <span class="btn-label">Proceed to Login</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+
+      </div><!-- /form-body -->
+    </section>
+  </div>
+
+  <div class="stage-foot">
+    <span><b>Sanjeevani</b> · Medicine and Equipments</span>
+    <span class="sep"></span>
+    <span>© 2026 Sanjeevani. All rights reserved.</span>
+    <span class="sep"></span>
+    <span>Payments secured via Khalti</span>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  var state = { register: { name: '', email: '', phone: '' } };
+
+  /* ---------- Alerts ---------- */
+  var ICONS = {
+    error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>',
+    success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+    warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.8 19h18.4L12 3Z"/><path d="M12 9.5v4M12 16.5h.01"/></svg>'
+  };
+  function showAlert(el, type, text) {
+    if (!el) return;
+    el.className = 'alert ' + type;
+    el.innerHTML = (ICONS[type] || ICONS.info) + '<span>' + text + '</span>';
+    el.hidden = false;
+  }
+  function hideAlert(el) { if (el) { el.hidden = true; el.innerHTML = ''; } }
+
+  /* ---------- Field helpers ---------- */
+  function setFieldError(wrapId, msgId, message) {
+    var wrap = document.getElementById(wrapId);
+    var msg = document.getElementById(msgId);
+    if (wrap) { wrap.classList.add('invalid'); wrap.classList.remove('valid'); }
+    if (msg) {
+      if (message) {
+        msg.innerHTML = ICONS.error + '<span>' + message + '</span>';
+        msg.classList.add('show');
+      } else {
+        msg.classList.remove('show');
+        msg.innerHTML = '';
+      }
+    }
+    var input = wrap ? wrap.querySelector('input') : null;
+    if (input) input.setAttribute('aria-invalid', message ? 'true' : 'false');
+  }
+  function clearFieldError(wrapId, msgId, valid) {
+    var wrap = document.getElementById(wrapId);
+    var msg = document.getElementById(msgId);
+    if (wrap) {
+      wrap.classList.remove('invalid');
+      if (valid) wrap.classList.add('valid'); else wrap.classList.remove('valid');
+    }
+    if (msg) { msg.classList.remove('show'); msg.innerHTML = ''; }
+    var input = wrap ? wrap.querySelector('input') : null;
+    if (input) input.setAttribute('aria-invalid', 'false');
+  }
+
+  /* ---------- Password visibility ---------- */
+  $$('[data-toggle-password]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var input = document.getElementById(btn.getAttribute('data-toggle-password'));
+      if (!input) return;
+      var reveal = input.type === 'password';
+      input.type = reveal ? 'text' : 'password';
+      btn.classList.toggle('revealed', reveal);
+      btn.setAttribute('aria-label', reveal ? 'Hide password' : 'Show password');
+      btn.setAttribute('title', reveal ? 'Hide password' : 'Show password');
+    });
+  });
+
+  /* ---------- Tabs & brand copy ---------- */
+  var tabs = $$('.auth-tab');
+  var views = {
+    login: $('#loginView'),
+    register: $('#registerView'),
+    otp: $('#otpView'),
+    verified: $('#verifiedView')
+  };
+  var alerts = {
+    login: $('#loginAlert'),
+    register: $('#registerAlert'),
+    otp: $('#otpAlert'),
+    verified: $('#verifiedAlert')
+  };
+  var BRAND = {
+    login: {
+      eyebrow: 'Trusted healthcare marketplace',
+      headline: 'Healthy Lives.<br>Happier You.',
+      sub: 'Premium healthcare products, rentals and more.'
+    },
+    register: {
+      eyebrow: 'Join Sanjeevani today',
+      headline: 'Your Health,<br>Our Priority.',
+      sub: 'Join Sanjeevani for a healthier tomorrow.'
+    }
+  };
+  function setBrand(mode) {
+    var copy = BRAND[mode] || BRAND.login;
+    $('#brandEyebrow').textContent = copy.eyebrow;
+    $('#brandHeadline').innerHTML = copy.headline;
+    $('#brandSub').textContent = copy.sub;
+  }
+  function showView(name) {
+    Object.keys(views).forEach(function (key) {
+      views[key].hidden = key !== name;
+    });
+    var isLogin = name === 'login';
+    var isRegister = name === 'register';
+    tabs.forEach(function (t) {
+      var active = (t.getAttribute('data-tab') === 'login' && isLogin) || (t.getAttribute('data-tab') === 'register' && isRegister);
+      t.classList.toggle('active', active);
+      t.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    // OTP / verified belong to the Sign Up tab flow
+    if (name === 'otp' || name === 'verified') {
+      tabs.forEach(function (t) {
+        var active = t.getAttribute('data-tab') === 'register';
+        t.classList.toggle('active', active);
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      setBrand('register');
+    } else {
+      setBrand(name);
+    }
+    // restart view animation
+    if (views[name]) {
+      views[name].style.animation = 'none';
+      void views[name].offsetWidth;
+      views[name].style.animation = '';
+    }
+    // move focus to heading for accessibility
+    var heading = views[name] ? views[name].querySelector('h1') : null;
+    if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); }
+  }
+  function switchTab(mode) {
+    Object.keys(alerts).forEach(function (k) { hideAlert(alerts[k]); });
+    $('#loginForm').reset();
+    clearFieldError('loginIdentifierWrap', 'loginIdentifierMsg', false);
+    clearFieldError('loginPasswordWrap', 'loginPasswordMsg', false);
+    resetLoginButton();
+    if (mode === 'register') {
+      showView('register');
+    } else {
+      showView('login');
+    }
+  }
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      var mode = tab.getAttribute('data-tab');
+      if (mode === 'register' && $('#registerForm').dataset.inOtp === '1') return;
+      switchTab(mode);
+    });
+  });
+  $$('[data-switch]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var target = btn.getAttribute('data-switch');
+      if (target === 'register') {
+        $('#registerForm').dataset.inOtp = '0';
+        $('#otpForm').reset();
+        showView('register');
+      } else {
+        // coming back from OTP/verified to login
+        $('#registerForm').dataset.inOtp = '0';
+        Object.keys(alerts).forEach(function (k) { hideAlert(alerts[k]); });
+        showView('login');
+      }
+    });
+  });
+
+  /* ---------- Login validation + simulated submit ---------- */
+  var loginBtn = $('#loginSubmitBtn');
+  var loginBusy = false;
+  function resetLoginButton() {
+    loginBusy = false;
+    loginBtn.disabled = false;
+    loginBtn.innerHTML = '<span class="btn-label">Login</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  }
+  $('#loginIdentifier').addEventListener('input', function () { clearFieldError('loginIdentifierWrap', 'loginIdentifierMsg', this.value.trim().length > 0); });
+  $('#loginPassword').addEventListener('input', function () { clearFieldError('loginPasswordWrap', 'loginPasswordMsg', this.value.length >= 6); });
+  $('#forgotBtn').addEventListener('click', function () {
+    var id = $('#loginIdentifier').value.trim();
+    showAlert(alerts.login, 'info', id
+      ? 'Demo mode: password reset instructions would be sent to <b>' + escapeHtml(id) + '</b>.'
+      : 'Demo mode: enter your email or phone above and we would send reset instructions.');
+  });
+  $$('[data-social]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      showAlert(alerts.login, 'info', btn.getAttribute('data-social') + ' sign-in is not connected in this offline prototype. Please use your email or phone instead.');
+    });
+  });
+
+  $('#loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (loginBusy) return;
+    hideAlert(alerts.login);
+    var identifier = $('#loginIdentifier').value.trim();
+    var password = $('#loginPassword').value;
+    var ok = true;
+    if (!identifier) {
+      setFieldError('loginIdentifierWrap', 'loginIdentifierMsg', 'Please enter your email address or phone number.');
+      ok = false;
+    } else if (identifier.indexOf('@') > -1 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)) {
+      setFieldError('loginIdentifierWrap', 'loginIdentifierMsg', 'Enter a valid email address (e.g. name@example.com).');
+      ok = false;
+    } else {
+      clearFieldError('loginIdentifierWrap', 'loginIdentifierMsg', true);
+    }
+    if (!password) {
+      setFieldError('loginPasswordWrap', 'loginPasswordMsg', 'Please enter your password.');
+      ok = false;
+    } else if (password.length < 6) {
+      setFieldError('loginPasswordWrap', 'loginPasswordMsg', 'Password must be at least 6 characters.');
+      ok = false;
+    } else {
+      clearFieldError('loginPasswordWrap', 'loginPasswordMsg', true);
+    }
+    if (!ok) {
+      showAlert(alerts.login, 'error', 'Please fix the highlighted fields and try again.');
+      return;
+    }
+    loginBusy = true;
+    loginBtn.disabled = true;
+    loginBtn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span class="btn-label">Signing in…</span>';
+    setTimeout(function () {
+      loginBusy = false;
+      loginBtn.disabled = false;
+      loginBtn.innerHTML = '<span class="btn-label">✓ Logged in (demo)</span>';
+      showAlert(alerts.login, 'success', 'Login successful! Welcome back to Sanjeevani — you would now be redirected to your account dashboard.');
+      setTimeout(function () {
+        if (!loginBusy) resetLoginButton();
+      }, 3200);
+    }, 850);
+  });
+
+  /* ---------- Register validation + strength meter ---------- */
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function strengthChecks(pw) {
+    return {
+      length: pw.length >= 8,
+      case: /[a-z]/.test(pw) && /[A-Z]/.test(pw),
+      number: /\d/.test(pw),
+      symbol: /[^A-Za-z0-9]/.test(pw)
+    };
+  }
+  var STRENGTH_LABELS = { 0: 'Strength', 1: 'Weak', 2: 'Fair', 3: 'Good', 4: 'Strong' };
+  function updateStrength() {
+    var pw = $('#regPassword').value;
+    var checks = strengthChecks(pw);
+    var score = 0;
+    Object.keys(checks).forEach(function (key) {
+      if (checks[key]) score++;
+      var rule = $('.rule-grid span[data-rule="' + key + '"]');
+      if (rule) rule.classList.toggle('ok', checks[key]);
+    });
+    var level = pw ? Math.max(1, score) : 0;
+    var wrap = $('#strengthWrap');
+    wrap.setAttribute('data-level', String(level));
+    $('#strengthLabel').textContent = pw ? STRENGTH_LABELS[level] : 'Strength';
+  }
+  $('#regPassword').addEventListener('input', function () {
+    updateStrength();
+    clearFieldError('regPasswordWrap', 'regPasswordMsg', false);
+    // re-check confirm match live if confirm already typed
+    if ($('#regConfirm').value) validateConfirm(true);
+  });
+  $('#regName').addEventListener('input', function () { clearFieldError('regNameWrap', 'regNameMsg', this.value.trim().length >= 2); });
+  $('#regEmail').addEventListener('input', function () {
+    var v = this.value.trim();
+    clearFieldError('regEmailWrap', 'regEmailMsg', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
+  });
+  $('#regPhone').addEventListener('input', function () {
+    this.value = this.value.replace(/\D/g, '').slice(0, 10);
+    clearFieldError('regPhoneWrap', 'regPhoneMsg', this.value.length === 10);
+  });
+  function validateConfirm(silent) {
+    var pw = $('#regPassword').value;
+    var confirm = $('#regConfirm').value;
+    if (!confirm) {
+      if (!silent) setFieldError('regConfirmWrap', 'regConfirmMsg', 'Please re-enter your password.');
+      return false;
+    }
+    if (pw !== confirm) {
+      setFieldError('regConfirmWrap', 'regConfirmMsg', 'Passwords do not match.');
+      return false;
+    }
+    clearFieldError('regConfirmWrap', 'regConfirmMsg', true);
+    return true;
+  }
+  $('#regConfirm').addEventListener('input', function () {
+    if (this.value) validateConfirm(true); else clearFieldError('regConfirmWrap', 'regConfirmMsg', false);
+  });
+  $('#regTerms').addEventListener('change', function () {
+    if (this.checked) {
+      $('#regTermsLabel').classList.remove('invalid');
+      var msg = $('#regTermsMsg');
+      msg.classList.remove('show'); msg.innerHTML = '';
+    }
+  });
+  $$('[data-terms]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      showAlert(alerts.register, 'info', 'Terms &amp; Conditions and Privacy Policy are demo links in this prototype.');
+    });
+  });
+
+  $('#registerForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    hideAlert(alerts.register);
+    var name = $('#regName').value.trim();
+    var email = $('#regEmail').value.trim();
+    var phone = $('#regPhone').value.trim();
+    var pw = $('#regPassword').value;
+    var confirm = $('#regConfirm').value;
+    var terms = $('#regTerms').checked;
+    var ok = true;
+
+    if (name.length < 2) {
+      setFieldError('regNameWrap', 'regNameMsg', 'Please enter your full name (at least 2 characters).');
+      ok = false;
+    } else { clearFieldError('regNameWrap', 'regNameMsg', true); }
+
+    if (!email) {
+      setFieldError('regEmailWrap', 'regEmailMsg', 'Please enter your email address.');
+      ok = false;
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setFieldError('regEmailWrap', 'regEmailMsg', 'Enter a valid email address (e.g. name@example.com).');
+      ok = false;
+    } else { clearFieldError('regEmailWrap', 'regEmailMsg', true); }
+
+    if (!phone) {
+      setFieldError('regPhoneWrap', 'regPhoneMsg', 'Please enter your phone number.');
+      ok = false;
+    } else if (!/^\d{10}$/.test(phone)) {
+      setFieldError('regPhoneWrap', 'regPhoneMsg', 'Enter a valid 10-digit mobile number (e.g. 9812345678).');
+      ok = false;
+    } else { clearFieldError('regPhoneWrap', 'regPhoneMsg', true); }
+
+    if (!pw) {
+      setFieldError('regPasswordWrap', 'regPasswordMsg', 'Please create a password.');
+      ok = false;
+    } else if (pw.length < 8) {
+      setFieldError('regPasswordWrap', 'regPasswordMsg', 'Password must be at least 8 characters long.');
+      ok = false;
+    } else if (!/[A-Za-z]/.test(pw) || !/\d/.test(pw)) {
+      setFieldError('regPasswordWrap', 'regPasswordMsg', 'Password must include at least one letter and one number.');
+      ok = false;
+    } else { clearFieldError('regPasswordWrap', 'regPasswordMsg', true); }
+
+    if (!validateConfirm(false)) ok = false;
+
+    if (!terms) {
+      $('#regTermsLabel').classList.add('invalid');
+      var termsMsg = $('#regTermsMsg');
+      termsMsg.innerHTML = ICONS.error + '<span>Please accept the Terms &amp; Conditions to continue.</span>';
+      termsMsg.classList.add('show');
+      ok = false;
+    }
+
+    if (!ok) {
+      showAlert(alerts.register, 'error', 'Please check the highlighted fields before creating your account.');
+      return;
+    }
+
+    // store state & move to OTP
+    state.register = { name: name, email: email, phone: phone };
+    $('#registerForm').dataset.inOtp = '1';
+    $('#otpPhone').textContent = '+977 ' + phone;
+    $('#otpForm').reset();
+    $('#otpInput').value = '';
+    clearFieldError('otpInputWrap', 'otpInputMsg', false);
+    hideAlert(alerts.otp);
+    showView('otp');
+    showAlert(alerts.otp, 'success', 'Registration details saved. A 6-digit demo OTP has been sent to <b>+977 ' + escapeHtml(phone) + '</b>.');
+  });
+
+  /* ---------- OTP ---------- */
+  $('#otpInput').addEventListener('input', function () {
+    this.value = this.value.replace(/\D/g, '').slice(0, 6);
+    clearFieldError('otpInputWrap', 'otpInputMsg', this.value.length === 6);
+  });
+  $('#otpAutofill').addEventListener('click', function () {
+    $('#otpInput').value = '123456';
+    clearFieldError('otpInputWrap', 'otpInputMsg', true);
+    $('#otpInput').focus();
+  });
+  $('#resendOtpBtn').addEventListener('click', function () {
+    $('#otpForm').reset();
+    clearFieldError('otpInputWrap', 'otpInputMsg', false);
+    showAlert(alerts.otp, 'info', 'A new demo OTP has been sent. Use <b>123456</b> to verify.');
+  });
+  $('#editRegBtn').addEventListener('click', function () {
+    $('#registerForm').dataset.inOtp = '0';
+    showView('register');
+  });
+  $('#otpForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    hideAlert(alerts.otp);
+    var code = $('#otpInput').value.trim();
+    if (!/^\d{6}$/.test(code)) {
+      setFieldError('otpInputWrap', 'otpInputMsg', 'Please enter the complete 6-digit OTP code.');
+      showAlert(alerts.otp, 'error', 'The OTP must be 6 digits. Use the demo code 123456.');
+      return;
+    }
+    if (code !== '123456') {
+      setFieldError('otpInputWrap', 'otpInputMsg', 'That code is incorrect. Try the demo code 123456.');
+      showAlert(alerts.otp, 'error', 'That code is incorrect. Please try the demo code <b>123456</b>.');
+      return;
+    }
+    clearFieldError('otpInputWrap', 'otpInputMsg', true);
+    $('#verifiedPhone').textContent = '+977 ' + state.register.phone;
+    hideAlert(alerts.verified);
+    showView('verified');
+  });
+  $('#proceedLoginBtn').addEventListener('click', function () {
+    $('#registerForm').dataset.inOtp = '0';
+    hideAlert(alerts.verified);
+    switchTab('login');
+    $('#loginIdentifier').value = state.register.email || state.register.phone || '';
+    $('#loginIdentifier').dispatchEvent(new Event('input'));
+    showAlert(alerts.login, 'success', 'Phone verified! Please log in with your new Sanjeevani account.');
+    $('#loginPassword').focus();
+  });
+
+  // Ensure Enter / initial state
+  updateStrength();
+  resetLoginButton();
+})();
+</script>
+</body>
+</html>

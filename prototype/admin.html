@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sanjeevani — Admin Workspace</title>
+<style>
+  :root {
+    --primary: #1A56DB; --primary-50: #EBF2FF; --primary-100: #DCE8FF; --primary-700: #1548BE; --primary-900: #081F5F;
+    --khalti: #5C2D91;
+    --gray-50: #F9FAFB; --gray-100: #F3F4F6; --gray-200: #E5E7EB; --gray-300: #D1D5DB; --gray-400: #9CA3AF;
+    --gray-500: #6B7280; --gray-600: #4B5563; --gray-700: #374151; --gray-800: #1F2937; --gray-900: #111827;
+    --success: #059669; --warning: #D97706; --error: #DC2626;
+    --heading: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    --shadow-sm: 0 1px 2px rgba(16,24,40,.05);
+    --shadow-md: 0 10px 26px rgba(8,31,95,.09);
+    --shadow-lg: 0 26px 60px rgba(8,31,95,.2);
+    --sidebar-w: 268px;
+    --sidebar-rail: 78px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; font-family: var(--body); color: var(--gray-900);
+    background: #F3F5F9; font-size: 13.5px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+  }
+  body.modal-open { overflow: hidden; }
+  h1, h2, h3, h4 { font-family: var(--heading); margin: 0; letter-spacing: -0.025em; line-height: 1.2; }
+  p { margin: 0; }
+  a { color: inherit; }
+  button, input, select { font: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+  /* Floating switcher pill */
+  .proto-switch {
+    position: fixed; top: 14px; right: 20px; z-index: 2000;
+    display: flex; align-items: center; gap: 3px; padding: 4px;
+    border-radius: 999px; background: rgba(255,255,255,.95);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 30px rgba(8,31,95,.18), 0 0 0 1px rgba(26,86,219,.14);
+    font-family: var(--heading);
+  }
+  .proto-switch .ps-brand {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(135deg, #1A56DB, #081F5F); color: #fff; text-decoration: none;
+  }
+  .proto-switch .ps-brand svg { width: 18px; height: 18px; }
+  .proto-switch .ps-tag { font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--gray-400); padding: 0 4px; white-space: nowrap; }
+  .proto-switch a.ps-link { padding: 6px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; color: var(--gray-700); text-decoration: none; white-space: nowrap; transition: all .16s ease; }
+  .proto-switch a.ps-link:hover { background: var(--primary-50); color: var(--primary); }
+  .proto-switch a.ps-link.active { background: var(--primary); color: #fff; box-shadow: 0 4px 10px rgba(26,86,219,.28); }
+  @media (max-width: 1279px) {
+    .proto-switch { top: auto; bottom: 14px; right: 50%; transform: translateX(50%); z-index: 2100; box-shadow: 0 12px 34px rgba(8,31,95,.3), 0 0 0 1px rgba(26,86,219,.14); }
+    .proto-switch .ps-tag { display: none; }
+    body { padding-bottom: 62px; }
+  }
+
+  /* App shell */
+  .app-shell { display: flex; min-height: 100vh; }
+  .sidebar {
+    position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-w); z-index: 1000;
+    display: flex; flex-direction: column;
+    background: linear-gradient(180deg, #081F5F 0%, #0B2A78 48%, #0C328C 100%);
+    color: #fff; transition: width .2s ease, transform .24s ease;
+    box-shadow: 6px 0 28px rgba(8,31,95,.16);
+  }
+  .sb-brand {
+    display: flex; align-items: center; gap: 10px; padding: 16px 18px 14px; flex-shrink: 0;
+    border-bottom: 1px solid rgba(255,255,255,.1);
+  }
+  .sb-brand .logo-mark {
+    width: 38px; height: 38px; border-radius: 11px; background: #fff; color: var(--primary);
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    box-shadow: 0 8px 18px rgba(2,10,38,.24);
+  }
+  .sb-brand .logo-mark svg { width: 29px; height: 29px; }
+  .sb-brand .sb-title { min-width: 0; transition: opacity .15s ease; }
+  .sb-brand .sb-title b { display: block; font-family: var(--heading); font-size: 15px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+  .sb-brand .sb-title span { display: block; font-size: 9.5px; color: rgba(255,255,255,.62); margin-top: 1px; white-space: nowrap; }
+  .sb-close { display: none; margin-left: auto; width: 30px; height: 30px; border-radius: 9px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: #fff; align-items: center; justify-content: center; flex-shrink: 0; }
+  .sb-close svg { width: 14px; height: 14px; }
+  .sb-nav { flex: 1; overflow-y: auto; padding: 12px 12px 16px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.24) transparent; }
+  .sb-nav::-webkit-scrollbar { width: 6px; }
+  .sb-nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,.22); border-radius: 99px; }
+  .sb-group { margin-bottom: 12px; }
+  .sb-group:last-child { margin-bottom: 0; }
+  .sb-group-label {
+    font-family: var(--heading); font-size: 9px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase;
+    color: rgba(255,255,255,.44); padding: 5px 10px 6px; white-space: nowrap;
+  }
+  .sb-item {
+    display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: transparent;
+    color: rgba(255,255,255,.74); text-decoration: none; text-align: left;
+    padding: 8px 10px; border-radius: 10px; font-family: var(--heading); font-size: 12px; font-weight: 600;
+    transition: all .14s ease; position: relative;
+  }
+  .sb-item:hover { background: rgba(255,255,255,.09); color: #fff; }
+  .sb-item.active { background: linear-gradient(90deg, rgba(255,255,255,.18), rgba(255,255,255,.08)); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+  .sb-item.active::before { content: ""; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: #93C5FD; }
+  .sb-item svg { width: 16px; height: 16px; flex-shrink: 0; opacity: .9; }
+  .sb-item .sb-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity .15s ease; }
+  .sb-item .sb-badge {
+    flex-shrink: 0; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+    background: rgba(252,211,77,.2); color: #FDE68A; font-size: 9px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(252,211,77,.28);
+  }
+  .sb-item.active .sb-badge { background: #FCD34D; color: #78350F; border-color: transparent; }
+  .sb-foot { flex-shrink: 0; padding: 12px; border-top: 1px solid rgba(255,255,255,.1); }
+  .sb-admin {
+    display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-radius: 12px;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.1);
+  }
+  .sb-admin .avatar {
+    width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0;
+    background: linear-gradient(135deg, #60A5FA, #1A56DB); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: var(--heading); font-size: 11px; font-weight: 800;
+  }
+  .sb-admin .sa-meta { min-width: 0; flex: 1; transition: opacity .15s ease; }
+  .sb-admin .sa-meta b { display: block; font-family: var(--heading); font-size: 11.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sb-admin .sa-meta span { display: block; font-size: 9.5px; color: rgba(255,255,255,.56); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sb-admin .sa-dot { width: 8px; height: 8px; border-radius: 50%; background: #34D399; box-shadow: 0 0 0 3px rgba(52,211,153,.2); flex-shrink: 0; }
+
+  /* Collapsed rail (desktop) */
+  body.sb-collapsed .sidebar { width: var(--sidebar-rail); }
+  body.sb-collapsed .main { margin-left: var(--sidebar-rail); }
+  body.sb-collapsed .sb-brand { padding: 16px 12px 14px; justify-content: center; }
+  body.sb-collapsed .sb-brand .sb-title,
+  body.sb-collapsed .sb-group-label,
+  body.sb-collapsed .sb-item .sb-label,
+  body.sb-collapsed .sb-admin .sa-meta,
+  body.sb-collapsed .sb-admin .sa-dot { display: none; }
+  body.sb-collapsed .sb-nav { padding: 12px 10px 16px; }
+  body.sb-collapsed .sb-item { justify-content: center; padding: 10px 8px; }
+  body.sb-collapsed .sb-item .sb-badge { position: absolute; top: 2px; right: 2px; min-width: 15px; height: 15px; font-size: 8px; padding: 0 3px; }
+  body.sb-collapsed .sb-group { margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,.08); }
+  body.sb-collapsed .sb-foot { padding: 10px; }
+  body.sb-collapsed .sb-admin { justify-content: center; padding: 8px; }
+
+  /* Main column */
+  .main { margin-left: var(--sidebar-w); flex: 1; min-width: 0; width: calc(100% - var(--sidebar-w)); transition: margin-left .2s ease, width .2s ease; display: flex; flex-direction: column; min-height: 100vh; }
+  .topbar {
+    position: sticky; top: 0; z-index: 800;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    background: rgba(255,255,255,.96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--gray-200); box-shadow: 0 2px 12px rgba(16,24,40,.04);
+    padding: 11px 28px; min-height: 68px;
+  }
+  .tb-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .tb-menu {
+    display: none; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--gray-200);
+    background: #fff; color: var(--gray-700); align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .tb-menu svg { width: 17px; height: 17px; }
+  .tb-collapse {
+    width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--gray-200);
+    background: #fff; color: var(--gray-600); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    transition: all .15s ease;
+  }
+  .tb-collapse:hover { background: var(--primary-50); border-color: var(--primary-100); color: var(--primary); }
+  .tb-collapse svg { width: 16px; height: 16px; transition: transform .2s ease; }
+  body.sb-collapsed .tb-collapse svg { transform: rotate(180deg); }
+  .tb-heading { min-width: 0; }
+  .tb-crumb { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--gray-400); font-weight: 600; }
+  .tb-crumb b { color: var(--primary); font-weight: 700; }
+  .tb-heading h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.025em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tb-heading p { font-size: 10.5px; color: var(--gray-500); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tb-actions { margin-left: auto; display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+  .tb-select {
+    border: 1px solid var(--gray-200); background: var(--gray-50); color: var(--gray-700);
+    border-radius: 10px; padding: 8px 26px 8px 11px; font-family: var(--heading); font-size: 11px; font-weight: 700;
+    appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center;
+  }
+  .tb-select:focus { outline: 0; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,86,219,.1); }
+  .tb-icon-btn {
+    position: relative; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--gray-200);
+    background: #fff; color: var(--gray-600); display: inline-flex; align-items: center; justify-content: center; transition: all .15s ease;
+  }
+  .tb-icon-btn:hover { background: var(--primary-50); border-color: var(--primary-100); color: var(--primary); }
+  .tb-icon-btn svg { width: 17px; height: 17px; }
+  .tb-icon-btn .bell-dot { position: absolute; top: 7px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: #EF4444; box-shadow: 0 0 0 2px #fff; }
+  .tb-profile { display: inline-flex; align-items: center; gap: 7px; padding: 5px 9px 5px 5px; border: 1px solid var(--gray-200); border-radius: 999px; background: #fff; }
+  .tb-profile .avatar { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #1A56DB, #081F5F); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-family: var(--heading); font-size: 9.5px; font-weight: 800; }
+  .tb-profile .tp-meta b { display: block; font-family: var(--heading); font-size: 10.5px; font-weight: 800; line-height: 1.25; white-space: nowrap; }
+  .tb-profile .tp-meta span { display: block; font-size: 9px; color: var(--gray-400); white-space: nowrap; }
+  @media (min-width: 1280px) { .topbar { padding-right: 440px; } }
+  @media (min-width: 1280px) and (max-width: 1499px) { .tb-select { display: none; } .tb-profile .tp-meta { display: none; } }
+  @media (max-width: 1279px) { .topbar { padding-right: 24px; } .tb-select { display: none; } .tb-profile .tp-meta { display: none; } }
+
+  /* Content */
+  .content { padding: 24px 28px 44px; width: 100%; flex: 1; }
+  .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+  .section-head h2 { font-size: 16px; font-weight: 800; }
+  .section-head p { font-size: 11.5px; color: var(--gray-500); margin-top: 3px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border-radius: 10px; padding: 9px 14px; font-family: var(--heading); font-size: 11.5px; font-weight: 700;
+    border: 1px solid transparent; text-decoration: none; transition: all .15s ease; white-space: nowrap;
+  }
+  .btn svg { width: 14px; height: 14px; }
+  .btn-primary { background: linear-gradient(180deg, #1E5FE6, #1A56DB); color: #fff; box-shadow: 0 6px 16px rgba(26,86,219,.26); }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(26,86,219,.32); }
+  .btn-outline { background: #fff; color: var(--gray-700); border-color: var(--gray-200); }
+  .btn-outline:hover { border-color: var(--gray-300); background: var(--gray-50); color: var(--gray-900); }
+
+  /* KPI cards */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+  .kpi-card {
+    position: relative; overflow: hidden; background: #fff; border: 1px solid var(--gray-200);
+    border-radius: 16px; padding: 16px 16px 15px; box-shadow: var(--shadow-sm);
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .kpi-card::after { content: ""; position: absolute; right: -28px; top: -28px; width: 96px; height: 96px; border-radius: 50%; background: var(--kpi-tint, rgba(26,86,219,.07)); pointer-events: none; }
+  .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .kpi-icon { width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: var(--kpi-bg, var(--primary-50)); color: var(--kpi-fg, var(--primary)); flex-shrink: 0; }
+  .kpi-icon svg { width: 17px; height: 17px; }
+  .kpi-delta { display: inline-flex; align-items: center; gap: 3px; font-family: var(--heading); font-size: 10px; font-weight: 800; padding: 3px 7px; border-radius: 999px; white-space: nowrap; }
+  .kpi-delta.up { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+  .kpi-delta.down { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
+  .kpi-delta.warn { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
+  .kpi-delta svg { width: 10px; height: 10px; }
+  .kpi-label { font-size: 11px; font-weight: 600; color: var(--gray-500); margin-bottom: 2px; }
+  .kpi-value { font-family: var(--heading); font-size: 23px; font-weight: 800; letter-spacing: -0.03em; color: var(--gray-900); line-height: 1.15; }
+  .kpi-sub { font-size: 10px; color: var(--gray-400); margin-top: 5px; }
+  .kpi-spark { position: absolute; right: 12px; bottom: 13px; width: 78px; height: 30px; opacity: .9; }
+
+  /* Cards */
+  .card { background: #fff; border: 1px solid var(--gray-200); border-radius: 16px; box-shadow: var(--shadow-sm); }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 15px 16px 12px; }
+  .card-head h3 { font-size: 13.5px; font-weight: 800; }
+  .card-head p { font-size: 10.5px; color: var(--gray-500); margin-top: 2px; }
+  .card-body { padding: 0 16px 16px; }
+  .seg-tabs { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 10px; background: var(--gray-100); border: 1px solid var(--gray-200); }
+  .seg-tab { border: 0; background: transparent; border-radius: 8px; padding: 5px 10px; font-family: var(--heading); font-size: 10.5px; font-weight: 700; color: var(--gray-500); transition: all .14s ease; }
+  .seg-tab:hover { color: var(--gray-900); }
+  .seg-tab.active { background: #fff; color: var(--primary); box-shadow: 0 2px 6px rgba(16,24,40,.1); }
+
+  /* Charts row */
+  .charts-row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 14px; margin-bottom: 14px; }
+  .chart-tabs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .chart-legend { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 2px; padding: 0 16px 12px; }
+  .chart-legend .cl { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; color: var(--gray-500); }
+  .chart-legend .cl i { width: 8px; height: 8px; border-radius: 2px; display: block; }
+  .chart-wrap { position: relative; padding: 0 8px 6px; }
+  .chart-wrap svg { width: 100%; height: 218px; display: block; overflow: visible; }
+  .chart-wrap svg text { font-family: var(--body); }
+  .chart-dot { transition: r .15s ease; }
+  .chart-tip {
+    position: absolute; top: 4px; right: 14px; display: inline-flex; align-items: center; gap: 6px;
+    background: #fff; border: 1px solid var(--gray-200); border-radius: 9px; padding: 5px 9px;
+    font-size: 10px; font-weight: 600; color: var(--gray-500); box-shadow: var(--shadow-sm);
+  }
+  .chart-tip b { font-family: var(--heading); font-size: 11px; font-weight: 800; color: var(--gray-900); }
+  .chart-tip i { width: 7px; height: 7px; border-radius: 50%; display: block; background: var(--primary); }
+
+  /* Traffic sources */
+  .traffic-wrap { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 4px 16px 16px; }
+  .donut {
+    position: relative; width: 150px; height: 150px; border-radius: 50%; flex-shrink: 0;
+    background: conic-gradient(#1A56DB 0 42%, #5C2D91 42% 68%, #0D9488 68% 86%, #F59E0B 86% 100%);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 12px 26px rgba(8,31,95,.12);
+  }
+  .donut::before { content: ""; position: absolute; inset: 20px; border-radius: 50%; background: #fff; box-shadow: inset 0 2px 8px rgba(8,31,95,.06); }
+  .donut-center { position: relative; z-index: 2; text-align: center; }
+  .donut-center b { display: block; font-family: var(--heading); font-size: 20px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+  .donut-center span { display: block; font-size: 9px; color: var(--gray-500); font-weight: 600; margin-top: 2px; }
+  .traffic-legend { flex: 1; min-width: 150px; display: grid; gap: 9px; }
+  .tl-item { display: flex; align-items: center; gap: 8px; font-size: 11px; }
+  .tl-item i { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; display: block; }
+  .tl-item .tl-name { color: var(--gray-600); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tl-item b { font-family: var(--heading); font-weight: 800; color: var(--gray-900); font-size: 11px; }
+  .traffic-foot { margin: 0 16px 16px; padding: 9px 11px; border-radius: 11px; background: var(--gray-50); border: 1px solid var(--gray-100); font-size: 10px; color: var(--gray-500); display: flex; align-items: center; gap: 7px; line-height: 1.5; }
+  .traffic-foot svg { width: 14px; height: 14px; color: var(--primary); flex-shrink: 0; }
+
+  /* Lower grid: table + side rail */
+  .lower-grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .side-rail { display: grid; gap: 14px; }
+
+  /* Table */
+  .table-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 0 16px 12px; }
+  .tbl-search { position: relative; display: flex; align-items: center; flex: 1; min-width: 170px; }
+  .tbl-search svg { position: absolute; left: 10px; width: 14px; height: 14px; color: var(--gray-400); pointer-events: none; }
+  .tbl-search input {
+    width: 100%; border: 1px solid var(--gray-200); background: var(--gray-50); border-radius: 10px;
+    padding: 8px 30px 8px 32px; font-size: 11.5px; color: var(--gray-900); transition: all .15s ease;
+  }
+  .tbl-search input::placeholder { color: var(--gray-400); }
+  .tbl-search input:focus { outline: 0; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(26,86,219,.1); }
+  .tbl-search .tbl-clear { position: absolute; right: 7px; width: 20px; height: 20px; border-radius: 50%; border: 0; background: var(--gray-200); color: var(--gray-600); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; line-height: 1; }
+  .tbl-search .tbl-clear:hover { background: #E5E7EB; color: var(--gray-900); }
+  .tbl-filter {
+    border: 1px solid var(--gray-200); background: var(--gray-50); border-radius: 10px; padding: 8px 26px 8px 10px;
+    font-size: 11px; font-weight: 600; color: var(--gray-700); appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center;
+  }
+  .tbl-filter:focus { outline: 0; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,86,219,.1); }
+  .table-scroll { overflow-x: auto; border-top: 1px solid var(--gray-100); }
+  table.data-table { width: 100%; border-collapse: collapse; min-width: 720px; }
+  table.data-table thead th {
+    text-align: left; padding: 10px 14px; background: var(--gray-50); border-bottom: 1px solid var(--gray-200);
+    font-family: var(--heading); font-size: 9.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--gray-500); white-space: nowrap;
+  }
+  table.data-table tbody td { padding: 11px 14px; border-bottom: 1px solid var(--gray-100); font-size: 11.5px; color: var(--gray-700); vertical-align: middle; white-space: nowrap; }
+  table.data-table tbody tr { transition: background .12s ease; }
+  table.data-table tbody tr:hover { background: #F8FAFF; }
+  table.data-table tbody tr:last-child td { border-bottom: 0; }
+  table.data-table tbody tr.clickable { cursor: pointer; }
+  .cell-strong { font-family: var(--heading); font-weight: 700; color: var(--gray-900); font-size: 11.5px; }
+  .cell-sub { display: block; font-size: 9.5px; color: var(--gray-400); font-weight: 500; margin-top: 1px; }
+  .cell-amount { font-family: var(--heading); font-weight: 800; color: var(--gray-900); }
+  .cell-muted { color: var(--gray-500); }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; font-family: var(--heading); font-size: 9.5px; font-weight: 800; white-space: nowrap; border: 1px solid transparent; }
+  .pill::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; display: block; }
+  .pill.green { background: #ECFDF5; color: #047857; border-color: #A7F3D0; }
+  .pill.amber { background: #FFFBEB; color: #B45309; border-color: #FDE68A; }
+  .pill.red { background: #FEF2F2; color: #B91C1C; border-color: #FECACA; }
+  .pill.blue { background: var(--primary-50); color: var(--primary); border-color: var(--primary-100); }
+  .pill.purple { background: #F5F3FF; color: #5C2D91; border-color: #DDD6FE; }
+  .pill.gray { background: var(--gray-100); color: var(--gray-600); border-color: var(--gray-200); }
+  .row-view-btn { border: 1px solid var(--gray-200); background: #fff; color: var(--gray-600); border-radius: 8px; padding: 4px 9px; font-family: var(--heading); font-size: 10px; font-weight: 700; transition: all .14s ease; }
+  .row-view-btn:hover { border-color: var(--primary-100); background: var(--primary-50); color: var(--primary); }
+  .table-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 16px 12px; border-top: 1px solid var(--gray-100); font-size: 10.5px; color: var(--gray-500); }
+  .table-foot b { color: var(--gray-900); font-weight: 700; }
+  .table-empty { padding: 34px 18px; text-align: center; color: var(--gray-500); font-size: 12px; }
+  .table-empty svg { width: 30px; height: 30px; color: var(--gray-300); margin-bottom: 6px; }
+  .table-empty b { display: block; font-family: var(--heading); font-size: 13px; color: var(--gray-800); margin-bottom: 2px; }
+
+  /* Goals */
+  .goals-list { display: grid; gap: 12px; }
+  .goal-item .g-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+  .goal-item .g-name { font-size: 11px; font-weight: 600; color: var(--gray-700); }
+  .goal-item .g-val { font-family: var(--heading); font-size: 11px; font-weight: 800; color: var(--gray-900); }
+  .goal-bar { height: 7px; border-radius: 999px; background: var(--gray-100); overflow: hidden; }
+  .goal-bar span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #1A56DB, #60A5FA); transition: width .5s ease; }
+  .goal-item:nth-child(2) .goal-bar span { background: linear-gradient(90deg, #5C2D91, #A78BFA); }
+  .goal-item:nth-child(3) .goal-bar span { background: linear-gradient(90deg, #059669, #34D399); }
+  .goal-item:nth-child(4) .goal-bar span { background: linear-gradient(90deg, #D97706, #FCD34D); }
+  .goal-item .g-sub { font-size: 9.5px; color: var(--gray-400); margin-top: 4px; }
+  .goal-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 9px; font-weight: 700; color: var(--success); }
+
+  /* Prescription queue */
+  .rx-list { display: grid; gap: 8px; }
+  .rx-item { display: flex; align-items: center; gap: 9px; border: 1px solid var(--gray-200); border-radius: 12px; padding: 9px 10px; background: var(--gray-50); }
+  .rx-item .rx-ic { width: 32px; height: 32px; border-radius: 9px; background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .rx-item .rx-ic svg { width: 15px; height: 15px; }
+  .rx-item .rx-meta { flex: 1; min-width: 0; }
+  .rx-item .rx-meta b { display: block; font-family: var(--heading); font-size: 10.5px; font-weight: 800; color: var(--gray-900); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rx-item .rx-meta span { display: block; font-size: 9.5px; color: var(--gray-500); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rx-approve { border: 1px solid var(--primary-100); background: var(--primary-50); color: var(--primary); border-radius: 8px; padding: 5px 9px; font-family: var(--heading); font-size: 9.5px; font-weight: 800; flex-shrink: 0; transition: all .14s ease; }
+  .rx-approve:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .rx-approve.done { background: #ECFDF5; border-color: #A7F3D0; color: #047857; cursor: default; }
+  .rx-foot { margin-top: 10px; font-size: 9.5px; color: var(--gray-400); line-height: 1.5; }
+
+  /* Quick actions */
+  .qa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .qa-btn {
+    display: flex; align-items: center; gap: 8px; text-align: left; border: 1px solid var(--gray-200); background: #fff;
+    border-radius: 11px; padding: 9px 10px; font-family: var(--heading); font-size: 10.5px; font-weight: 700; color: var(--gray-700);
+    transition: all .15s ease; line-height: 1.3;
+  }
+  .qa-btn:hover { border-color: var(--primary-100); background: var(--primary-50); color: var(--primary); transform: translateY(-1px); }
+  .qa-btn .qa-ic { width: 28px; height: 28px; border-radius: 8px; background: var(--primary-50); color: var(--primary); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .qa-btn .qa-ic svg { width: 14px; height: 14px; }
+  .qa-btn:hover .qa-ic { background: #fff; }
+
+  /* Generic section tiles */
+  .mini-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .mini-kpi { display: flex; align-items: center; gap: 11px; background: #fff; border: 1px solid var(--gray-200); border-radius: 14px; padding: 13px 14px; box-shadow: var(--shadow-sm); }
+  .mini-kpi .mk-ic { width: 36px; height: 36px; border-radius: 10px; background: var(--primary-50); color: var(--primary); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .mini-kpi .mk-ic svg { width: 17px; height: 17px; }
+  .mini-kpi b { display: block; font-family: var(--heading); font-size: 18px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+  .mini-kpi span { display: block; font-size: 10px; color: var(--gray-500); margin-top: 1px; }
+
+  /* Detail modal */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 1500; background: rgba(8,31,95,.58);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    display: flex; align-items: flex-start; justify-content: center; padding: 34px 18px; overflow-y: auto;
+    animation: fadeIn .18s ease both;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .detail-modal {
+    width: 100%; max-width: 640px; background: #fff; border-radius: 22px; overflow: hidden;
+    box-shadow: 0 34px 90px rgba(2,10,38,.44); animation: modalIn .26s cubic-bezier(.2,.8,.25,1) both; margin: auto 0;
+  }
+  @keyframes modalIn { from { opacity: 0; transform: translateY(16px) scale(.985); } to { opacity: 1; transform: none; } }
+  .dm-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 18px 20px 14px; border-bottom: 1px solid var(--gray-100); }
+  .dm-head .dm-kicker { font-family: var(--heading); font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--primary); margin-bottom: 4px; }
+  .dm-head h2 { font-size: 18px; font-weight: 800; letter-spacing: -0.025em; }
+  .dm-close { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--gray-200); background: #fff; color: var(--gray-500); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all .15s ease; }
+  .dm-close:hover { background: #FEF2F2; border-color: #FECACA; color: var(--error); }
+  .dm-close svg { width: 14px; height: 14px; }
+  .dm-body { padding: 16px 20px 18px; }
+  .dm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
+  .dm-field { background: var(--gray-50); border: 1px solid var(--gray-100); border-radius: 11px; padding: 9px 11px; min-width: 0; }
+  .dm-field small { display: block; font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--gray-400); margin-bottom: 2px; }
+  .dm-field b { display: block; font-size: 11.5px; font-weight: 700; color: var(--gray-900); word-break: break-word; }
+  .dm-note { margin-top: 13px; display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: 11px; background: var(--primary-50); border: 1px solid var(--primary-100); color: var(--primary-900); font-size: 10.5px; line-height: 1.55; }
+  .dm-note svg { width: 14px; height: 14px; color: var(--primary); flex-shrink: 0; margin-top: 1px; }
+  .dm-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; padding: 13px 20px; border-top: 1px solid var(--gray-100); background: var(--gray-50); }
+
+  /* Toast */
+  .toast-wrap { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 3000; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; width: min(92vw, 460px); }
+  .toast { display: flex; align-items: center; gap: 9px; background: #111827; color: #fff; border-radius: 12px; padding: 11px 14px; font-size: 12px; font-weight: 500; box-shadow: 0 16px 40px rgba(8,31,95,.32); animation: toastIn .25s ease both; width: fit-content; max-width: 100%; line-height: 1.45; }
+  .toast.leaving { animation: toastOut .22s ease both; }
+  .toast svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .toast.success { background: #065F46; }
+  .toast.info { background: #081F5F; }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+  @keyframes toastOut { to { opacity: 0; transform: translateY(8px) scale(.97); } }
+
+  .sb-backdrop { display: none; position: fixed; inset: 0; z-index: 990; background: rgba(8,31,95,.5); backdrop-filter: blur(3px); }
+
+  /* Responsive */
+  @media (max-width: 1360px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .charts-row { grid-template-columns: 1fr; }
+    .lower-grid { grid-template-columns: 1fr; }
+    .side-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+    .side-rail .qa-card { grid-column: 1 / -1; }
+  }
+  @media (max-width: 1024px) {
+    .sidebar { transform: translateX(-100%); width: var(--sidebar-w); }
+    .main, body.sb-collapsed .main { margin-left: 0; width: 100%; }
+    body.sb-open .sidebar { transform: translateX(0); }
+    body.sb-open .sb-backdrop { display: block; }
+    body.sb-collapsed .sidebar { width: var(--sidebar-w); }
+    body.sb-collapsed .sb-brand { padding: 16px 18px 14px; justify-content: flex-start; }
+    body.sb-collapsed .sb-brand .sb-title,
+    body.sb-collapsed .sb-group-label,
+    body.sb-collapsed .sb-item .sb-label,
+    body.sb-collapsed .sb-admin .sa-meta,
+    body.sb-collapsed .sb-admin .sa-dot { display: block; }
+    body.sb-collapsed .sb-nav { padding: 12px 12px 16px; }
+    body.sb-collapsed .sb-item { justify-content: flex-start; padding: 8px 10px; }
+    body.sb-collapsed .sb-item .sb-badge { position: static; min-width: 18px; height: 18px; font-size: 9px; padding: 0 5px; }
+    body.sb-collapsed .sb-group { margin-bottom: 12px; padding-bottom: 0; border-bottom: 0; }
+    body.sb-collapsed .sb-admin { justify-content: flex-start; padding: 9px 10px; }
+    .tb-menu { display: inline-flex; }
+    .tb-collapse { display: none; }
+    .sb-close { display: inline-flex; }
+  }
+  @media (max-width: 760px) {
+    .content { padding: 16px 14px 36px; }
+    .topbar { padding: 10px 14px; min-height: 62px; gap: 9px; }
+    .tb-heading h1 { font-size: 15.5px; }
+    .tb-heading p { display: none; }
+    .tb-profile { display: none; }
+    .kpi-grid { grid-template-columns: 1fr; }
+    .mini-kpis { grid-template-columns: 1fr; }
+    .side-rail { grid-template-columns: 1fr; }
+    .qa-grid { grid-template-columns: 1fr; }
+    .dm-grid { grid-template-columns: 1fr; }
+    .card-head { padding: 13px 13px 10px; }
+    .card-body { padding: 0 13px 13px; }
+    .table-toolbar { padding: 0 13px 10px; }
+    .traffic-wrap { padding: 2px 13px 13px; }
+    .traffic-foot { margin: 0 13px 13px; }
+    .modal-overlay { padding: 16px 10px; }
+  }
+  @media (max-width: 1279px) {
+    .toast-wrap { bottom: 70px; }
+  }
+</style>
+</head>
+<body>
+<nav class="proto-switch" aria-label="Prototype pages switcher">
+  <a class="ps-brand" href="index.html" aria-label="Prototype home" title="Prototype home">
+    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><g transform="translate(38 25) rotate(45)"><rect x="-8" y="-20" width="16" height="40" rx="8" stroke="currentColor" stroke-width="4"/><rect x="-4.5" y="-6" width="9" height="12" rx="2" fill="currentColor"/></g><g transform="translate(27 33) rotate(-44)" stroke="currentColor" stroke-width="4" fill="none"><rect x="-8" y="-20" width="16" height="40" rx="8"/><rect x="-4.5" y="-6" width="9" height="12" rx="2" fill="currentColor" stroke="none"/></g></svg>
+  </a>
+  <span class="ps-tag">Prototype</span>
+  <a class="ps-link" href="index.html">Home</a>
+  <a class="ps-link" href="auth.html">Auth</a>
+  <a class="ps-link" href="products.html">Products</a>
+  <a class="ps-link" href="blog.html">Blog</a>
+  <a class="ps-link active" href="admin.html" aria-current="page">Admin</a>
+</nav>
+
+<div class="app-shell">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar" aria-label="Admin navigation">
+    <div class="sb-brand">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 128 128" fill="none">
+          <defs><mask id="m-admin-logo"><rect width="128" height="128" fill="#fff"/><g transform="translate(57 65) rotate(-44)"><rect x="-22" y="-54" width="44" height="108" rx="22" fill="#000"/></g></mask></defs>
+          <g color="#1A56DB">
+            <g mask="url(#m-admin-logo)"><g transform="translate(76 55) rotate(45)"><rect x="-18" y="-48" width="36" height="96" rx="18" stroke="currentColor" stroke-width="6"/><rect x="-10" y="-15" width="20" height="30" rx="3" fill="currentColor"/></g></g>
+            <g transform="translate(57 65) rotate(-44)"><rect x="-18" y="-48" width="36" height="96" rx="18" stroke="currentColor" stroke-width="6"/><rect x="-10" y="-15" width="20" height="30" rx="3" fill="currentColor"/><circle cx="-5.5" cy="-35" r="2.2" fill="currentColor"/><circle cx="0" cy="-38" r="2.2" fill="currentColor"/><circle cx="5.5" cy="-35" r="2.2" fill="currentColor"/><circle cx="-5.5" cy="-26" r="2.2" fill="currentColor"/><circle cx="0" cy="-26" r="2.2" fill="currentColor"/><circle cx="5.5" cy="-26" r="2.2" fill="currentColor"/><circle cx="-5.5" cy="26" r="2.2" fill="currentColor"/><circle cx="0" cy="26" r="2.2" fill="currentColor"/><circle cx="5.5" cy="26" r="2.2" fill="currentColor"/><circle cx="-5.5" cy="35" r="2.2" fill="currentColor"/><circle cx="0" cy="38" r="2.2" fill="currentColor"/><circle cx="5.5" cy="35" r="2.2" fill="currentColor"/></g>
+          </g>
+        </svg>
+      </span>
+      <span class="sb-title"><b>Platform Control</b><span>Sanjeevani administration</span></span>
+      <button class="sb-close" id="sbCloseBtn" type="button" aria-label="Close navigation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <nav class="sb-nav" id="sbNav"></nav>
+    <div class="sb-foot">
+      <div class="sb-admin">
+        <span class="avatar" aria-hidden="true">AD</span>
+        <span class="sa-meta"><b>Admin Demo</b><span>Super Admin · Kathmandu</span></span>
+        <span class="sa-dot" title="Online" aria-hidden="true"></span>
+      </div>
+    </div>
+  </aside>
+  <div class="sb-backdrop" id="sbBackdrop"></div>
+
+  <!-- Main -->
+  <div class="main">
+    <header class="topbar">
+      <div class="tb-left">
+        <button class="tb-menu" id="tbMenuBtn" type="button" aria-label="Open navigation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button class="tb-collapse" id="tbCollapseBtn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h16"/><path d="m18 9-3 3 3 3"/></svg>
+        </button>
+        <div class="tb-heading">
+          <div class="tb-crumb"><span>Platform Control</span><span>/</span><b id="tbCrumb">Dashboard</b></div>
+          <h1 id="tbTitle">Dashboard</h1>
+          <p id="tbSubtitle">Platform overview across medicines, rentals, vendors and Khalti payments.</p>
+        </div>
+      </div>
+      <div class="tb-actions">
+        <select class="tb-select" id="dateRange" aria-label="Date range">
+          <option value="30">Last 30 days</option>
+          <option value="7">Last 7 days</option>
+          <option value="90">Last quarter</option>
+        </select>
+        <a class="tb-icon-btn" href="index.html" title="View storefront" aria-label="View storefront">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 4.5 4h15L21 9.5M4 9.5V20h16V9.5M4 9.5a2.8 2.8 0 0 0 5.6 0 2.8 2.8 0 0 0 5.6 0 2.8 2.8 0 0 0 5.8 0"/></svg>
+        </a>
+        <button class="tb-icon-btn" id="bellBtn" type="button" title="Notifications" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+          <span class="bell-dot"></span>
+        </button>
+        <span class="tb-profile" title="Signed in as Admin Demo">
+          <span class="avatar" aria-hidden="true">AD</span>
+          <span class="tp-meta"><b>Admin Demo</b><span>Super Admin</span></span>
+        </span>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Dashboard view -->
+      <div id="dashboardView">
+        <div class="section-head">
+          <div>
+            <h2>Good morning, Admin</h2>
+            <p>Here is what is happening across Sanjeevani today — medicines, rentals and pharmacy partners.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-outline" type="button" id="exportBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>
+              Export report
+            </button>
+            <button class="btn btn-primary" type="button" data-goto="verification">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+              Review Verification (9)
+            </button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="charts-row">
+          <section class="card" aria-label="Platform overview chart">
+            <div class="card-head">
+              <div>
+                <h3>Platform Overview</h3>
+                <p id="chartSubtitle">Monthly trend across the last 12 months</p>
+              </div>
+              <div class="chart-tabs" role="tablist" aria-label="Chart metric">
+                <div class="seg-tabs">
+                  <button class="seg-tab active" type="button" role="tab" aria-selected="true" data-chart="revenue">Revenue</button>
+                  <button class="seg-tab" type="button" role="tab" aria-selected="false" data-chart="orders">Orders</button>
+                  <button class="seg-tab" type="button" role="tab" aria-selected="false" data-chart="vendors">Vendors</button>
+                </div>
+              </div>
+            </div>
+            <div class="chart-legend">
+              <span class="cl"><i style="background:#1A56DB"></i> <span id="legendName">Gross revenue (Rs ’000)</span></span>
+              <span class="cl"><i style="background:#DCE8FF;border:1px solid #93C5FD"></i> Previous period</span>
+            </div>
+            <div class="chart-wrap">
+              <div class="chart-tip"><i></i> Dec 2026 <b id="chartTipValue">—</b></div>
+              <div id="chartHost"></div>
+            </div>
+          </section>
+
+          <section class="card" aria-label="Traffic sources">
+            <div class="card-head">
+              <div>
+                <h3>Traffic Sources</h3>
+                <p>Where storefront visits came from</p>
+              </div>
+              <span class="pill blue">Last 30 days</span>
+            </div>
+            <div class="traffic-wrap">
+              <div class="donut" role="img" aria-label="Donut chart: Organic Search 42%, Direct 26%, Social 18%, Referral 14%">
+                <div class="donut-center"><b>24.8k</b><span>Visits</span></div>
+              </div>
+              <div class="traffic-legend">
+                <div class="tl-item"><i style="background:#1A56DB"></i><span class="tl-name">Organic Search</span><b>42%</b></div>
+                <div class="tl-item"><i style="background:#5C2D91"></i><span class="tl-name">Direct</span><b>26%</b></div>
+                <div class="tl-item"><i style="background:#0D9488"></i><span class="tl-name">Social</span><b>18%</b></div>
+                <div class="tl-item"><i style="background:#F59E0B"></i><span class="tl-name">Referral</span><b>14%</b></div>
+              </div>
+            </div>
+            <div class="traffic-foot">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
+              <span>Medicine pages drive 61% of sessions; equipment rentals 23%.</span>
+            </div>
+          </section>
+        </div>
+
+        <div class="lower-grid">
+          <section class="card" aria-label="Recent orders" id="dashTableCard">
+            <div class="card-head">
+              <div>
+                <h3 id="dashTableTitle">Recent Orders</h3>
+                <p>Search or filter live — click any row to inspect the record.</p>
+              </div>
+              <button class="btn btn-outline" type="button" data-goto="orders">View all orders</button>
+            </div>
+            <div class="table-toolbar">
+              <div class="tbl-search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+                <input id="dashSearch" type="search" placeholder="Search by order ID, customer, vendor, item or status…" aria-label="Search orders" autocomplete="off" />
+                <button class="tbl-clear" id="dashClear" type="button" aria-label="Clear search" hidden>×</button>
+              </div>
+              <select class="tbl-filter" id="dashFilter" aria-label="Filter by status"></select>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead id="dashTableHead"></thead>
+                <tbody id="dashTableBody"></tbody>
+              </table>
+            </div>
+            <div class="table-foot" id="dashTableFoot"></div>
+          </section>
+
+          <div class="side-rail">
+            <section class="card" aria-label="Monthly goals">
+              <div class="card-head">
+                <div>
+                  <h3>Monthly Goals</h3>
+                  <p>December 2026 progress</p>
+                </div>
+                <span class="goal-tag">On track</span>
+              </div>
+              <div class="card-body">
+                <div class="goals-list">
+                  <div class="goal-item">
+                    <div class="g-top"><span class="g-name">Monthly revenue target</span><span class="g-val">78%</span></div>
+                    <div class="goal-bar"><span style="width:78%"></span></div>
+                    <div class="g-sub">Rs. 42.86L of Rs. 55L target</div>
+                  </div>
+                  <div class="goal-item">
+                    <div class="g-top"><span class="g-name">New vendors onboarded</span><span class="g-val">64%</span></div>
+                    <div class="goal-bar"><span style="width:64%"></span></div>
+                    <div class="g-sub">32 of 50 verified pharmacy partners</div>
+                  </div>
+                  <div class="goal-item">
+                    <div class="g-top"><span class="g-name">Rx review SLA (within 2 hrs)</span><span class="g-val">92%</span></div>
+                    <div class="goal-bar"><span style="width:92%"></span></div>
+                    <div class="g-sub">Average review time: 38 minutes</div>
+                  </div>
+                  <div class="goal-item">
+                    <div class="g-top"><span class="g-name">Rental returns on time</span><span class="g-val">88%</span></div>
+                    <div class="goal-bar"><span style="width:88%"></span></div>
+                    <div class="g-sub">Deposits refunded within 24 hrs of inspection</div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="card" aria-label="Prescription review queue">
+              <div class="card-head">
+                <div>
+                  <h3>Prescription Review</h3>
+                  <p>Rx uploads awaiting pharmacy review</p>
+                </div>
+                <span class="pill amber">9 pending</span>
+              </div>
+              <div class="card-body">
+                <div class="rx-list" id="rxList">
+                  <div class="rx-item">
+                    <span class="rx-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+                    <div class="rx-meta"><b>Rx-2841 · Metformin 500mg</b><span>S. Tamang · uploaded 12 min ago</span></div>
+                    <button class="rx-approve" type="button" data-rx="Rx-2841">Approve</button>
+                  </div>
+                  <div class="rx-item">
+                    <span class="rx-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+                    <div class="rx-meta"><b>Rx-2840 · Amlodipine 5mg</b><span>R. K.C. · uploaded 28 min ago</span></div>
+                    <button class="rx-approve" type="button" data-rx="Rx-2840">Approve</button>
+                  </div>
+                  <div class="rx-item">
+                    <span class="rx-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+                    <div class="rx-meta"><b>Rx-2839 · Salbutamol Inhaler</b><span>M. Gurung · uploaded 41 min ago</span></div>
+                    <button class="rx-approve" type="button" data-rx="Rx-2839">Approve</button>
+                  </div>
+                </div>
+                <p class="rx-foot">Demo queue — approving a prescription here only updates the prototype UI. Rx items are always reviewed by the supplying pharmacy before dispatch.</p>
+              </div>
+            </section>
+
+            <section class="card qa-card" aria-label="Quick actions">
+              <div class="card-head">
+                <div><h3>Quick Actions</h3><p>Jump to common admin tasks</p></div>
+              </div>
+              <div class="card-body">
+                <div class="qa-grid">
+                  <button class="qa-btn" type="button" data-goto="verification">
+                    <span class="qa-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+                    Verification queue
+                  </button>
+                  <button class="qa-btn" type="button" data-goto="payouts">
+                    <span class="qa-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/></svg></span>
+                    Vendor payouts
+                  </button>
+                  <button class="qa-btn" type="button" data-goto="reports">
+                    <span class="qa-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg></span>
+                    Open reports
+                  </button>
+                  <button class="qa-btn" type="button" id="qaAddVendor">
+                    <span class="qa-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+                    Add pharmacy partner
+                  </button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- Generic section view (rendered by JS) -->
+      <div id="genericView" hidden></div>
+    </main>
+  </div>
+</div>
+
+<!-- Detail modal -->
+<div class="modal-overlay" id="detailRoot" hidden>
+  <div class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="dmTitle" id="detailModal"></div>
+</div>
+
+<!-- Toasts -->
+<div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------- Icons ---------------- */
+  function ic(inner) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+  }
+  var ICONS = {
+    dashboard: ic('<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/>'),
+    customers: ic('<circle cx="9" cy="8" r="3.4"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M17.5 14.5a6 6 0 0 1 4 5.5"/>'),
+    vendors: ic('<path d="M3 9.5 4.5 4h15L21 9.5M4 9.5V20h16V9.5M4 9.5a2.8 2.8 0 0 0 5.6 0 2.8 2.8 0 0 0 5.6 0 2.8 2.8 0 0 0 5.8 0"/><path d="M9.5 20v-5h5v5"/>'),
+    verification: ic('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>'),
+    products: ic('<path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3Z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>'),
+    orders: ic('<path d="M6 3h12a1 1 0 0 1 1 1v17l-3-2-2 2-3-2-3 2-2-2-1 2V4a1 1 0 0 1 1-1Z"/><path d="M9 8h6M9 12h6M9 16h3"/>'),
+    rentals: ic('<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 11v5M9.5 13.5h5"/>'),
+    payments: ic('<rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19M6.5 15h4"/>'),
+    promotions: ic('<path d="m3 11 18-7-4 16-4.5-6.5L3 11Z"/><path d="M12.5 13.5 21 4"/>'),
+    reports: ic('<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/>'),
+    support: ic('<path d="M4 12a8 8 0 0 1 16 0v5a2 2 0 0 1-2 2h-2v-6h4M4 12v5a2 2 0 0 0 2 2h2v-6H4"/>'),
+    analytics: ic('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
+    profile: ic('<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>'),
+    settings: ic('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/>'),
+    revenue: ic('<path d="M12 2v20M17 6.5H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"/>'),
+    cart: ic('<path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.5L21 7H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="17.5" cy="20" r="1.4"/>'),
+    users: ic('<circle cx="9" cy="8" r="3.4"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M17.5 14.5a6 6 0 0 1 4 5.5"/>'),
+    alert: ic('<path d="M12 3 2.8 19h18.4L12 3Z"/><path d="M12 9.5v4M12 16.5h.01"/>'),
+    arrowUp: ic('<path d="M12 19V5M6 11l6-6 6 6"/>'),
+    arrowDown: ic('<path d="M12 5v14M6 13l6 6 6-6"/>'),
+    download: ic('<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>'),
+    empty: ic('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2M8.5 11h5"/>'),
+    info: ic('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'),
+    check: ic('<path d="M20 6 9 17l-5-5"/>')
+  };
+
+  /* ---------------- Navigation ---------------- */
+  var NAV = [
+    { label: 'Overview', items: [ { id: 'dashboard', label: 'Dashboard', icon: 'dashboard' } ] },
+    { label: 'Users & Partners', items: [
+      { id: 'customers', label: 'Customers', icon: 'customers' },
+      { id: 'vendors', label: 'Vendors', icon: 'vendors' },
+      { id: 'verification', label: 'Verification', icon: 'verification', badge: '9' }
+    ] },
+    { label: 'Operations', items: [
+      { id: 'products', label: 'Products', icon: 'products' },
+      { id: 'orders', label: 'Orders', icon: 'orders' },
+      { id: 'rentals', label: 'Rentals', icon: 'rentals' },
+      { id: 'payments', label: 'Payments', icon: 'payments' },
+      { id: 'returns', label: 'Returns & Refunds', icon: 'payments' },
+      { id: 'payouts', label: 'Vendor Payouts', icon: 'payments' }
+    ] },
+    { label: 'Growth & Trust', items: [
+      { id: 'advertisements', label: 'Advertisement Management', icon: 'promotions' },
+      { id: 'reports', label: 'Reports', icon: 'reports' },
+      { id: 'support', label: 'Customer Support', icon: 'support', badge: '4' },
+      { id: 'analytics', label: 'Analytics', icon: 'analytics' }
+    ] },
+    { label: 'System', items: [
+      { id: 'profile', label: 'Profile & Access', icon: 'profile' },
+      { id: 'settings', label: 'Settings', icon: 'settings' }
+    ] }
+  ];
+  var NAV_ITEMS = {};
+  NAV.forEach(function (g) { g.items.forEach(function (it) { NAV_ITEMS[it.id] = it; }); });
+
+  /* ---------------- Dashboard data ---------------- */
+  var KPI_CARDS = [
+    { label: 'Total Revenue', value: 'Rs. 42,86,500', sub: 'vs Rs. 38,14,200 last month', delta: '+12.4%', deltaType: 'up', icon: 'revenue', bg: '#EBF2FF', fg: '#1A56DB', tint: 'rgba(26,86,219,.07)', spark: '2,24 12,20 22,22 32,15 42,17 52,11 62,13 78,4', sparkColor: '#1A56DB' },
+    { label: 'Total Orders', value: '12,840', sub: '9,420 OTC · 2,180 Rx · 1,240 rentals', delta: '+8.2%', deltaType: 'up', icon: 'cart', bg: '#F1EDFF', fg: '#5C2D91', tint: 'rgba(92,45,145,.07)', spark: '2,22 12,18 22,20 32,14 42,15 52,9 62,12 78,5', sparkColor: '#5C2D91' },
+    { label: 'Active Customers', value: '8,420', sub: '1,106 new this month', delta: '+5.1%', deltaType: 'up', icon: 'users', bg: '#E6FBF5', fg: '#0D9488', tint: 'rgba(13,148,136,.07)', spark: '2,24 12,22 22,18 32,20 42,13 52,15 62,9 78,7', sparkColor: '#0D9488' },
+    { label: 'Pending Verifications', value: '9', sub: '6 pharmacy licences · 3 product listings', delta: 'Needs review', deltaType: 'warn', icon: 'alert', bg: '#FFFBEB', fg: '#D97706', tint: 'rgba(217,119,6,.08)', spark: '2,8 12,14 22,10 32,18 42,12 52,20 62,16 78,22', sparkColor: '#D97706' }
+  ];
+
+  var RECENT_ORDERS = {
+    columns: ['Order ID', 'Customer', 'Vendor', 'Items', 'Amount', 'Payment', 'Status', 'Date'],
+    statusIndex: 6,
+    rows: [
+      ['SV-10482', 'Sita Sharma', 'Everest Community Pharmacy', 'Metformin 500mg × 2', 'Rs. 360', 'Khalti', 'Paid', '23 Dec 2026'],
+      ['SV-10481', 'Ramesh K.C.', 'Lalitpur Care Pharmacy', 'Shelcal 500 × 1', 'Rs. 260', 'Khalti', 'Paid', '23 Dec 2026'],
+      ['SV-10480', 'Anjali Gurung', 'Pokhara Family Medical', 'Nebulizer rental · 5 days', 'Rs. 1,250', 'Khalti', 'Pending', '23 Dec 2026'],
+      ['SV-10479', 'Bibek Thapa', 'Deurali-Janta Pharmacy', 'Amlodipine 5mg × 1', 'Rs. 140', 'Khalti', 'Paid', '22 Dec 2026'],
+      ['SV-10478', 'Mina Tamang', 'Biratnagar Wellness Pharmacy', 'Cetaphil Cleanser × 2', 'Rs. 1,360', 'Khalti', 'Refunded', '22 Dec 2026'],
+      ['SV-10477', 'Kiran Adhikari', 'Everest Community Pharmacy', 'Pantoprazole 40mg × 1', 'Rs. 110', 'Khalti', 'Paid', '22 Dec 2026'],
+      ['SV-10476', 'Sunita Rai', 'Janakpur Care Supplies', 'Volini Gel × 1', 'Rs. 210', 'Khalti', 'Paid', '21 Dec 2026'],
+      ['SV-10475', 'Nabin Shrestha', 'Nepal Pharma Pharmacy', 'Atorvastatin 10mg × 2', 'Rs. 440', 'Khalti', 'Pending', '21 Dec 2026'],
+      ['SV-10474', 'Laxmi Basnet', 'Lalitpur Care Pharmacy', 'BP Monitor rental · 7 days', 'Rs. 1,680', 'Khalti', 'Paid', '21 Dec 2026'],
+      ['SV-10473', 'Puja Maharjan', 'Everest Community Pharmacy', 'Camypar Paracetamol × 1', 'Rs. 45', 'Khalti', 'Failed', '20 Dec 2026'],
+      ['SV-10472', 'Deepak Bista', 'Pokhara Family Medical', 'Digene Gel × 1', 'Rs. 165', 'Khalti', 'Paid', '20 Dec 2026'],
+      ['SV-10471', 'Asha Shrestha', 'Janakpur Care Supplies', 'Himalaya Koflet Syrup × 1', 'Rs. 130', 'Khalti', 'Paid', '20 Dec 2026']
+    ]
+  };
+
+  /* ---------------- Other sections data ---------------- */
+  var SECTION_DATA = {
+    customers: {
+      subtitle: 'Registered customers shopping for medicines and renting equipment across Nepal.',
+      action: 'Export customers',
+      columns: ['Customer', 'Email', 'District', 'Orders', 'Joined', 'Status'], statusIndex: 5,
+      rows: [
+        ['Asha Shrestha', 'asha.s@example.com', 'Kathmandu', '14', '02 Feb 2025', 'Active'],
+        ['Ramesh K.C.', 'ramesh.kc@example.com', 'Lalitpur', '9', '18 Mar 2025', 'Active'],
+        ['Sita Sharma', 'sita.sharma@example.com', 'Bhaktapur', '21', '05 Apr 2025', 'Active'],
+        ['Kiran Adhikari', 'kiran.a@example.com', 'Pokhara', '6', '22 Jul 2025', 'Active'],
+        ['Mina Tamang', 'mina.t@example.com', 'Biratnagar', '3', '11 Sep 2026', 'Inactive'],
+        ['Nabin Shrestha', 'nabin.s@example.com', 'Kathmandu', '8', '30 Nov 2026', 'Active']
+      ]
+    },
+    vendors: {
+      subtitle: 'Verified pharmacy partners and equipment rental vendors on the platform.',
+      action: 'Add pharmacy partner',
+      columns: ['Pharmacy', 'District', 'DDA Licence', 'Products', 'Rating', 'Status'], statusIndex: 5,
+      rows: [
+        ['Everest Community Pharmacy', 'Kathmandu', 'DDA-20841-KTM', '412', '4.8', 'Verified'],
+        ['Pokhara Family Medical', 'Kaski', 'DDA-11290-PKR', '286', '4.7', 'Verified'],
+        ['Lalitpur Care Pharmacy', 'Lalitpur', 'DDA-20917-LTP', '338', '4.9', 'Verified'],
+        ['Biratnagar Wellness Pharmacy', 'Morang', 'DDA-30455-BRT', '174', '4.6', 'Pending Review'],
+        ['Janakpur Care Supplies', 'Dhanusha', 'DDA-27810-JNK', '121', '4.7', 'Verified'],
+        ['Nepal Pharma Pharmacy', 'Kathmandu', 'DDA-20775-KTM', '95', '4.5', 'On Hold']
+      ]
+    },
+    verification: {
+      subtitle: 'DDA licence checks and listing approvals for new pharmacy partners and products.',
+      action: 'Start new verification',
+      columns: ['Applicant', 'Type', 'Submitted', 'Documents', 'Status'], statusIndex: 4,
+      rows: [
+        ['Biratnagar Wellness Pharmacy', 'Pharmacy licence', '23 Dec 2026', 'DDA licence, PAN, location photos', 'Pending Review'],
+        ['Himalaya Wellness (Koflet 100ml)', 'OTC product listing', '23 Dec 2026', 'Pack images, batch details', 'Pending Review'],
+        ['Pokhara Family Medical', 'Rx fulfilment permit', '22 Dec 2026', 'DDA licence, pharmacist registration', 'Approved'],
+        ['Sun Pharma (Volini Gel)', 'OTC product listing', '22 Dec 2026', 'Batch release, MRP declaration', 'Flagged'],
+        ['Janakpur Care Supplies', 'Rental partner agreement', '21 Dec 2026', 'Business registration, deposit terms', 'Pending Review'],
+        ['Lalitpur Care Pharmacy', 'Additional outlet licence', '20 Dec 2026', 'DDA licence, lease agreement', 'Approved']
+      ]
+    },
+    products: {
+      subtitle: 'Medicine and equipment listings managed across Sanjeevani pharmacy partners.',
+      action: 'Add listing',
+      columns: ['Product', 'Generic Name', 'Vendor', 'Category', 'Price (Rs)', 'Stock', 'Status'], statusIndex: 6,
+      rows: [
+        ['Metformin Hydrochloride 500mg', 'Metformin HCl 500mg', 'Everest Community Pharmacy', 'Diabetes', 'Rs. 180', '320 strips', 'Active'],
+        ['Cetaphil Gentle Cleanser 125ml', 'Gentle Skin Cleanser', 'Lalitpur Care Pharmacy', 'Skin & Haircare', 'Rs. 680', '142 bottles', 'Active'],
+        ['Amlodipine Besylate 5mg BP', 'Amlodipine 5mg', 'Nepal Pharma Pharmacy', 'Cardiac & Heart Care', 'Rs. 140', '18 strips', 'Low Stock'],
+        ['Salbutamol Inhaler 100mcg', 'Salbutamol Sulphate', 'Pokhara Family Medical', 'Respiratory Care', 'Rs. 320', '96 inhalers', 'Active'],
+        ['Camypar Paracetamol 500mg', 'Paracetamol IP 500mg', 'Everest Community Pharmacy', 'Pain Relief & Fever', 'Rs. 45', '0 strips', 'Out of Stock'],
+        ['Volini Joint & Muscle Gel 50g', 'Diclofenac Diethylamine', 'Biratnagar Wellness Pharmacy', 'Bone & Joints', 'Rs. 210', '76 tubes', 'Pending Review'],
+        ['Shelcal 500 Calcium + D3', 'Calcium Carbonate + D3', 'Janakpur Care Supplies', 'Bone & Joints', 'Rs. 260', '210 strips', 'Active']
+      ]
+    },
+    orders: {
+      subtitle: 'All marketplace orders across OTC medicines, prescription items and equipment rentals.',
+      action: 'Export orders',
+      columns: RECENT_ORDERS.columns.slice(), statusIndex: RECENT_ORDERS.statusIndex,
+      rows: RECENT_ORDERS.rows.concat([
+        ['SV-10470', 'Laxmi Basnet', 'Lalitpur Care Pharmacy', 'Himalaya Shatavari × 1', 'Rs. 340', 'Khalti', 'Paid', '19 Dec 2026'],
+        ['SV-10469', 'Anjali Gurung', 'Pokhara Family Medical', 'Montair-LC × 1', 'Rs. 240', 'Khalti', 'Refunded', '19 Dec 2026'],
+        ['SV-10468', 'Ramesh K.C.', 'Everest Community Pharmacy', 'Glimepiride 2mg × 1', 'Rs. 135', 'Khalti', 'Paid', '18 Dec 2026']
+      ])
+    },
+    rentals: {
+      subtitle: 'Medical equipment rentals booked by date range with a 100% refundable security deposit.',
+      action: 'Export rentals',
+      columns: ['Rental ID', 'Equipment', 'Customer', 'Date Range', 'Deposit', 'Status'], statusIndex: 5,
+      rows: [
+        ['RT-5031', 'Nebulizer (compressor)', 'Anjali Gurung', '23 – 27 Dec 2026', 'Rs. 2,500', 'Active'],
+        ['RT-5030', 'Blood Pressure Monitor', 'Laxmi Basnet', '21 – 27 Dec 2026', 'Rs. 1,500', 'Active'],
+        ['RT-5029', 'Wheelchair (foldable)', 'Deepak Bista', '20 – 30 Dec 2026', 'Rs. 3,000', 'Scheduled'],
+        ['RT-5028', 'Pulse Oximeter', 'Sunita Rai', '18 – 22 Dec 2026', 'Rs. 800', 'Deposit Refunded'],
+        ['RT-5027', 'Patient Bed (manual)', 'Mina Tamang', '15 – 22 Dec 2026', 'Rs. 4,500', 'Overdue'],
+        ['RT-5026', 'Nebulizer (compressor)', 'Kiran Adhikari', '12 – 18 Dec 2026', 'Rs. 2,500', 'Deposit Refunded']
+      ]
+    },
+    payments: {
+      subtitle: 'Digital payments processed securely through Sanjeevani’s official partner, Khalti.',
+      action: 'Export payments',
+      columns: ['Txn ID', 'Order', 'Method', 'Amount', 'Status', 'Date'], statusIndex: 4,
+      rows: [
+        ['KH-904821', 'SV-10482', 'Khalti', 'Rs. 360', 'Paid', '23 Dec 2026'],
+        ['KH-904820', 'SV-10481', 'Khalti', 'Rs. 260', 'Paid', '23 Dec 2026'],
+        ['KH-904819', 'SV-10480', 'Khalti', 'Rs. 1,250', 'Pending', '23 Dec 2026'],
+        ['KH-904815', 'SV-10478', 'Khalti', 'Rs. 1,360', 'Refunded', '22 Dec 2026'],
+        ['KH-904812', 'SV-10475', 'Khalti', 'Rs. 440', 'Pending', '21 Dec 2026'],
+        ['KH-904808', 'SV-10473', 'Khalti', 'Rs. 45', 'Failed', '20 Dec 2026']
+      ]
+    },
+    returns: {
+      subtitle: 'Return and refund requests for sealed, eligible products within the 7-day window.',
+      action: 'Export requests',
+      columns: ['Request ID', 'Order', 'Reason', 'Amount', 'Status', 'Requested'], statusIndex: 4,
+      rows: [
+        ['RR-1842', 'SV-10478', 'Outer seal damaged on delivery', 'Rs. 1,360', 'Refund Initiated', '22 Dec 2026'],
+        ['RR-1841', 'SV-10469', 'Wrong pack size delivered', 'Rs. 240', 'Refunded', '19 Dec 2026'],
+        ['RR-1840', 'SV-10452', 'Ordered duplicate item', 'Rs. 495', 'Pending Review', '18 Dec 2026'],
+        ['RR-1839', 'SV-10438', 'Item missing from parcel', 'Rs. 175', 'Approved', '15 Dec 2026'],
+        ['RR-1838', 'SV-10421', 'Expired batch received', 'Rs. 290', 'Flagged', '12 Dec 2026']
+      ]
+    },
+    payouts: {
+      subtitle: 'Weekly settlement cycles for verified pharmacy partners — commission and net payouts in NPR.',
+      action: 'Run payout cycle',
+      columns: ['Vendor', 'Cycle', 'Orders', 'Gross (Rs)', 'Commission', 'Payout (Rs)', 'Status'], statusIndex: 6,
+      rows: [
+        ['Everest Community Pharmacy', '16 – 22 Dec 2026', '184', 'Rs. 3,84,200', 'Rs. 30,736', 'Rs. 3,53,464', 'Settled'],
+        ['Lalitpur Care Pharmacy', '16 – 22 Dec 2026', '142', 'Rs. 2,91,850', 'Rs. 23,348', 'Rs. 2,68,502', 'Processing'],
+        ['Pokhara Family Medical', '16 – 22 Dec 2026', '118', 'Rs. 2,16,400', 'Rs. 17,312', 'Rs. 1,99,088', 'Processing'],
+        ['Janakpur Care Supplies', '16 – 22 Dec 2026', '96', 'Rs. 1,42,750', 'Rs. 11,420', 'Rs. 1,31,330', 'Pending'],
+        ['Nepal Pharma Pharmacy', '16 – 22 Dec 2026', '61', 'Rs. 94,300', 'Rs. 7,544', 'Rs. 86,756', 'On Hold']
+      ]
+    },
+    advertisements: {
+      subtitle: 'Sponsored placements and seasonal campaigns across storefront and journal pages.',
+      action: 'Create campaign',
+      columns: ['Campaign', 'Placement', 'Vendor', 'Budget (Rs)', 'Dates', 'Status'], statusIndex: 5,
+      rows: [
+        ['Winter Immunity Essentials', 'Homepage banner', 'Himalaya Wellness', 'Rs. 45,000', '20 Dec – 15 Jan', 'Active'],
+        ['Rental Deposit Awareness', 'Journal sidebar', 'Sanjeevani', 'Rs. 15,000', '18 Dec – 31 Dec', 'Active'],
+        ['Diabetes Care Week', 'Category top strip', 'Everest Community Pharmacy', 'Rs. 32,000', '10 Dec – 24 Dec', 'Paused'],
+        ['Festival First-Aid Kit', 'Blog featured slot', 'Janakpur Care Supplies', 'Rs. 22,000', '01 Jan – 20 Jan', 'Scheduled'],
+        ['Monsoon Storage Guide', 'Journal hero', 'Lalitpur Care Pharmacy', 'Rs. 18,000', '01 Jul – 31 Jul', 'Completed']
+      ]
+    },
+    reports: {
+      subtitle: 'Trust and safety reports raised by customers, vendors or support agents.',
+      action: 'Export reports',
+      columns: ['Report ID', 'Category', 'Filed By', 'Priority', 'Status', 'Date'], statusIndex: 4,
+      rows: [
+        ['RP-3082', 'Damaged packaging', 'Sita Sharma', 'High', 'Open', '23 Dec 2026'],
+        ['RP-3081', 'Suspected fake listing', 'Rajan Maharjan', 'Urgent', 'Under Review', '22 Dec 2026'],
+        ['RP-3080', 'Late rental pickup', 'Anjali Gurung', 'Medium', 'Resolved', '21 Dec 2026'],
+        ['RP-3079', 'Prescription upload error', 'Bibek Thapa', 'High', 'Resolved', '20 Dec 2026'],
+        ['RP-3078', 'Refund not received', 'Mina Tamang', 'Medium', 'Under Review', '19 Dec 2026']
+      ]
+    },
+    support: {
+      subtitle: 'Customer support conversations across order, rental and prescription topics.',
+      action: 'Export tickets',
+      columns: ['Ticket', 'Customer', 'Subject', 'Channel', 'Priority', 'Status'], statusIndex: 5,
+      rows: [
+        ['TK-7712', 'Anjali Gurung', 'Nebulizer delivery timing', 'Chat', 'Medium', 'Open'],
+        ['TK-7711', 'Nabin Shrestha', 'Rx upload unclear photo', 'Phone', 'High', 'In Progress'],
+        ['TK-7710', 'Mina Tamang', 'Deposit refund timeline', 'Email', 'Medium', 'Resolved'],
+        ['TK-7709', 'Nabin Shrestha', 'Khalti payment receipt', 'Chat', 'Low', 'Resolved'],
+        ['TK-7708', 'Asha Shrestha', 'Change delivery address', 'Chat', 'Medium', 'Open']
+      ]
+    },
+    analytics: {
+      subtitle: 'Performance snapshot for December 2026 compared with November 2026.',
+      action: 'Download full report',
+      columns: ['Metric', 'Dec 2026', 'Nov 2026', 'Change', 'Status'], statusIndex: 4,
+      rows: [
+        ['Gross revenue', 'Rs. 42,86,500', 'Rs. 38,14,200', '+12.4%', 'On Track'],
+        ['Monthly orders', '12,840', '11,860', '+8.3%', 'On Track'],
+        ['Average order value', 'Rs. 1,248', 'Rs. 1,206', '+3.5%', 'On Track'],
+        ['Repeat purchase rate', '38.2%', '34.6%', '+3.6 pts', 'On Track'],
+        ['Equipment rental utilisation', '71.5%', '76.2%', '-4.7 pts', 'Needs Attention'],
+        ['Rx review within 2 hours', '92.0%', '94.5%', '-2.5 pts', 'Needs Attention']
+      ]
+    },
+    profile: {
+      subtitle: 'Admin accounts, roles and access levels for the Platform Control workspace.',
+      action: 'Invite admin',
+      columns: ['Admin', 'Role', 'Access Level', 'Last Active', 'Status'], statusIndex: 4,
+      rows: [
+        ['Admin Demo', 'Super Admin', 'Full platform access', 'Just now', 'Active'],
+        ['Aayushma Karki', 'Pharmacy Content Lead', 'Journal, products, vendors', '2 hours ago', 'Active'],
+        ['Rajan Maharjan', 'Pharmacist Reviewer', 'Prescription review, verification', 'Today, 09:14', 'Active'],
+        ['Sneha Gurung', 'Support Agent', 'Orders, rentals, support tickets', 'Yesterday, 18:42', 'Active']
+      ]
+    },
+    settings: {
+      subtitle: 'Platform-wide configuration values for the Sanjeevani prototype workspace.',
+      action: 'Save settings',
+      columns: ['Setting', 'Value', 'Scope', 'Updated By', 'Updated'], statusIndex: null,
+      rows: [
+        ['Platform currency', 'NPR (Rs.)', 'Global', 'Admin Demo', '12 Dec 2026'],
+        ['Payment partner', 'Khalti (only)', 'Checkout', 'Admin Demo', '01 Dec 2026'],
+        ['Rental security deposit', '100% refundable', 'Rentals', 'Admin Demo', '01 Dec 2026'],
+        ['Rx prescription review', 'Required before dispatch', 'Prescriptions', 'Rajan Maharjan', '20 Nov 2026'],
+        ['Return window (sealed products)', '7 days', 'Returns', 'Admin Demo', '05 Nov 2026'],
+        ['Free delivery threshold', 'Rs. 1,000', 'Orders', 'Admin Demo', '05 Nov 2026']
+      ]
+    }
+  };
+
+  var CHART_DATA = {
+    revenue: {
+      values: [210, 240, 265, 250, 290, 320, 305, 340, 360, 385, 402, 428],
+      prev: [190, 205, 230, 238, 255, 275, 280, 300, 318, 330, 352, 372],
+      subtitle: 'Monthly gross revenue across medicines, rentals and partner services',
+      legend: 'Gross revenue (Rs ’000)',
+      color: '#1A56DB',
+      format: function (v) { return 'Rs. ' + v + 'k'; },
+      axis: function (v) { return v >= 1000 ? (v / 100).toFixed(0) * 100 >= 1000 ? Math.round(v / 100) / 10 + 'L' : Math.round(v) + 'k' : Math.round(v) + 'k'; }
+    },
+    orders: {
+      values: [720, 810, 890, 850, 960, 1040, 1000, 1100, 1160, 1210, 1260, 1320],
+      prev: [640, 700, 760, 780, 840, 880, 900, 940, 990, 1020, 1080, 1120],
+      subtitle: 'Monthly order volume across OTC, Rx and equipment rentals',
+      legend: 'Orders per month',
+      color: '#5C2D91',
+      format: function (v) { return Number(v).toLocaleString('en-IN') + ' orders'; },
+      axis: function (v) { return v >= 1000 ? (v / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : Math.round(v); }
+    },
+    vendors: {
+      values: [96, 104, 112, 120, 128, 134, 142, 150, 158, 165, 172, 180],
+      prev: [80, 86, 92, 98, 104, 112, 118, 124, 130, 138, 145, 152],
+      subtitle: 'Verified pharmacy partners active on Sanjeevani',
+      legend: 'Active pharmacy partners',
+      color: '#0D9488',
+      format: function (v) { return v + ' vendors'; },
+      axis: function (v) { return Math.round(v); }
+    }
+  };
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  /* ---------------- Helpers ---------------- */
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(str) {
+    return String(str).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function statusClass(v) {
+    var s = String(v).toLowerCase();
+    if (/(fail|flag|reject|overdue|cancel|urgent|expired|out of stock|on hold|suspended)/.test(s)) return 'red';
+    if (/(pending|under review|processing|scheduled|draft|open|needs attention|in progress|low stock|awaiting|initiated)/.test(s)) return 'amber';
+    if (/(refunded|paused|inactive|completed)/.test(s)) return 'blue';
+    if (/(verified|paid|delivered|approved|active|fulfilled|on track|resolved|published|settled|shipped|refunded|deposit refunded|closed)/.test(s)) return 'green';
+    return 'gray';
+  }
+  function pillHTML(v) { return '<span class="pill ' + statusClass(v) + '">' + esc(v) + '</span>'; }
+
+  /* ---------------- Toast ---------------- */
+  var TOAST_ICONS = {
+    success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>'
+  };
+  function showToast(message, type) {
+    var wrap = $('#toastWrap');
+    var el = document.createElement('div');
+    el.className = 'toast ' + (type || '');
+    el.innerHTML = (TOAST_ICONS[type] || TOAST_ICONS.info) + '<span>' + esc(message) + '</span>';
+    wrap.appendChild(el);
+    while (wrap.children.length > 3) wrap.removeChild(wrap.firstElementChild);
+    setTimeout(function () {
+      el.classList.add('leaving');
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 230);
+    }, 2700);
+  }
+
+  /* ---------------- State ---------------- */
+  var state = {
+    section: 'dashboard', chart: 'revenue',
+    dashQuery: '', dashStatus: 'all',
+    genQuery: '', genStatus: 'all',
+    rows: [], tableMeta: null
+  };
+  var lastFocused = null;
+  var DASH_SUBTITLE = 'Platform overview across medicines, rentals, vendors and Khalti payments.';
+
+  /* ---------------- Sidebar ---------------- */
+  function renderSidebar() {
+    $('#sbNav').innerHTML = NAV.map(function (g) {
+      return '<div class="sb-group"><div class="sb-group-label">' + esc(g.label) + '</div>' +
+        g.items.map(function (it) {
+          var active = it.id === state.section;
+          return '<button class="sb-item' + (active ? ' active' : '') + '" type="button" data-section="' + it.id + '" title="' + esc(it.label) + '"' + (active ? ' aria-current="page"' : '') + '>' +
+            ICONS[it.icon] + '<span class="sb-label">' + esc(it.label) + '</span>' +
+            (it.badge ? '<span class="sb-badge">' + esc(it.badge) + '</span>' : '') + '</button>';
+        }).join('') + '</div>';
+    }).join('');
+  }
+
+  /* ---------------- KPI cards ---------------- */
+  function renderKpis() {
+    $('#kpiGrid').innerHTML = KPI_CARDS.map(function (c) {
+      var deltaIcon = c.deltaType === 'warn' ? ICONS.alert : (c.deltaType === 'down' ? ICONS.arrowDown : ICONS.arrowUp);
+      return '<article class="kpi-card" style="--kpi-bg:' + c.bg + ';--kpi-fg:' + c.fg + ';--kpi-tint:' + c.tint + ';">' +
+        '<div class="kpi-top">' +
+          '<span class="kpi-icon">' + ICONS[c.icon] + '</span>' +
+          '<span class="kpi-delta ' + c.deltaType + '">' + deltaIcon + esc(c.delta) + '</span>' +
+        '</div>' +
+        '<div class="kpi-label">' + esc(c.label) + '</div>' +
+        '<div class="kpi-value">' + esc(c.value) + '</div>' +
+        '<div class="kpi-sub">' + esc(c.sub) + '</div>' +
+        '<svg class="kpi-spark" viewBox="0 0 80 30" fill="none" style="color:' + c.sparkColor + '" aria-hidden="true"><polyline points="' + c.spark + '" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '</article>';
+    }).join('');
+  }
+
+  /* ---------------- Chart ---------------- */
+  function smoothPath(pts) {
+    if (!pts.length) return '';
+    var d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
+    for (var i = 1; i < pts.length; i++) {
+      var p0 = pts[i - 1], p1 = pts[i];
+      var cx = (p0[0] + p1[0]) / 2;
+      d += ' C ' + cx.toFixed(1) + ' ' + p0[1].toFixed(1) + ', ' + cx.toFixed(1) + ' ' + p1[1].toFixed(1) + ', ' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1);
+    }
+    return d;
+  }
+
+  function renderChart(metric) {
+    var data = CHART_DATA[metric] || CHART_DATA.revenue;
+    state.chart = metric;
+    var W = 760, H = 218, padL = 48, padR = 16, padT = 14, padB = 32;
+    var plotW = W - padL - padR, plotH = H - padT - padB, baseY = padT + plotH;
+    var allVals = data.values.concat(data.prev);
+    var rawMax = Math.max.apply(null, allVals);
+    var max = Math.ceil((rawMax * 1.12) / 10) * 10;
+    var n = data.values.length;
+    function xAt(i) { return padL + (plotW * i) / (n - 1); }
+    function yAt(v) { return padT + plotH - (v / max) * plotH; }
+    function axisLabel(v) {
+      if (metric === 'orders') return v >= 1000 ? (v / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : Math.round(v);
+      if (metric === 'revenue') return Math.round(v) + 'k';
+      return Math.round(v);
+    }
+    var curPts = data.values.map(function (v, i) { return [xAt(i), yAt(v)]; });
+    var prevPts = data.prev.map(function (v, i) { return [xAt(i), yAt(v)]; });
+    var linePath = smoothPath(curPts);
+    var areaPath = linePath + ' L ' + xAt(n - 1).toFixed(1) + ' ' + baseY + ' L ' + xAt(0).toFixed(1) + ' ' + baseY + ' Z';
+    var prevPath = smoothPath(prevPts);
+
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block;" role="img" aria-label="' + esc(data.subtitle) + '">' +
+      '<defs><linearGradient id="adminAreaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + data.color + '" stop-opacity=".24"/><stop offset="1" stop-color="' + data.color + '" stop-opacity="0"/></linearGradient></defs>';
+    for (var g = 0; g <= 3; g++) {
+      var gy = padT + (plotH * g) / 3;
+      var gv = max * (1 - g / 3);
+      svg += '<line x1="' + padL + '" y1="' + gy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + gy.toFixed(1) + '" stroke="#E5E7EB" stroke-width="1" stroke-dasharray="' + (g === 3 ? '0' : '4 5') + '"/>';
+      svg += '<text x="' + (padL - 9) + '" y="' + (gy + 3.5).toFixed(1) + '" text-anchor="end" font-size="9.5" fill="#9CA3AF">' + esc(axisLabel(gv)) + '</text>';
+    }
+    MONTHS.forEach(function (m, i) {
+      svg += '<text x="' + xAt(i).toFixed(1) + '" y="' + (H - 9) + '" text-anchor="middle" font-size="9.5" fill="#9CA3AF">' + m + '</text>';
+    });
+    svg += '<path d="' + areaPath + '" fill="url(#adminAreaGrad)"/>';
+    svg += '<path d="' + prevPath + '" fill="none" stroke="#BFDBFE" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round"/>';
+    svg += '<path d="' + linePath + '" fill="none" stroke="' + data.color + '" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>';
+    curPts.forEach(function (p, i) {
+      var last = i === n - 1;
+      svg += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (last ? 5.6 : 3.4) + '" fill="#fff" stroke="' + data.color + '" stroke-width="' + (last ? 3 : 2.1) + '"/>';
+      if (last) {
+        svg += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="11" fill="' + data.color + '" fill-opacity=".12"/>';
+      }
+    });
+    svg += '</svg>';
+
+    $('#chartHost').innerHTML = svg;
+    $('#chartSubtitle').textContent = data.subtitle;
+    $('#legendName').textContent = data.legend;
+    $('#chartTipValue').textContent = data.format(data.values[n - 1]);
+    var tip = $('.chart-tip');
+    if (tip) tip.style.borderColor = 'var(--gray-200)';
+    $$('.chart-tabs [data-chart]').forEach(function (t) {
+      var active = t.getAttribute('data-chart') === metric;
+      t.classList.toggle('active', active);
+      t.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+  }
+
+  /* ---------------- Table rendering helpers ---------------- */
+  function cellClassFor(col) {
+    if (/^(Amount|Budget \(Rs\)|Payout \(Rs\)|Gross \(Rs\))/.test(col)) return 'cell-amount';
+    return '';
+  }
+  function rowHTML(row, idx, columns, statusIndex, clickable) {
+    return '<tr' + (clickable ? ' class="clickable" data-row="' + idx + '" tabindex="0"' : '') + '>' +
+      row.map(function (val, i) {
+        if (i === statusIndex) return '<td>' + pillHTML(val) + '</td>';
+        if (i === 0) return '<td><span class="cell-strong">' + esc(val) + '</span></td>';
+        var cls = cellClassFor(columns[i]);
+        return '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(val) + '</td>';
+      }).join('') + '</tr>';
+  }
+  function emptyRowHTML(colSpan) {
+    return '<tr><td colspan="' + colSpan + '"><div class="table-empty">' + ICONS.empty + '<b>No matching records</b>Try a different search term or clear the status filter.</div></td></tr>';
+  }
+
+  /* ---------------- Dashboard table ---------------- */
+  function uniqueStatuses(rows, statusIndex) {
+    if (statusIndex == null) return [];
+    var list = [];
+    rows.forEach(function (r) { if (list.indexOf(r[statusIndex]) === -1) list.push(r[statusIndex]); });
+    return list;
+  }
+
+  function getDashFiltered() {
+    var q = state.dashQuery.trim().toLowerCase();
+    var si = RECENT_ORDERS.statusIndex;
+    return RECENT_ORDERS.rows.filter(function (row) {
+      if (state.dashStatus !== 'all' && row[si] !== state.dashStatus) return false;
+      if (q && row.join(' ').toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+  }
+
+  function renderDashRows() {
+    var cols = RECENT_ORDERS.columns;
+    var si = RECENT_ORDERS.statusIndex;
+    var rows = getDashFiltered();
+    state.rows = rows;
+    state.tableMeta = { columns: cols, statusIndex: si, title: 'Recent Orders', sectionLabel: 'Dashboard' };
+    var tbody = $('#dashTableBody');
+    var foot = $('#dashTableFoot');
+    if (!rows.length) {
+      tbody.innerHTML = emptyRowHTML(cols.length);
+      foot.innerHTML = '<span>Showing <b>0</b> of <b>' + RECENT_ORDERS.rows.length + '</b> orders</span><span>Try clearing search or status filter</span>';
+      return;
+    }
+    tbody.innerHTML = rows.map(function (row, idx) { return rowHTML(row, idx, cols, si, true); }).join('');
+    foot.innerHTML = '<span>Showing <b>' + rows.length + '</b> of <b>' + RECENT_ORDERS.rows.length + '</b> orders</span>' +
+      '<span>Payments via <b>Khalti</b> only · Updated just now</span>';
+  }
+
+  function initDashTable() {
+    var cols = RECENT_ORDERS.columns;
+    $('#dashTableHead').innerHTML = '<tr>' + cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr>';
+    var statuses = uniqueStatuses(RECENT_ORDERS.rows, RECENT_ORDERS.statusIndex);
+    $('#dashFilter').innerHTML = '<option value="all">All statuses</option>' + statuses.map(function (s) {
+      return '<option value="' + esc(s) + '">' + esc(s) + '</option>';
+    }).join('');
+    renderDashRows();
+  }
+
+  /* ---------------- Generic sections ---------------- */
+  function getGenFiltered(sec) {
+    var q = state.genQuery.trim().toLowerCase();
+    return sec.rows.filter(function (row) {
+      if (state.genStatus !== 'all' && sec.statusIndex != null && row[sec.statusIndex] !== state.genStatus) return false;
+      if (q && row.join(' ').toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+  }
+
+  function renderGenericRows(sec) {
+    var label = NAV_ITEMS[state.section].label;
+    var rows = getGenFiltered(sec);
+    state.rows = rows;
+    state.tableMeta = { columns: sec.columns, statusIndex: sec.statusIndex, title: label, sectionLabel: 'Platform Control' };
+    var tbody = $('#genTbody');
+    var foot = $('#genFoot');
+    if (!rows.length) {
+      tbody.innerHTML = emptyRowHTML(sec.columns.length);
+      foot.innerHTML = '<span>Showing <b>0</b> of <b>' + sec.rows.length + '</b> records</span><span>No records match your filters</span>';
+      return;
+    }
+    tbody.innerHTML = rows.map(function (row, idx) { return rowHTML(row, idx, sec.columns, sec.statusIndex, true); }).join('');
+    foot.innerHTML = '<span>Showing <b>' + rows.length + '</b> of <b>' + sec.rows.length + '</b> records</span><span>Prototype data · live search &amp; filter</span>';
+  }
+
+  function renderGeneric(sectionId) {
+    var sec = SECTION_DATA[sectionId];
+    var item = NAV_ITEMS[sectionId];
+    var label = item.label;
+    state.genQuery = '';
+    state.genStatus = 'all';
+    var statuses = uniqueStatuses(sec.rows, sec.statusIndex);
+    var attention = 0, healthy = 0;
+    if (sec.statusIndex != null) {
+      sec.rows.forEach(function (r) {
+        var c = statusClass(r[sec.statusIndex]);
+        if (c === 'amber' || c === 'red') attention++;
+        else if (c === 'green') healthy++;
+      });
+    }
+    var tiles = '';
+    if (sec.statusIndex != null) {
+      tiles = '<div class="mini-kpi"><span class="mk-ic">' + ICONS[item.icon] + '</span><div><b>' + sec.rows.length + '</b><span>Total records in this view</span></div></div>' +
+        '<div class="mini-kpi"><span class="mk-ic" style="background:#FFFBEB;color:#D97706;">' + ICONS.alert + '</span><div><b>' + attention + '</b><span>Records needing attention</span></div></div>' +
+        '<div class="mini-kpi"><span class="mk-ic" style="background:#ECFDF5;color:#059669;">' + ICONS.check + '</span><div><b>' + healthy + '</b><span>Healthy / completed records</span></div></div>';
+    } else {
+      tiles = '<div class="mini-kpi"><span class="mk-ic">' + ICONS[item.icon] + '</span><div><b>' + sec.rows.length + '</b><span>Configured entries</span></div></div>' +
+        '<div class="mini-kpi"><span class="mk-ic" style="background:#F1EDFF;color:#5C2D91;">' + ICONS.settings + '</span><div><b>' + sec.columns.length + '</b><span>Data fields tracked</span></div></div>' +
+        '<div class="mini-kpi"><span class="mk-ic" style="background:#ECFDF5;color:#059669;">' + ICONS.check + '</span><div><b>Synced</b><span>Prototype values · not persisted</span></div></div>';
+    }
+
+    $('#genericView').innerHTML =
+      '<div class="section-head">' +
+        '<div><h2>' + esc(label) + '</h2><p>' + esc(sec.subtitle) + '</p></div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+          '<button class="btn btn-outline" type="button" data-export>' + ICONS.download + ' Export</button>' +
+          '<button class="btn btn-primary" type="button" data-section-action>' + ICONS[item.icon] + ' ' + esc(sec.action) + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="mini-kpis">' + tiles + '</div>' +
+      '<section class="card">' +
+        '<div class="card-head"><div><h3>' + esc(label) + ' records</h3><p>Search or filter live — click any row to inspect the record.</p></div>' +
+          '<span class="pill blue">' + sec.rows.length + ' total</span></div>' +
+        '<div class="table-toolbar">' +
+          '<div class="tbl-search">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>' +
+            '<input id="genSearch" type="search" placeholder="Search ' + esc(label.toLowerCase()) + ' by any column…" aria-label="Search records" autocomplete="off" />' +
+            '<button class="tbl-clear" id="genClear" type="button" aria-label="Clear search" hidden>×</button>' +
+          '</div>' +
+          (statuses.length ? '<select class="tbl-filter" id="genFilter" aria-label="Filter by status"><option value="all">All statuses</option>' +
+            statuses.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('') + '</select>' : '') +
+        '</div>' +
+        '<div class="table-scroll"><table class="data-table"><thead><tr>' +
+          sec.columns.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') +
+        '</tr></thead><tbody id="genTbody"></tbody></table></div>' +
+        '<div class="table-foot" id="genFoot"></div>' +
+      '</section>';
+    renderGenericRows(sec);
+  }
+
+  /* ---------------- Detail modal ---------------- */
+  function openDetail(rowIdx) {
+    var meta = state.tableMeta;
+    var row = state.rows[rowIdx];
+    if (!meta || !row) return;
+    lastFocused = document.activeElement;
+    var fields = '';
+    for (var i = 1; i < meta.columns.length; i++) {
+      var val = i === meta.statusIndex ? pillHTML(row[i]) : esc(row[i]);
+      fields += '<div class="dm-field"><small>' + esc(meta.columns[i]) + '</small><b>' + val + '</b></div>';
+    }
+    var html = '<div class="dm-head">' +
+        '<div><div class="dm-kicker">' + esc(meta.sectionLabel) + ' · ' + esc(meta.title) + '</div><h2 id="dmTitle">' + esc(row[0]) + '</h2></div>' +
+        '<button class="dm-close" type="button" data-dm-close aria-label="Close details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
+      '</div>' +
+      '<div class="dm-body">' +
+        '<div class="dm-grid">' +
+          '<div class="dm-field"><small>' + esc(meta.columns[0]) + '</small><b>' + esc(row[0]) + '</b></div>' + fields +
+        '</div>' +
+        '<div class="dm-note">' + ICONS.info + '<span><b>Prototype record:</b> this is sample Sanjeevani data for demonstration. Actions taken here only update the local prototype view and are not saved to any backend.</span></div>' +
+      '</div>' +
+      '<div class="dm-foot">' +
+        '<button class="btn btn-outline" type="button" data-dm-close>Close</button>' +
+        '<button class="btn btn-primary" type="button" data-dm-action>' + ICONS.check + ' Mark as reviewed</button>' +
+      '</div>';
+    $('#detailModal').innerHTML = html;
+    var root = $('#detailRoot');
+    root.hidden = false;
+    document.body.classList.add('modal-open');
+    setTimeout(function () { var b = $('.dm-close', root); if (b) b.focus(); }, 40);
+  }
+
+  function closeDetail() {
+    var root = $('#detailRoot');
+    if (root.hidden) return;
+    root.hidden = true;
+    document.body.classList.remove('modal-open');
+    $('#detailModal').innerHTML = '';
+    if (lastFocused && document.body.contains(lastFocused) && lastFocused.focus) lastFocused.focus({ preventScroll: true });
+  }
+
+  /* ---------------- Navigation ---------------- */
+  function closeOffcanvas() { document.body.classList.remove('sb-open'); }
+
+  function navigate(sectionId) {
+    if (sectionId === 'dashboard') {
+      state.section = 'dashboard';
+      $('#dashboardView').hidden = false;
+      $('#genericView').hidden = true;
+      $('#tbCrumb').textContent = 'Dashboard';
+      $('#tbTitle').textContent = 'Dashboard';
+      $('#tbSubtitle').textContent = DASH_SUBTITLE;
+    } else {
+      var sec = SECTION_DATA[sectionId];
+      if (!sec) { showToast('That section is not available in this prototype.', 'info'); return; }
+      state.section = sectionId;
+      renderGeneric(sectionId);
+      $('#dashboardView').hidden = true;
+      $('#genericView').hidden = false;
+      var label = NAV_ITEMS[sectionId].label;
+      $('#tbCrumb').textContent = label;
+      $('#tbTitle').textContent = label;
+      $('#tbSubtitle').textContent = sec.subtitle;
+    }
+    renderSidebar();
+    closeOffcanvas();
+    closeDetail();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  /* ---------------- Event wiring ---------------- */
+  $('#sbNav').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-section]');
+    if (!btn) return;
+    var id = btn.getAttribute('data-section');
+    if (id !== state.section) navigate(id);
+    else closeOffcanvas();
+  });
+
+  document.addEventListener('click', function (e) {
+    var go = e.target.closest('[data-goto]');
+    if (go) {
+      var target = go.getAttribute('data-goto');
+      if (target === state.section) window.scrollTo({ top: 0, behavior: 'smooth' });
+      else navigate(target);
+    }
+  });
+
+  $('#tbMenuBtn').addEventListener('click', function () { document.body.classList.toggle('sb-open'); });
+  $('#sbCloseBtn').addEventListener('click', closeOffcanvas);
+  $('#sbBackdrop').addEventListener('click', closeOffcanvas);
+  $('#tbCollapseBtn').addEventListener('click', function () {
+    var collapsed = document.body.classList.toggle('sb-collapsed');
+    this.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+    this.title = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+  });
+
+  /* Dashboard table events */
+  $('#dashSearch').addEventListener('input', function () {
+    state.dashQuery = this.value;
+    $('#dashClear').hidden = !this.value;
+    renderDashRows();
+  });
+  $('#dashClear').addEventListener('click', function () {
+    state.dashQuery = '';
+    $('#dashSearch').value = '';
+    this.hidden = true;
+    $('#dashSearch').focus();
+    renderDashRows();
+  });
+  $('#dashFilter').addEventListener('change', function () {
+    state.dashStatus = this.value;
+    renderDashRows();
+  });
+  function handleDashRowActivate(e) {
+    var tr = e.target.closest('tr[data-row]');
+    if (!tr) return;
+    if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+    if (e.type === 'keydown') e.preventDefault();
+    openDetail(parseInt(tr.getAttribute('data-row'), 10));
+  }
+  $('#dashTableBody').addEventListener('click', handleDashRowActivate);
+  $('#dashTableBody').addEventListener('keydown', handleDashRowActivate);
+
+  /* Chart tabs */
+  $$('.chart-tabs [data-chart]').forEach(function (tab) {
+    tab.addEventListener('click', function () { renderChart(this.getAttribute('data-chart')); });
+  });
+
+  /* Generic view delegation */
+  var genericView = $('#genericView');
+  genericView.addEventListener('input', function (e) {
+    if (e.target.id !== 'genSearch') return;
+    state.genQuery = e.target.value;
+    var clear = $('#genClear');
+    if (clear) clear.hidden = !e.target.value;
+    renderGenericRows(SECTION_DATA[state.section]);
+  });
+  genericView.addEventListener('change', function (e) {
+    if (e.target.id !== 'genFilter') return;
+    state.genStatus = e.target.value;
+    renderGenericRows(SECTION_DATA[state.section]);
+  });
+  genericView.addEventListener('click', function (e) {
+    var sec = SECTION_DATA[state.section];
+    if (!sec) return;
+    if (e.target.closest('#genClear')) {
+      state.genQuery = '';
+      var input = $('#genSearch');
+      var clear = $('#genClear');
+      if (input) { input.value = ''; input.focus(); }
+      if (clear) clear.hidden = true;
+      renderGenericRows(sec);
+      return;
+    }
+    if (e.target.closest('[data-export]')) {
+      showToast('Export is simulated in this prototype — ' + NAV_ITEMS[state.section].label + ' records would download as CSV.', 'info');
+      return;
+    }
+    if (e.target.closest('[data-section-action]')) {
+      showToast('“' + sec.action + '” is simulated in this standalone prototype — no records are changed.', 'info');
+      return;
+    }
+    var tr = e.target.closest('tr[data-row]');
+    if (tr) openDetail(parseInt(tr.getAttribute('data-row'), 10));
+  });
+  genericView.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var tr = e.target.closest('tr[data-row]');
+    if (!tr) return;
+    e.preventDefault();
+    openDetail(parseInt(tr.getAttribute('data-row'), 10));
+  });
+
+  /* Detail modal events */
+  var detailRoot = $('#detailRoot');
+  detailRoot.addEventListener('click', function (e) {
+    if (e.target === detailRoot) { closeDetail(); return; }
+    if (e.target.closest('[data-dm-close]')) { closeDetail(); return; }
+    if (e.target.closest('[data-dm-action]')) {
+      var titleEl = $('#dmTitle');
+      var rec = titleEl ? titleEl.textContent : 'Record';
+      closeDetail();
+      showToast(rec + ' marked as reviewed (demo) — no backend changes were made.', 'success');
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (!detailRoot.hidden) closeDetail();
+    else closeOffcanvas();
+  });
+
+  /* Dashboard misc controls */
+  $('#exportBtn').addEventListener('click', function () {
+    showToast('Export is simulated in this prototype — the dashboard report would download as CSV.', 'info');
+  });
+  $('#bellBtn').addEventListener('click', function () {
+    showToast('4 notifications (demo): 9 verifications pending, 3 Rx uploads to review, 2 flagged reports.', 'info');
+  });
+  $('#dateRange').addEventListener('change', function () {
+    var label = this.options[this.selectedIndex].text;
+    showToast('Date range switched to “' + label + '” (demo — KPI values are static sample data).', 'info');
+  });
+  $('#rxList').addEventListener('click', function (e) {
+    var btn = e.target.closest('.rx-approve');
+    if (!btn || btn.classList.contains('done')) return;
+    var id = btn.getAttribute('data-rx');
+    btn.classList.add('done');
+    btn.textContent = 'Approved ✓';
+    btn.disabled = true;
+    showToast(id + ' approved in the demo queue — pharmacy review is simulated.', 'success');
+  });
+  $('#qaAddVendor').addEventListener('click', function () {
+    showToast('Adding a pharmacy partner is simulated in this prototype — use Verification to review applicants.', 'info');
+  });
+
+  /* Init */
+  renderSidebar();
+  renderKpis();
+  renderChart('revenue');
+  initDashTable();
+})();
+</script>
+</body>
+</html>
