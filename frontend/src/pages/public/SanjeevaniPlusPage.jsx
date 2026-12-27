@@ -6,7 +6,6 @@
  * - Sanjeevani Plus Pro: Rs. 499 / 3 months
  */
 import { useState, useMemo, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
 
 /* ─── Plan Data ─── */
 const PLANS = [
@@ -25,7 +24,6 @@ const PLANS = [
       { text: 'Free installation on purchased medical equipment', icon: 'wrench' },
       { text: '2x Reward Points on every order', icon: 'star' },
       { text: 'Zero convenience or handling fee', icon: 'shield' },
-      { text: 'Covers 1 user profile', icon: 'user' },
     ],
   },
   {
@@ -34,7 +32,7 @@ const PLANS = [
     price: 499,
     duration: '3 months',
     monthlyEq: 166,
-    description: 'Complete household coverage with zero-minimum free delivery and rental equipment benefits.',
+    description: 'Good care. A clear choice.',
     badge: 'Most Popular',
     highlight: true,
     features: [
@@ -43,8 +41,6 @@ const PLANS = [
       { text: 'Free installation & pickup on purchased and rented equipment', icon: 'wrench' },
       { text: '10% off medical equipment rental fees', icon: 'tag' },
       { text: '3x Reward Points on every order', icon: 'star' },
-      { text: 'Monthly pharmacist consultation & refill reminders', icon: 'phone' },
-      { text: 'Family coverage for up to 4 members', icon: 'users' },
     ],
   },
 ];
@@ -52,7 +48,7 @@ const PLANS = [
 const FAQS = [
   {
     q: 'What is the difference between Sanjeevani Plus and Plus Pro?',
-    a: 'Both plans give you 5% off all products, zero convenience fees, and free installation on purchased equipment. Plus Pro removes the Rs. 499 minimum for free delivery, adds free installation & pickup plus 10% off on rented equipment, covers up to 4 family members, and includes monthly pharmacist consultations.',
+    a: 'Both plans give you 5% off all products, zero convenience fees, and free installation on purchased equipment. Plus Pro removes the Rs. 499 minimum for free delivery, adds free installation & pickup, and includes 10% off on rented equipment.',
   },
   {
     q: 'Does Sanjeevani Plus affect medicine availability or prescription review times?',
@@ -88,12 +84,6 @@ const BENEFIT_CARDS = [
     desc: 'Earn points on every purchase and redeem directly on future orders.',
     image: 'https://images.unsplash.com/photo-1563013544-824ae1b704d3?w=600&h=400&fit=crop&q=85',
   },
-  {
-    title: 'Family Coverage',
-    tag: 'Up to 4 Profiles',
-    desc: 'Plus Pro protects up to 4 family members under one membership.',
-    image: 'https://images.unsplash.com/photo-1609220136736-443140cffec6?w=600&h=400&fit=crop&q=85',
-  },
 ];
 
 /* ─── Feature icon SVGs ─── */
@@ -113,17 +103,8 @@ const FEATURE_ICONS = {
   shield: (
     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" /></svg>
   ),
-  user: (
-    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" /></svg>
-  ),
   tag: (
     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 6h.008v.008H6V6z" /></svg>
-  ),
-  phone: (
-    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" /></svg>
-  ),
-  users: (
-    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" /></svg>
   ),
 };
 
@@ -159,29 +140,6 @@ function AnimatedCounter({ target, prefix = '', suffix = '', duration = 1200 }) 
     requestAnimationFrame(step);
   }, [isVisible, target, duration]);
   return <span ref={ref}>{prefix}{count.toLocaleString()}{suffix}</span>;
-}
-
-/* ─── Floating decorative particles ─── */
-function FloatingParticles() {
-  return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
-      {[...Array(6)].map((_, i) => (
-        <div
-          key={i}
-          className="absolute rounded-full opacity-20"
-          style={{
-            width: `${20 + i * 12}px`,
-            height: `${20 + i * 12}px`,
-            left: `${10 + i * 15}%`,
-            top: `${15 + (i % 3) * 25}%`,
-            background: i % 2 === 0 ? '#93C5FD' : '#FDE047',
-            animation: `float-particle ${4 + i * 0.8}s ease-in-out infinite alternate`,
-            animationDelay: `${i * 0.5}s`,
-          }}
-        />
-      ))}
-    </div>
-  );
 }
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -245,19 +203,15 @@ export default function SanjeevaniPlusPage() {
   const activePlan = PLANS.find((p) => p.id === selectedPlanId) || PLANS[1];
 
   return (
-    <div className="bg-[#F8FAFC] min-h-screen pb-24">
+    <div className="bg-[#F8FAFC] min-h-screen pb-2">
       {/* Inline keyframes for animations */}
       <style>{`
-        @keyframes float-particle { 0% { transform: translateY(0) scale(1); } 100% { transform: translateY(-30px) scale(1.15); } }
         @keyframes shimmer-btn { 0% { background-position: -200% center; } 100% { background-position: 200% center; } }
-        @keyframes pulse-ring { 0% { transform: scale(1); opacity: 0.4; } 100% { transform: scale(1.6); opacity: 0; } }
         @keyframes card-glow { 0%, 100% { box-shadow: 0 0 20px rgba(26, 86, 219, 0.08); } 50% { box-shadow: 0 0 40px rgba(26, 86, 219, 0.18); } }
         @keyframes slide-up { from { opacity: 0; transform: translateY(36px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes slide-left { from { opacity: 0; transform: translateX(50px); } to { opacity: 1; transform: translateX(0); } }
         @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
         @keyframes count-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
         .animate-slide-up { animation: slide-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-        .animate-slide-left { animation: slide-left 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         .animate-fade { animation: fade-in 0.6s ease forwards; }
         .shimmer-btn { background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,0.35) 50%, transparent 75%); background-size: 200% 100%; animation: shimmer-btn 2.5s ease-in-out infinite; }
         .card-hover-lift { transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease; }
@@ -265,82 +219,41 @@ export default function SanjeevaniPlusPage() {
         .plan-glow { animation: card-glow 3s ease-in-out infinite; }
       `}</style>
 
-      {/* ═══ HERO — Full-bleed image with Sanjeevani Blue accent ═══ */}
+      {/* ═══ HERO — Plus membership banner ═══ */}
       <section
         ref={heroRef}
-        className="relative min-h-[500px] sm:min-h-[540px] flex items-center overflow-hidden"
+        className="relative aspect-[5/2] min-h-[420px] sm:min-h-[480px] flex items-center overflow-hidden bg-[#EAF4FF]"
       >
         <img
-          src="https://images.unsplash.com/photo-1631549916768-4119b2e5f926?w=1600&h=900&fit=crop&q=85"
+          src="/images/plus-membership-banner.png"
           alt=""
           aria-hidden="true"
           className="absolute inset-0 w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#103A9E]/90 via-[#1A56DB]/75 to-[#1A56DB]/35" />
-
-        <FloatingParticles />
-
-        <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center w-full ${heroVisible ? 'animate-fade' : 'opacity-0'}`}>
-          {/* Left — Text */}
-          <div className={heroVisible ? 'animate-slide-up' : 'opacity-0'}>
-            <div className="inline-flex items-center gap-2 text-white bg-white/15 backdrop-blur-md border border-white/30 px-4 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase mb-5">
-              <span className="relative flex h-2.5 w-2.5">
-                <span className="absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" style={{ animation: 'pulse-ring 1.5s infinite' }} />
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-400" />
-              </span>
-              <span className="text-white">Sanjeevani Plus Membership</span>
-            </div>
-            <h1 className="text-3xl sm:text-5xl lg:text-[3.4rem] font-extrabold text-white leading-[1.1] font-[var(--font-heading)]">
-              Save more on every{' '}
-              <span className="text-amber-300">medicine</span> &amp;{' '}
-              <span className="text-sky-200">equipment</span> order
+        <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-12">
+          <div className={`w-[52%] max-w-[560px] ${heroVisible ? 'animate-slide-up' : 'opacity-0'}`}>
+            <span className="inline-flex items-center rounded-full border border-blue-200 bg-white/80 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[var(--color-primary)] shadow-sm">
+              Premium Membership
+            </span>
+            <h1 className="mt-4 text-3xl font-extrabold leading-[1.05] tracking-tight text-[#0B2D65] font-[var(--font-heading)] sm:text-5xl lg:text-6xl">
+              Healthcare Made More Affordable
             </h1>
-            <p className="text-sm sm:text-base text-blue-50 mt-5 max-w-xl leading-relaxed">
-              Simple, transparent 3-month healthcare plans starting at{' '}
-              <strong className="text-white font-extrabold">Rs. 199</strong>. Enjoy 5% off all products, free doorstep delivery, free equipment installation, and reward points — because your health shouldn't cost more than it has to.
+            <p className="mt-4 max-w-md text-sm leading-6 text-[#334B6B] sm:text-base">
+              Save more on medicines and rental equipment with Sanjeevani Plus.
             </p>
-
-            <div className="flex flex-wrap items-center gap-3.5 mt-8">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <a
                 href="#plans"
-                className="relative px-7 py-3.5 bg-amber-400 hover:bg-amber-300 text-gray-950 font-extrabold text-sm rounded-2xl shadow-lg transition-all active:scale-[0.97] overflow-hidden"
+                className="inline-flex items-center justify-center rounded-xl bg-[var(--color-primary)] px-6 py-3 text-sm font-bold text-white shadow-md transition-colors hover:bg-[var(--color-primary-600)]"
               >
-                <span className="relative z-10">Explore Plans — From Rs. 199</span>
-                <span className="absolute inset-0 shimmer-btn" />
+                Get Started
               </a>
               <a
                 href="#calculator"
-                className="px-7 py-3.5 bg-white/15 hover:bg-white/25 text-white font-bold text-sm rounded-2xl border border-white/30 backdrop-blur-sm transition-all"
+                className="inline-flex items-center justify-center rounded-xl border border-blue-300 bg-white/80 px-6 py-3 text-sm font-bold text-[var(--color-primary)] transition-colors hover:bg-white"
               >
-                Calculate Your Savings
+                Learn More
               </a>
-            </div>
-          </div>
-
-          {/* Right — Feature highlight image card */}
-          <div className={`hidden lg:block ${heroVisible ? 'animate-slide-left' : 'opacity-0'}`} style={{ animationDelay: '0.25s' }}>
-            <div className="relative">
-              <div className="absolute -inset-4 bg-gradient-to-br from-amber-400/20 to-sky-400/20 rounded-[2rem] blur-2xl" />
-              <img
-                src="https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=600&h=450&fit=crop&q=85"
-                alt="Medicine delivery and healthcare services"
-                className="relative rounded-3xl shadow-2xl border-2 border-white/25 w-full object-cover h-[380px]"
-              />
-              {/* Floating stat card */}
-              <div className="absolute -bottom-5 -left-5 bg-white rounded-2xl shadow-xl p-4 flex items-center gap-3 border border-gray-100" style={{ animation: 'float-particle 3s ease-in-out infinite alternate' }}>
-                <div className="w-11 h-11 rounded-xl bg-emerald-100 flex items-center justify-center">
-                  <svg className="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75" /></svg>
-                </div>
-                <div>
-                  <p className="text-xs text-gray-500 font-medium">Members saved</p>
-                  <p className="text-lg font-black text-gray-900">Rs. 2,400+</p>
-                </div>
-              </div>
-              {/* Floating delivery badge */}
-              <div className="absolute -top-3 -right-3 bg-[var(--color-primary)] text-white rounded-2xl shadow-xl px-4 py-2.5 text-xs font-bold flex items-center gap-2" style={{ animation: 'float-particle 3.5s ease-in-out infinite alternate-reverse' }}>
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.149-.504 1.149-1.125v-5.432c0-.396-.216-.764-.564-.95l-4.333-2.167a1.5 1.5 0 00-.67-.158H7.5M15.75 18.75h-6M2.25 14.25h18.75" /></svg>
-                Free Delivery
-              </div>
             </div>
           </div>
         </div>
@@ -375,7 +288,7 @@ export default function SanjeevaniPlusPage() {
               Benefits that make healthcare affordable
             </h2>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {BENEFIT_CARDS.map((card, i) => (
               <div
                 key={card.title}
@@ -425,13 +338,13 @@ export default function SanjeevaniPlusPage() {
                   onClick={() => setSelectedPlanId(plan.id)}
                   className={`relative rounded-3xl p-7 sm:p-9 transition-all duration-300 cursor-pointer flex flex-col justify-between card-hover-lift ${
                     plan.highlight
-                      ? 'bg-gradient-to-b from-white via-blue-50/40 to-sky-50/60 border-2 border-[var(--color-primary)] shadow-lg plan-glow'
+                      ? 'bg-[#1A56DB] border-2 border-[#1A56DB] text-white shadow-lg plan-glow'
                       : 'bg-white border border-gray-200 shadow-sm hover:border-blue-300'
-                  } ${isSelected ? 'ring-4 ring-[var(--color-primary)]/15' : ''} ${plansVisible ? 'animate-slide-up' : 'opacity-0'}`}
+                  } ${isSelected ? (plan.highlight ? 'ring-4 ring-white/40' : 'ring-4 ring-[var(--color-primary)]/15') : ''} ${plansVisible ? 'animate-slide-up' : 'opacity-0'}`}
                   style={{ animationDelay: `${planIdx * 0.15}s` }}
                 >
                   {plan.badge && (
-                    <span className="absolute -top-3.5 right-6 bg-gradient-to-r from-[var(--color-primary)] to-[#4B83ED] text-white text-[11px] font-extrabold uppercase tracking-wider px-4 py-1.5 rounded-full shadow-md">
+                    <span className="absolute -top-3.5 right-6 bg-white text-[var(--color-primary)] text-[11px] font-extrabold uppercase tracking-wider px-4 py-1.5 rounded-full shadow-md">
                       {plan.badge}
                     </span>
                   )}
@@ -439,26 +352,26 @@ export default function SanjeevaniPlusPage() {
                   <div>
                     <div className="flex items-center gap-4 mb-5">
                       <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shadow-sm flex-shrink-0 ${
-                        plan.highlight ? 'bg-gradient-to-br from-[var(--color-primary)] to-[#4B83ED] text-white' : 'bg-blue-50 text-[var(--color-primary)]'
+                        plan.highlight ? 'bg-white/15 text-white' : 'bg-blue-50 text-[var(--color-primary)]'
                       }`}>
                         <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.562.562 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.562.562 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
                         </svg>
                       </div>
                       <div>
-                        <h3 className="text-xl sm:text-2xl font-extrabold text-gray-900 font-[var(--font-heading)]">
+                        <h3 className={`text-xl sm:text-2xl font-extrabold font-[var(--font-heading)] ${plan.highlight ? 'text-white' : 'text-gray-900'}`}>
                           {plan.name}
                         </h3>
-                        <p className="text-xs text-gray-500 mt-0.5">{plan.description}</p>
+                        <p className={`text-xs mt-0.5 ${plan.highlight ? 'text-blue-100' : 'text-gray-500'}`}>{plan.description}</p>
                       </div>
                     </div>
 
-                    <div className="pb-6 border-b border-gray-100 flex items-baseline gap-2">
-                      <span className="text-4xl sm:text-5xl font-black text-[var(--color-primary)] font-[var(--font-heading)]">
+                    <div className={`pb-6 border-b flex items-baseline gap-2 ${plan.highlight ? 'border-white/25' : 'border-gray-100'}`}>
+                      <span className={`text-4xl sm:text-5xl font-black font-[var(--font-heading)] ${plan.highlight ? 'text-white' : 'text-[var(--color-primary)]'}`}>
                         Rs. {plan.price}
                       </span>
-                      <span className="text-sm font-semibold text-gray-500">/ {plan.duration}</span>
-                      <span className="ml-auto text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-xl">
+                      <span className={`text-sm font-semibold ${plan.highlight ? 'text-blue-100' : 'text-gray-500'}`}>/ {plan.duration}</span>
+                      <span className={`ml-auto text-xs font-bold px-3 py-1.5 rounded-xl ${plan.highlight ? 'bg-white/15 text-white' : 'text-blue-700 bg-blue-50'}`}>
                         ~Rs. {plan.monthlyEq}/mo
                       </span>
                     </div>
@@ -467,11 +380,11 @@ export default function SanjeevaniPlusPage() {
                       {plan.features.map((feat, fi) => (
                         <li
                           key={feat.text}
-                          className="flex items-start gap-3 text-sm text-gray-700"
+                          className={`flex items-start gap-3 text-sm ${plan.highlight ? 'text-white' : 'text-gray-700'}`}
                           style={plansVisible ? { animation: `slide-up 0.5s ${0.3 + fi * 0.08}s cubic-bezier(0.16, 1, 0.3, 1) forwards`, opacity: 0 } : { opacity: 0 }}
                         >
                           <span className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 ${
-                            plan.highlight ? 'bg-blue-100 text-[var(--color-primary)]' : 'bg-gray-100 text-gray-600'
+                            plan.highlight ? 'bg-white/15 text-white' : 'bg-gray-100 text-gray-600'
                           }`}>
                             {FEATURE_ICONS[feat.icon]}
                           </span>
@@ -490,7 +403,7 @@ export default function SanjeevaniPlusPage() {
                     }}
                     className={`relative mt-9 w-full py-4 px-6 rounded-2xl font-extrabold text-sm transition-all cursor-pointer overflow-hidden ${
                       plan.highlight
-                        ? 'bg-gradient-to-r from-[var(--color-primary)] to-[#4B83ED] hover:from-[var(--color-primary-600)] hover:to-[var(--color-primary)] text-white shadow-lg'
+                        ? 'bg-white hover:bg-blue-50 text-[var(--color-primary)] shadow-lg'
                         : 'bg-blue-50 hover:bg-blue-100 text-[var(--color-primary)] border border-blue-200'
                     }`}
                   >
@@ -550,24 +463,22 @@ export default function SanjeevaniPlusPage() {
         >
           <div className="absolute top-0 right-0 w-72 h-72 bg-gradient-to-bl from-blue-50 to-transparent rounded-full -translate-y-1/2 translate-x-1/2 pointer-events-none" />
 
-          <div className="relative z-10">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-9">
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-widest text-[var(--color-primary)]">
-                  Interactive Estimator
-                </span>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 font-[var(--font-heading)] mt-1">
-                  Calculate your 3-month savings
-                </h2>
-                <p className="text-xs sm:text-sm text-gray-500 mt-1">
-                  Adjust your monthly needs to compare Plus vs. Plus Pro
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
               {/* Sliders */}
               <div className="lg:col-span-7 space-y-7">
+                <div>
+                  <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900 font-[var(--font-heading)]">
+                    <span className="block">A healthier everyday.</span>
+                    <span className="block text-gray-500">A happier budget.</span>
+                  </h2>
+                  <p className="text-sm text-gray-600 mt-4">
+                    See what a little Plus could mean for you.
+                  </p>
+                  <p className="text-sm text-gray-600 mt-1">
+                    Adjust your monthly needs. We&apos;ll do the maths.
+                  </p>
+                </div>
+
                 <div className="bg-gray-50 rounded-2xl p-5">
                   <div className="flex justify-between text-xs sm:text-sm font-bold text-gray-800 mb-3">
                     <span>Monthly medicine &amp; wellness spend</span>
@@ -629,60 +540,67 @@ export default function SanjeevaniPlusPage() {
                 </div>
               </div>
 
-              {/* Result card — Sanjeevani Logo primary blue tone */}
-              <div className="lg:col-span-5 bg-gradient-to-br from-[#1A56DB] via-[#2563EB] to-[#4B83ED] text-white rounded-3xl p-6 sm:p-7 shadow-xl space-y-5 relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2" />
-                <div className="absolute bottom-0 left-0 w-28 h-28 bg-white/10 rounded-full translate-y-1/2 -translate-x-1/2" />
-
-                <div className="relative z-10">
-                  <div className="flex items-center justify-between border-b border-white/25 pb-4">
-                    <div>
-                      <p className="text-xs text-blue-100 uppercase font-bold tracking-wider">
-                        Estimated 3-Month Net Benefit
-                      </p>
-                      <p className="text-3xl sm:text-4xl font-black mt-1" style={{ animation: 'count-pulse 2s ease-in-out infinite' }}>
-                        Rs. <AnimatedCounter target={Math.max(0, selectedPlanId === 'plus' ? calc.plusNet : calc.proNet)} />
-                      </p>
-                    </div>
-                    <div className="flex bg-white/20 rounded-xl p-1 text-xs font-bold">
-                      <button
-                        type="button" onClick={() => setSelectedPlanId('plus')}
-                        className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${selectedPlanId === 'plus' ? 'bg-white text-[var(--color-primary)]' : 'text-white'}`}
-                      >Plus</button>
-                      <button
-                        type="button" onClick={() => setSelectedPlanId('plus-pro')}
-                        className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${selectedPlanId === 'plus-pro' ? 'bg-white text-[var(--color-primary)]' : 'text-white'}`}
-                      >Plus Pro</button>
-                    </div>
+              {/* Result card */}
+              <div className="lg:col-span-5 flex flex-col rounded-3xl border border-blue-100 bg-[#F1F6FF] p-6 text-gray-900 shadow-sm sm:p-7">
+                <div className="relative z-10 flex h-full flex-col">
+                  <div className="grid grid-cols-2 gap-1 rounded-xl bg-white p-1.5 shadow-sm" role="group" aria-label="Select a membership plan">
+                    <button
+                      type="button"
+                      aria-pressed={selectedPlanId === 'plus'}
+                      onClick={() => setSelectedPlanId('plus')}
+                      className={`rounded-lg px-3 py-3 text-sm font-semibold transition-colors ${selectedPlanId === 'plus' ? 'bg-[var(--color-primary)] text-white shadow-sm' : 'text-gray-600 hover:bg-blue-50'}`}
+                    >
+                      Plus
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={selectedPlanId === 'plus-pro'}
+                      onClick={() => setSelectedPlanId('plus-pro')}
+                      className={`rounded-lg px-3 py-3 text-sm font-semibold transition-colors ${selectedPlanId === 'plus-pro' ? 'bg-[var(--color-primary)] text-white shadow-sm' : 'text-gray-600 hover:bg-blue-50'}`}
+                    >
+                      Plus Pro
+                    </button>
                   </div>
 
-                  <div className="space-y-2.5 text-xs sm:text-sm mt-5">
-                    <div className="flex justify-between text-blue-50">
+                  <div className="mt-8">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--color-primary)] sm:text-[11px]">
+                      Your estimated 3-month net savings
+                    </p>
+                    <p className="mt-2 flex items-baseline gap-2 whitespace-nowrap font-[var(--font-heading)] font-extrabold tracking-tight text-[#1A56DB]">
+                      <span className="text-2xl sm:text-3xl">Rs.</span>
+                      <span className="text-5xl sm:text-6xl" style={{ animation: 'count-pulse 2s ease-in-out infinite' }}>
+                        <AnimatedCounter target={Math.max(0, selectedPlanId === 'plus' ? calc.plusNet : calc.proNet)} />
+                      </span>
+                    </p>
+                  </div>
+
+                  <div className="mt-7 space-y-3 border-t border-blue-100 pt-5 text-xs text-gray-600 sm:text-sm">
+                    <div className="flex items-center justify-between gap-3">
                       <span>5% Extra Product Discount</span>
-                      <span className="font-bold text-white">+ Rs. {calc.productDiscount.toLocaleString()}</span>
+                      <span className="whitespace-nowrap font-bold text-gray-900">+ Rs. {calc.productDiscount.toLocaleString()}</span>
                     </div>
-                    <div className="flex justify-between text-blue-50">
+                    <div className="flex items-center justify-between gap-3">
                       <span>Delivery Fee Savings</span>
-                      <span className="font-bold text-white">
+                      <span className="whitespace-nowrap font-bold text-gray-900">
                         + Rs. {(selectedPlanId === 'plus' ? calc.plusDeliverySaved : calc.proDeliverySaved).toLocaleString()}
                       </span>
                     </div>
-                    <div className="flex justify-between text-blue-50">
+                    <div className="flex items-center justify-between gap-3">
                       <span>Installation &amp; Rental Savings</span>
-                      <span className="font-bold text-white">
+                      <span className="whitespace-nowrap font-bold text-gray-900">
                         + Rs. {(selectedPlanId === 'plus' ? calc.plusInstallSaved : calc.proEquipmentSaved).toLocaleString()}
                       </span>
                     </div>
-                    <div className="flex justify-between text-blue-100 pt-3 border-t border-white/20">
+                    <div className="flex items-center justify-between gap-3 border-t border-blue-100 pt-3 text-gray-700">
                       <span>{activePlan.name} 3-month fee</span>
-                      <span className="font-semibold">- Rs. {activePlan.price}</span>
+                      <span className="whitespace-nowrap font-semibold">- Rs. {activePlan.price}</span>
                     </div>
                   </div>
 
                   <button
                     type="button"
                     onClick={() => setActivatedPlan(activePlan)}
-                    className="relative w-full py-3.5 bg-amber-400 hover:bg-amber-300 text-gray-950 font-extrabold text-sm rounded-2xl transition-colors cursor-pointer mt-6 overflow-hidden shadow-md"
+                    className="relative mt-auto w-full overflow-hidden rounded-xl bg-[var(--color-primary)] py-3.5 text-sm font-extrabold text-white shadow-md transition-colors hover:bg-[var(--color-primary-600)]"
                   >
                     <span className="relative z-10">Get {activePlan.name} for Rs. {activePlan.price}</span>
                     <span className="absolute inset-0 shimmer-btn" />
@@ -690,39 +608,26 @@ export default function SanjeevaniPlusPage() {
                 </div>
               </div>
             </div>
-          </div>
         </section>
 
         {/* ═══ FAQs ═══ */}
         <section
           ref={faqRef}
-          className={`mx-auto max-w-7xl border-t border-[#E5EAF5] px-4 py-12 sm:px-6 sm:py-14 lg:px-8 lg:py-16 ${faqVisible ? 'animate-fade' : 'opacity-0'}`}
+          className={`mx-auto max-w-7xl border-t border-[#E5EAF5] px-4 pt-12 pb-4 sm:px-6 sm:pt-14 sm:pb-5 lg:px-8 lg:pt-16 lg:pb-6 ${faqVisible ? 'animate-fade' : 'opacity-0'}`}
           aria-label="Frequently Asked Questions"
         >
           <div className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--color-primary)]">
-                05 / Membership FAQ
-              </p>
-              <h2 className="mt-4 font-[var(--font-heading)] text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+            <div className="flex flex-col justify-center">
+              <h2 className="font-[var(--font-heading)] text-4xl font-extrabold tracking-tight text-gray-900 sm:text-5xl">
                 Good to know.
               </h2>
               <p className="mt-3 max-w-sm text-sm leading-6 text-gray-600">
                 A few common questions before you join Sanjeevani Plus.
               </p>
-              <a
-                href="mailto:support@sanjeevani.com"
-                className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[var(--color-primary)] hover:underline"
-              >
-                support@sanjeevani.com
-                <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="M4 12 12 4M5 4h7v7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </a>
             </div>
             <div className="divide-y divide-[#E5EAF5]">
-              {FAQS.map((item, i) => (
-                <details key={item.q} className="group" open={i === 0}>
+              {FAQS.map((item) => (
+                <details key={item.q} className="group">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-5 py-5 font-[var(--font-heading)] text-sm font-bold leading-6 text-gray-900 [&::-webkit-details-marker]:hidden sm:text-base">
                     <span>{item.q}</span>
                     <span className="relative flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EDF3FF]">
@@ -736,16 +641,6 @@ export default function SanjeevaniPlusPage() {
                 </details>
               ))}
             </div>
-
-          <div className="mt-10 text-left lg:col-span-2">
-            <Link
-              to="/medicines"
-              className="inline-flex items-center gap-2 text-sm font-bold text-[var(--color-primary)] hover:text-[var(--color-primary-600)] transition-colors"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" /></svg>
-              Browse Medicines &amp; Healthcare Essentials
-            </Link>
-          </div>
           </div>
         </section>
       </div>
