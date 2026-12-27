@@ -227,7 +227,11 @@
   display: block;
   width: 80px;
   max-width: 100%;
-  height: auto;
+  height: 40px;
+  object-fit: contain;
+  background-color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 3px;
 }
 
 /* Medical Team Cutout — flush to the bottom edge */

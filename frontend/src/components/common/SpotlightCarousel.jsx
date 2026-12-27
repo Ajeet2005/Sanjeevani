@@ -12,8 +12,9 @@ import { AnimatePresence, motion } from 'motion/react';
 import ProductCard from './ProductCard.jsx';
 
 const EASE = [0.25, 1, 0.5, 1];
-const TRANSITION = { duration: 0.5, ease: EASE };
+const TRANSITION = { duration: 0.7, ease: EASE };
 const SLIDE_DISTANCE = 260;
+const AUTOPLAY_INTERVAL_MS = 5500;
 
 const cardVariants = {
   enter: (direction) => ({ x: direction * SLIDE_DISTANCE, opacity: 0 }),
@@ -69,10 +70,13 @@ export default function SpotlightCarousel({
 }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(1);
-  const [isAnimating, setIsAnimating] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [hasFocus, setHasFocus] = useState(false);
   const [touchStartX, setTouchStartX] = useState(null);
   const [viewport, setViewport] = useState(getViewport);
   const lockTimerRef = useRef(null);
+  const isAnimatingRef = useRef(false);
+  const advanceRef = useRef(null);
 
   useEffect(() => {
     const lgQuery = window.matchMedia('(min-width: 1024px)');
@@ -98,25 +102,35 @@ export default function SpotlightCarousel({
     product: canSlide ? list[(currentIndex + offset) % total] : list[offset],
   }));
 
-  const lockAnimation = () => {
-    setIsAnimating(true);
-    window.clearTimeout(lockTimerRef.current);
-    lockTimerRef.current = window.setTimeout(() => setIsAnimating(false), 500);
-  };
+  useEffect(() => {
+    advanceRef.current = (nextDirection) => {
+      if (!canSlide || isAnimatingRef.current) return;
+      isAnimatingRef.current = true;
+      setDirection(nextDirection);
+      setCurrentIndex((index) => (index + nextDirection + total) % total);
+      window.clearTimeout(lockTimerRef.current);
+      lockTimerRef.current = window.setTimeout(() => {
+        isAnimatingRef.current = false;
+      }, TRANSITION.duration * 1000);
+    };
+  }, [canSlide, total]);
 
-  const goNext = () => {
-    if (!canSlide || isAnimating) return;
-    setDirection(1);
-    setCurrentIndex((index) => (index + 1) % total);
-    lockAnimation();
-  };
+  const goNext = () => advanceRef.current?.(1);
+  const goPrev = () => advanceRef.current?.(-1);
 
-  const goPrev = () => {
-    if (!canSlide || isAnimating) return;
-    setDirection(-1);
-    setCurrentIndex((index) => (index - 1 + total) % total);
-    lockAnimation();
-  };
+  useEffect(() => {
+    if (
+      !canSlide ||
+      isHovered ||
+      hasFocus ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return undefined;
+    }
+
+    const timer = window.setInterval(() => advanceRef.current?.(1), AUTOPLAY_INTERVAL_MS);
+    return () => window.clearInterval(timer);
+  }, [canSlide, hasFocus, isHovered]);
 
   const handleTouchStart = (event) => {
     setTouchStartX(event.touches[0].clientX);
@@ -136,7 +150,7 @@ export default function SpotlightCarousel({
 
   return (
     <section
-      className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8"
+      className="mx-auto max-w-7xl px-4 py-0 sm:px-6 lg:px-8"
       aria-label={title}
     >
       <div className="relative overflow-hidden rounded-3xl border border-[#FFE8A3] bg-gradient-to-b from-[#FFF9E6] to-[#FFF5D0] px-4 pb-12 pt-16 sm:px-6 lg:px-8">
@@ -179,6 +193,12 @@ export default function SpotlightCarousel({
             className="relative"
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+            onFocusCapture={() => setHasFocus(true)}
+            onBlurCapture={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setHasFocus(false);
+            }}
           >
             {canSlide && (
               <ArrowButton

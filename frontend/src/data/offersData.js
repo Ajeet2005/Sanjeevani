@@ -96,7 +96,7 @@ export const FEATURED_OFFERS = [
       'Valid exclusively on items fulfilled by Everest Community Pharmacy.',
       'Minimum purchase of Rs. 1,000 from Everest Community Pharmacy.',
     ],
-    ctaLabel: 'View Eligible Items',
+    ctaLabel: 'Shop Pharmacy',
     ctaTo: '/medicines',
     image: 'https://images.unsplash.com/photo-1550572017-edd951aa8f72?w=700&auto=format&fit=crop&q=80',
     promoCode: 'EVEREST12',
@@ -279,7 +279,7 @@ export const PREMIUM_OFFERS = [
   {
     id: 'prem-1',
     title: '25% OFF Monthly Wellness & Refills',
-    description: 'Sanjeevani Plus subscribers save 25% (up to Rs. 1,000) on eligible pharmacy orders.',
+    description: 'Sanjeevani Plus subscribers save 25% (up to Rs. 1,000) on pharmacy orders.',
     benefit: '25% OFF',
     code: 'PLUS25',
     validUntil: '2027-05-01',

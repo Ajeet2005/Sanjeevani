@@ -51,12 +51,12 @@ const PLANS = [
 
 const FAQS = [
   {
-    q: 'Does Sanjeevani Plus affect medicine availability or prescription review times?',
-    a: 'No. Because healthcare should be fair and transparent for every patient, all prescriptions and medical orders follow the exact same licensed pharmacist verification standards regardless of membership.',
-  },
-  {
     q: 'What is the difference between Sanjeevani Plus and Plus Pro?',
     a: 'Both plans give you 5% off all products, zero convenience fees, and free installation on purchased equipment. Plus Pro removes the Rs. 499 minimum for free delivery, adds free installation & pickup plus 10% off on rented equipment, covers up to 4 family members, and includes monthly pharmacist consultations.',
+  },
+  {
+    q: 'Does Sanjeevani Plus affect medicine availability or prescription review times?',
+    a: 'No. Because healthcare should be fair and transparent for every patient, all prescriptions and medical orders follow the exact same licensed pharmacist verification standards regardless of membership.',
   },
   {
     q: 'How can I pay for my 3-month membership?',
@@ -694,34 +694,50 @@ export default function SanjeevaniPlusPage() {
         </section>
 
         {/* ═══ FAQs ═══ */}
-        <section ref={faqRef} className={`max-w-4xl mx-auto ${faqVisible ? 'animate-fade' : 'opacity-0'}`} aria-label="Frequently Asked Questions">
-          <div className="text-center mb-8">
-            <span className="text-[11px] font-bold uppercase tracking-widest text-[var(--color-primary)]">Support</span>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-gray-900 font-[var(--font-heading)] mt-1">
-              Frequently Asked Questions
-            </h2>
-          </div>
-          <div className="space-y-3">
-            {FAQS.map((item, i) => (
-              <details
-                key={item.q}
-                className={`group bg-white rounded-2xl border border-gray-200/80 p-5 shadow-xs transition-all hover:shadow-md ${faqVisible ? 'animate-slide-up' : 'opacity-0'}`}
-                style={{ animationDelay: `${i * 0.1}s` }}
+        <section
+          ref={faqRef}
+          className={`mx-auto max-w-7xl border-t border-[#E5EAF5] px-4 py-12 sm:px-6 sm:py-14 lg:px-8 lg:py-16 ${faqVisible ? 'animate-fade' : 'opacity-0'}`}
+          aria-label="Frequently Asked Questions"
+        >
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--color-primary)]">
+                05 / Membership FAQ
+              </p>
+              <h2 className="mt-4 font-[var(--font-heading)] text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+                Good to know.
+              </h2>
+              <p className="mt-3 max-w-sm text-sm leading-6 text-gray-600">
+                A few common questions before you join Sanjeevani Plus.
+              </p>
+              <a
+                href="mailto:support@sanjeevani.com"
+                className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[var(--color-primary)] hover:underline"
               >
-                <summary className="font-bold text-sm text-gray-900 cursor-pointer flex items-center justify-between list-none">
-                  <span>{item.q}</span>
-                  <span className="w-7 h-7 rounded-full bg-blue-50 text-[var(--color-primary)] flex items-center justify-center text-lg font-bold ml-4 group-open:rotate-45 transition-transform flex-shrink-0">
-                    +
-                  </span>
-                </summary>
-                <p className="text-xs sm:text-sm text-gray-600 mt-3 leading-relaxed">
-                  {item.a}
-                </p>
-              </details>
-            ))}
-          </div>
+                support@sanjeevani.com
+                <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4 12 12 4M5 4h7v7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </a>
+            </div>
+            <div className="divide-y divide-[#E5EAF5]">
+              {FAQS.map((item, i) => (
+                <details key={item.q} className="group" open={i === 0}>
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-5 py-5 font-[var(--font-heading)] text-sm font-bold leading-6 text-gray-900 [&::-webkit-details-marker]:hidden sm:text-base">
+                    <span>{item.q}</span>
+                    <span className="relative flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EDF3FF]">
+                      <span className="h-px w-2.5 bg-[var(--color-primary)]" />
+                      <span className="absolute h-2.5 w-px bg-[var(--color-primary)] transition-opacity group-open:opacity-0" />
+                    </span>
+                  </summary>
+                  <p className="max-w-2xl pb-5 text-sm leading-6 text-gray-600">
+                    {item.a}
+                  </p>
+                </details>
+              ))}
+            </div>
 
-          <div className="text-center mt-10">
+          <div className="mt-10 text-left lg:col-span-2">
             <Link
               to="/medicines"
               className="inline-flex items-center gap-2 text-sm font-bold text-[var(--color-primary)] hover:text-[var(--color-primary-600)] transition-colors"
@@ -729,6 +745,7 @@ export default function SanjeevaniPlusPage() {
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" /></svg>
               Browse Medicines &amp; Healthcare Essentials
             </Link>
+          </div>
           </div>
         </section>
       </div>

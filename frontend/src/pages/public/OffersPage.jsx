@@ -1,10 +1,10 @@
 /*
  * OffersPage.jsx — Sanjeevani Offers & Promotions (/offers)
  * Features:
- * - Realistic blue Sanjeevani promotional hero banner featuring medical equipment rentals
+ * - Wide healthcare promotion hero with the supplied banner artwork
  * - Search & category filtering (All Offers, Product Discounts, Promo Codes, Free Delivery, Premium Offers)
- * - Featured promotional campaigns with terms, validity, and eligible product modal
- * - 6 Ticket-style Promo Code cards in official Sanjeevani #1A56DB blue with barcode stub & copy action
+ * - Featured promotional campaigns with terms and validity
+ * - Ticket-style Promo Code cards with barcode stubs
  * - Sanjeevani Plus Exclusive Offers section with membership gating
  * - Expired / Unavailable offers state & empty filter state
  */
@@ -17,13 +17,10 @@ import {
   PROMO_CODES,
 } from '../../data/offersData.js';
 import { useAccount } from '../../context/accountStore.js';
-import { useCart } from '../../context/CartContext.jsx';
 import { useCurrency } from '../../context/currencyStore.js';
-import rentalHeroImage from '../../assets/images/banners/banner_medical_equipment_rent.jpg';
 import PromoCodeBarcode from '../../components/common/PromoCodeBarcode.jsx';
 import {
   formatValidDate,
-  getEligibleProductsForOffer,
   isOfferExpired,
   isPremiumSubscriber,
   isPromoUsageExhausted,
@@ -34,18 +31,14 @@ const FALLBACK_IMG =
 
 export default function OffersPage() {
   const { subscription } = useAccount();
-  const { addToCart } = useCart();
   const { formatPrice } = useCurrency();
 
   const isPlusMember = isPremiumSubscriber(subscription);
 
   const [activeTab, setActiveTab] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [copiedCode, setCopiedCode] = useState('');
   const [expandedTermsId, setExpandedTermsId] = useState(null);
-  const [showExpired, setShowExpired] = useState(false);
-  const [eligibleModalOffer, setEligibleModalOffer] = useState(null);
-  const [addedProductId, setAddedProductId] = useState('');
+  const [showExpired, setShowExpired] = useState(true);
 
   const activePromoCodes = useMemo(
     () => PROMO_CODES.filter((p) => !isOfferExpired(p.validUntil) && !isPromoUsageExhausted(p)),
@@ -102,31 +95,6 @@ export default function OffersPage() {
   const totalVisible =
     filteredFeatured.length + filteredPromoCodes.length + filteredPremium.length;
 
-  const eligibleProducts = useMemo(() => {
-    if (!eligibleModalOffer) return [];
-    return getEligibleProductsForOffer(eligibleModalOffer).slice(0, 8);
-  }, [eligibleModalOffer]);
-
-  const handleCopyCode = async (code) => {
-    if (!code) return;
-    try {
-      await navigator.clipboard.writeText(code);
-    } catch {
-      // Clipboard fallback ignored cleanly
-    }
-    setCopiedCode(code);
-    window.setTimeout(() => {
-      setCopiedCode((prev) => (prev === code ? '' : prev));
-    }, 2400);
-  };
-
-  const handleAddEligible = (product) => {
-    const ok = addToCart(product, 1);
-    if (!ok) return;
-    setAddedProductId(product.id);
-    window.setTimeout(() => setAddedProductId(''), 1600);
-  };
-
   return (
     <div className="min-h-screen bg-[#F5F7FB] pb-16">
       <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8">
@@ -167,52 +135,28 @@ export default function OffersPage() {
           </label>
         </header>
 
-        {/* ─── Realistic Blue Hero Banner (Equipment Rental + Healthcare Savings) ─── */}
+        {/* ─── Featured Healthcare & Equipment Rental Promotion ─── */}
         <section
           aria-label="Featured Healthcare & Equipment Rental Promotion"
-          className="relative mt-6 overflow-hidden rounded-3xl bg-gradient-to-r from-[#0F3F9E] via-[#1A56DB] to-[#1D4ED8] text-white shadow-md"
+          className="relative mt-6 h-[270px] w-full overflow-hidden rounded-3xl bg-[#1357CC] text-white shadow-md"
         >
-          {/* Subtle medical pill & cross watermark accents matching Image 1 */}
-          <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-56 w-56 rounded-full bg-white/10" />
-          <div aria-hidden="true" className="pointer-events-none absolute right-28 -bottom-16 h-44 w-44 rounded-full bg-white/5" />
-
-          <div className="relative grid items-center gap-6 p-6 sm:p-8 lg:grid-cols-[1.35fr_0.95fr] lg:p-10">
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-blue-50 backdrop-blur-xs">
-                Home Care & Equipment Rentals
-              </span>
-              <h2 className="mt-3 font-[var(--font-heading)] text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl lg:text-4xl">
-                Save Big on Healthcare &amp; Medical Equipment Rentals
-              </h2>
-              <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-blue-100 sm:text-base">
-                Get up to <strong className="text-white">20% OFF</strong> home-care equipment rentals and <strong className="text-white">15% OFF</strong> daily medicines. Verified pharmacies across Nepal with transparent pricing.
-              </p>
-
-              <div className="mt-5 flex flex-wrap items-center gap-3">
-                <Link
-                  to="/equipment"
-                  className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-bold text-[#1A56DB] shadow-xs transition hover:bg-blue-50"
-                >
-                  Browse Equipment Rentals
-                  <span aria-hidden="true">→</span>
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => handleCopyCode('RENTAL20')}
-                  className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/35 bg-white/10 px-4 text-sm font-bold text-white backdrop-blur-xs transition hover:bg-white/20 cursor-pointer"
-                >
-                  <span>{copiedCode === 'RENTAL20' ? 'Copied RENTAL20 ✓' : 'Use Code: RENTAL20'}</span>
-                </button>
-              </div>
-            </div>
-
-            <div className="relative overflow-hidden rounded-2xl border border-white/25 bg-white shadow-lg">
-              <img
-                src={rentalHeroImage}
-                alt="Medical equipment, including a wheelchair, hospital bed, and oxygen concentrator, available to rent"
-                className="block h-auto w-full object-contain"
-              />
-            </div>
+          <img
+            src="/images/offers-promotion-banner.png"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-r from-[#064DB5]/45 via-[#064DB5]/20 to-transparent"
+          />
+          <div className="relative z-10 flex h-full max-w-[62%] flex-col justify-center p-6 sm:p-8 lg:p-10">
+            <h2 className="font-[var(--font-heading)] text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl lg:text-4xl">
+              Save Big on Healthcare &amp; Medical Equipment Rentals
+            </h2>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-blue-50 sm:text-base">
+              Get up to <strong className="text-white">20% OFF</strong> home-care equipment rentals and <strong className="text-white">15% OFF</strong> daily medicines
+            </p>
           </div>
         </section>
 
@@ -319,10 +263,6 @@ export default function OffersPage() {
                           {offer.subtitle}
                         </p>
 
-                        <p className="mt-2 text-[11px] font-semibold text-slate-500">
-                          Eligible: {offer.eligibleCategories.join(', ')}
-                        </p>
-
                         {termsOpen && (
                           <ul className="mt-2.5 space-y-1 rounded-xl bg-slate-50 p-3 text-[11px] text-slate-600">
                             {offer.terms.map((term) => (
@@ -337,13 +277,6 @@ export default function OffersPage() {
 
                       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
                         <div className="flex items-center gap-3">
-                          <button
-                            type="button"
-                            onClick={() => setEligibleModalOffer(offer)}
-                            className="text-xs font-bold text-[#1A56DB] hover:underline cursor-pointer"
-                          >
-                            View Eligible Products
-                          </button>
                           <button
                             type="button"
                             onClick={() => setExpandedTermsId(termsOpen ? null : offer.id)}
@@ -378,7 +311,7 @@ export default function OffersPage() {
                   Available Promo Codes
                 </h2>
                 <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
-                  Copy a voucher code and apply it at checkout. Unlike automatic product discounts, promo codes require manual entry.
+                  Enter a voucher code at checkout. Promo codes require manual entry and do not stack with automatic product discounts.
                 </p>
               </div>
               <span className="rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-bold text-[#1A56DB]">
@@ -388,7 +321,6 @@ export default function OffersPage() {
 
             <div className="grid gap-5 lg:grid-cols-2">
               {filteredPromoCodes.map((promo) => {
-                const isCopied = copiedCode === promo.code;
                 const lockedForNonPlus = promo.premiumOnly && !isPlusMember;
 
                 return (
@@ -437,43 +369,21 @@ export default function OffersPage() {
                         </p>
                       </div>
 
-                      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2">
+                      <div className="mt-3.5 flex flex-wrap items-center gap-2">
                         <div className="flex items-center gap-2">
                           <span className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700">
                             Code: <span className="font-mono text-slate-900">{promo.code}</span>
                           </span>
-
-                          {lockedForNonPlus ? (
-                            <Link
-                              to="/plus"
-                              className="inline-flex h-8 items-center rounded-lg bg-amber-100 px-3 text-xs font-extrabold text-amber-900 transition hover:bg-amber-200"
-                            >
-                              Unlock Plus
-                            </Link>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => handleCopyCode(promo.code)}
-                              className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-extrabold text-white transition cursor-pointer ${
-                                isCopied ? 'bg-emerald-600' : 'bg-[#1A56DB] hover:bg-blue-700'
-                              }`}
-                            >
-                              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                                <rect x="9" y="9" width="11" height="11" rx="2" />
-                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                              </svg>
-                              {isCopied ? 'COPIED' : 'COPY'}
-                            </button>
-                          )}
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={() => setEligibleModalOffer(promo)}
-                          className="text-xs font-bold text-[#1A56DB] hover:underline cursor-pointer"
-                        >
-                          Eligible Products
-                        </button>
+                        {lockedForNonPlus && (
+                          <Link
+                            to="/plus"
+                            className="inline-flex h-8 items-center rounded-lg bg-amber-100 px-3 text-xs font-extrabold text-amber-900 transition hover:bg-amber-200"
+                          >
+                            Unlock Plus
+                          </Link>
+                        )}
                       </div>
                     </div>
 
@@ -492,37 +402,57 @@ export default function OffersPage() {
                 <button
                   type="button"
                   onClick={() => setShowExpired((prev) => !prev)}
-                  className="text-xs font-bold text-slate-500 hover:text-slate-800 cursor-pointer"
+                  aria-expanded={showExpired}
+                  className="rounded-full border border-red-200 bg-white px-4 py-2 text-xs font-bold text-red-700 shadow-xs transition hover:border-red-300 hover:bg-red-50"
                 >
-                  {showExpired ? 'Hide expired offers ↑' : `View expired / unavailable offers (${expiredPromoCodes.length}) ↓`}
+                  {showExpired ? 'Hide expired offers ↑' : 'View expired offers ↓'}
                 </button>
 
                 {showExpired && (
-                  <div className="mt-3 grid gap-4 md:grid-cols-2">
+                  <div id="expired-promo-codes" className="mt-3 grid gap-5 lg:grid-cols-2">
                     {expiredPromoCodes.map((promo) => (
                       <article
                         key={promo.id}
-                        className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-100/80 p-4 opacity-75"
+                        aria-label={`${promo.title}, expired offer`}
+                        className="relative flex min-h-[152px] w-full overflow-hidden rounded-2xl border border-red-200/80 bg-white shadow-sm"
                       >
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="rounded-md bg-slate-300 px-2 py-0.5 font-mono text-xs font-bold text-slate-700 line-through">
-                              {promo.code}
-                            </span>
-                            <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700">
-                              Expired · {formatValidDate(promo.validUntil)}
+                        <div className="relative flex w-28 shrink-0 flex-col items-center justify-center bg-[#D92D2D] px-3 py-4 text-center text-white sm:w-32">
+                          <span
+                            aria-hidden="true"
+                            className="absolute -left-2.5 top-1/2 h-5 w-5 -translate-y-1/2 rounded-full bg-[#F5F7FB]"
+                          />
+                          <span className="font-[var(--font-heading)] text-2xl font-black leading-tight sm:text-[26px]">{promo.stubValue}</span>
+                          <span className="mt-0.5 text-lg font-black leading-none">OFF</span>
+                          <span className="mt-0.5 text-[11px] font-extrabold uppercase tracking-widest text-red-100">
+                            {promo.code.replace(/\d+$/, '')}
+                          </span>
+                        </div>
+
+                        <div className="relative flex items-center" aria-hidden="true">
+                          <span className="absolute -left-2.5 -top-2.5 h-5 w-5 rounded-full border border-red-200/80 bg-[#F5F7FB]" />
+                          <div className="h-full border-l-2 border-dashed border-red-200" />
+                          <span className="absolute -bottom-2.5 -left-2.5 h-5 w-5 rounded-full border border-red-200/80 bg-[#F5F7FB]" />
+                        </div>
+
+                        <div className="min-w-0 flex-1 p-4 sm:p-5">
+                          <h3 className="font-[var(--font-heading)] text-sm font-extrabold text-slate-800 sm:text-base">
+                            {promo.title}
+                          </h3>
+                          <p className="mt-1 text-xs text-slate-500">{promo.subtitle}</p>
+                          <div className="mt-3.5 flex flex-wrap items-center gap-2">
+                            <span className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700">
+                              Code: <span className="font-mono text-slate-900">{promo.code}</span>
                             </span>
                           </div>
-                          <p className="mt-1.5 text-sm font-bold text-slate-700">{promo.title}</p>
-                          <p className="text-xs text-slate-500">{promo.subtitle}</p>
                         </div>
-                        <button
-                          type="button"
-                          disabled
-                          className="shrink-0 rounded-lg border border-slate-300 bg-slate-200 px-3 py-1.5 text-xs font-bold text-slate-500 cursor-not-allowed"
-                        >
-                          Unavailable
-                        </button>
+
+                        <span className="pointer-events-none absolute right-8 top-1/2 z-10 -translate-y-1/2 -rotate-12 border-[3px] border-red-600/90 px-2 py-1 text-[10px] font-black uppercase tracking-wider text-red-600/90">
+                          Expired
+                        </span>
+
+                        <div className="flex shrink-0 items-center border-l border-dashed border-slate-300 bg-slate-50/70">
+                          <PromoCodeBarcode code={promo.code} />
+                        </div>
                       </article>
                     ))}
                   </div>
@@ -602,13 +532,9 @@ export default function OffersPage() {
                   <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/15 pt-3.5">
                     {item.code ? (
                       isPlusMember ? (
-                        <button
-                          type="button"
-                          onClick={() => handleCopyCode(item.code)}
-                          className="inline-flex h-9 items-center rounded-xl bg-white px-4 text-xs font-extrabold text-[#1A56DB] transition hover:bg-blue-50 cursor-pointer"
-                        >
-                          {copiedCode === item.code ? `Copied ${item.code} ✓` : `Copy Code: ${item.code}`}
-                        </button>
+                        <span className="inline-flex h-9 items-center rounded-xl bg-white px-4 text-xs font-extrabold text-[#1A56DB]">
+                          Code: {item.code}
+                        </span>
                       ) : (
                         <span className="text-xs font-semibold text-amber-200">
                           Requires Sanjeevani Plus
@@ -630,114 +556,6 @@ export default function OffersPage() {
           </section>
         )}
       </div>
-
-      {/* ─── Eligible Products Modal ─── */}
-      {eligibleModalOffer && (
-        <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-[2px]"
-          role="presentation"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) setEligibleModalOffer(null);
-          }}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="eligible-modal-title"
-            className="flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl"
-          >
-            <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-4">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#1A56DB]">
-                  {eligibleModalOffer.code || eligibleModalOffer.promoCode || 'Promotional Campaign'}
-                </p>
-                <h2 id="eligible-modal-title" className="font-[var(--font-heading)] text-lg font-extrabold text-slate-900">
-                  Eligible Products — {eligibleModalOffer.title}
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setEligibleModalOffer(null)}
-                aria-label="Close modal"
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="flex-1 overflow-y-auto p-6">
-              {eligibleProducts.length === 0 ? (
-                <p className="py-10 text-center text-sm text-slate-500">
-                  No matching products found for this offer right now.
-                </p>
-              ) : (
-                <div className="grid gap-4 sm:grid-cols-2">
-                  {eligibleProducts.map((product) => {
-                    const targetPath = product.isEquipment
-                      ? `/equipment/${product.id}`
-                      : `/product/${product.id}`;
-                    return (
-                      <div
-                        key={product.id}
-                        className="flex items-center gap-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 p-3.5"
-                      >
-                        <img
-                          src={product.image}
-                          alt={product.name}
-                          className="h-16 w-16 shrink-0 rounded-xl border border-slate-100 bg-white object-contain p-1.5"
-                          onError={(e) => {
-                            e.currentTarget.onerror = null;
-                            e.currentTarget.src = FALLBACK_IMG;
-                          }}
-                        />
-                        <div className="min-w-0 flex-1">
-                          <Link
-                            to={targetPath}
-                            onClick={() => setEligibleModalOffer(null)}
-                            className="block truncate text-sm font-bold text-slate-900 hover:text-[#1A56DB]"
-                          >
-                            {product.name}
-                          </Link>
-                          <p className="text-xs text-slate-500">
-                            {product.categoryLabel || product.category}
-                          </p>
-                          <div className="mt-1 flex items-baseline gap-2">
-                            <span className="text-sm font-extrabold text-slate-900">
-                              {formatPrice(product.price)}
-                            </span>
-                            {product.mrp > product.price && (
-                              <span className="text-xs text-slate-400 line-through">
-                                {formatPrice(product.mrp)}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                        {!product.isEquipment ? (
-                          <button
-                            type="button"
-                            onClick={() => handleAddEligible(product)}
-                            className="shrink-0 rounded-xl bg-[#1A56DB] px-3 py-2 text-xs font-bold text-white transition hover:bg-blue-700 cursor-pointer"
-                          >
-                            {addedProductId === product.id ? 'Added ✓' : 'Add'}
-                          </button>
-                        ) : (
-                          <Link
-                            to={targetPath}
-                            onClick={() => setEligibleModalOffer(null)}
-                            className="shrink-0 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-bold text-[#1A56DB] hover:bg-blue-100"
-                          >
-                            Rent
-                          </Link>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -12,6 +12,7 @@ export const FEATURED_BRANDS = [
     tag: 'GMP & WHO Certified',
     color: 'from-blue-600 to-indigo-700',
     abbr: 'DJPL',
+    logoUrl: 'https://back.deuralijanta.com.np/uploads/company/1787226310.png',
   },
   {
     id: 'b2',
@@ -21,6 +22,7 @@ export const FEATURED_BRANDS = [
     tag: 'Leading Manufacturer',
     color: 'from-teal-600 to-emerald-700',
     abbr: 'LOMUS',
+    logoUrl: 'https://www.thelomus.com/themes/thelomus/images/logo.png',
   },
   {
     id: 'b3',
@@ -30,6 +32,7 @@ export const FEATURED_BRANDS = [
     tag: 'Pioneer Nepali Pharma',
     color: 'from-indigo-600 to-purple-700',
     abbr: 'NPL',
+    logoUrl: 'https://npl.com.np/wp-content/uploads/2026/02/Logo.png',
   },
   {
     id: 'b4',
@@ -39,6 +42,7 @@ export const FEATURED_BRANDS = [
     tag: 'Formulation Specialists',
     color: 'from-cyan-600 to-blue-700',
     abbr: 'OMNICA',
+    logoUrl: 'https://omnicalab.com/wp-content/themes/omnica/img/omnica-web-logo.png',
   },
   {
     id: 'b5',
@@ -48,6 +52,7 @@ export const FEATURED_BRANDS = [
     tag: 'WHO-GMP Compliant',
     color: 'from-amber-600 to-orange-700',
     abbr: 'NHPL',
+    logoUrl: 'https://nationalhealthcare.com.np/wp-content/uploads/2022/12/logo-600x228-1.png',
   },
   {
     id: 'b6',
@@ -57,6 +62,7 @@ export const FEATURED_BRANDS = [
     tag: 'DDA Approved',
     color: 'from-rose-600 to-red-700',
     abbr: 'ARYA',
+    logoUrl: 'https://aryapharma.com.np/favicon.svg',
   },
   {
     id: 'b7',
@@ -66,6 +72,7 @@ export const FEATURED_BRANDS = [
     tag: 'Quality Standard',
     color: 'from-violet-600 to-purple-800',
     abbr: 'QUEST',
+    logoUrl: 'https://www.quest.com.np/wp-content/uploads/2017/08/quest-logo-2.png',
   },
   {
     id: 'b8',
@@ -75,6 +82,7 @@ export const FEATURED_BRANDS = [
     tag: 'Ayurvedic & OTC',
     color: 'from-emerald-600 to-teal-800',
     abbr: 'HIMALAYA',
+    logoUrl: 'https://himalayawellness.com/wp-content/uploads/2024/07/HW-logo.svg',
   },
 ];
 

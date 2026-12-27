@@ -12,8 +12,9 @@ import { useCart } from '../../context/CartContext.jsx';
 import { useCurrency } from '../../context/currencyStore.js';
 
 const EASE = [0.25, 1, 0.5, 1];
-const TRANSITION = { duration: 0.5, ease: EASE };
+const TRANSITION = { duration: 0.7, ease: EASE };
 const SLIDE_DISTANCE = 220;
+const AUTOPLAY_INTERVAL_MS = 2500;
 
 const dealVariants = {
   enter: (direction) => ({ x: direction * SLIDE_DISTANCE, opacity: 0 }),
@@ -48,10 +49,13 @@ export default function DealsOfTheDay() {
   const { t } = useTranslation();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(1);
-  const [isAnimating, setIsAnimating] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [hasFocus, setHasFocus] = useState(false);
   const [touchStartX, setTouchStartX] = useState(null);
   const [viewport, setViewport] = useState(getViewport);
   const lockTimerRef = useRef(null);
+  const isAnimatingRef = useRef(false);
+  const advanceRef = useRef(null);
 
   // Countdown timer state initialized to 21 hours 36 mins
   const [timeLeft, setTimeLeft] = useState({
@@ -103,25 +107,35 @@ export default function DealsOfTheDay() {
     deal: canSlide ? deals[(currentIndex + offset) % total] : deals[offset],
   }));
 
-  const lockAnimation = () => {
-    setIsAnimating(true);
-    window.clearTimeout(lockTimerRef.current);
-    lockTimerRef.current = window.setTimeout(() => setIsAnimating(false), 500);
-  };
+  useEffect(() => {
+    advanceRef.current = (nextDirection) => {
+      if (!canSlide || isAnimatingRef.current) return;
+      isAnimatingRef.current = true;
+      setDirection(nextDirection);
+      setCurrentIndex((index) => (index + nextDirection + total) % total);
+      window.clearTimeout(lockTimerRef.current);
+      lockTimerRef.current = window.setTimeout(() => {
+        isAnimatingRef.current = false;
+      }, TRANSITION.duration * 1000);
+    };
+  }, [canSlide, total]);
 
-  const goNext = () => {
-    if (!canSlide || isAnimating) return;
-    setDirection(1);
-    setCurrentIndex((index) => (index + 1) % total);
-    lockAnimation();
-  };
+  const goNext = () => advanceRef.current?.(1);
+  const goPrev = () => advanceRef.current?.(-1);
 
-  const goPrev = () => {
-    if (!canSlide || isAnimating) return;
-    setDirection(-1);
-    setCurrentIndex((index) => (index - 1 + total) % total);
-    lockAnimation();
-  };
+  useEffect(() => {
+    if (
+      !canSlide ||
+      isHovered ||
+      hasFocus ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return undefined;
+    }
+
+    const timer = window.setInterval(() => advanceRef.current?.(1), AUTOPLAY_INTERVAL_MS);
+    return () => window.clearInterval(timer);
+  }, [canSlide, hasFocus, isHovered]);
 
   const handleTouchStart = (event) => setTouchStartX(event.touches[0].clientX);
   const handleTouchEnd = (event) => {
@@ -176,6 +190,12 @@ export default function DealsOfTheDay() {
           className="flex items-center gap-3 sm:gap-4"
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          onFocusCapture={() => setHasFocus(true)}
+          onBlurCapture={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setHasFocus(false);
+          }}
         >
           {canSlide && (
             <button
@@ -298,7 +318,7 @@ export default function DealsOfTheDay() {
               </svg>
             </button>
           )}
-        </div>
+      </div>
       </div>
       </div>
     </section>

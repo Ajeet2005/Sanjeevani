@@ -61,7 +61,7 @@ A **multivendor marketplace** where verified pharmacies and medical-equipment su
 3. **HeroBanners**: 4 realistic photographic banners sized ~570×240 (3 visible + 1 scroll peek) with smooth mouse drag and 6s auto-play.
 4. **QuickActions**: Order Medicines, Rent Equipment, Upload Rx, Nearby Pharmacies.
 5. **KhaltiPromoBanner**: Official Khalti partner banner with coupon copy functionality.
-6. **ShopByHealthConcern**: 7 large photographic condition cards with smooth horizontal scroll.
+6. **ShopByHealthConcern**: Four photographic health-concern cards in a two-column grid.
 7. **CouponStripBanner (A)**: Long intermediate voucher banner (`CARE15`).
 8. **Trending Medicines Near You**: Clean PNG-style products on white background.
 9. **CouponStripBanner (B)**: Long intermediate delivery perk banner (`FREEDEL`).
@@ -76,5 +76,4 @@ A **multivendor marketplace** where verified pharmacies and medical-equipment su
 18. **PrescriptionCtaBand**: Real doctor photo background with pharmacist verification guarantee.
 19. **HealthArticles**: Health awareness guides (strictly no medical advice).
 20. **CustomerReviews**: Infinite auto-gliding review cards with pause-on-hover.
-21. **TrustSection**: "Say Goodbye to All Your Healthcare Worries With Sanjeevani!"
-22. **Footer**: 4-column directory, static QR code, Khalti badge, legal healthcare disclaimer.
+21. **Footer**: 4-column directory, static QR code, Khalti badge, legal healthcare disclaimer.

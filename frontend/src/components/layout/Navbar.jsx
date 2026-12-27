@@ -150,7 +150,7 @@ export default function Navbar() {
   };
 
   return (
-    <header className="bg-white shadow-xs sticky top-0 z-40 border-b border-gray-100">
+    <header className="bg-white shadow-xs sticky top-0 z-[42] border-b border-gray-100">
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="Main navigation">
         <div className="flex items-center justify-between h-[72px] sm:h-20 gap-4">
 

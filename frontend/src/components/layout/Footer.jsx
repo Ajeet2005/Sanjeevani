@@ -164,13 +164,13 @@ function Footer() {
         {/* Column 6: Secure Payment + Medical Team Image */}
         <div className="sjv-col-right sjv-col-doctor">
           <div className="sjv-payment-box">
-            <h3 className="sjv-heading-light">Secure Payment via Khalti</h3>
+            <h3 className="sjv-heading-light">Secure payment via Khalti</h3>
             <img
-              src="/images/khalti-logo.png"
-              alt="Khalti"
+              src="/images/khalti-ime-logo.png"
+              alt="Khalti by IME"
               className="sjv-khalti-logo"
-              width="2028"
-              height="806"
+              width="80"
+              height="40"
               loading="lazy"
             />
           </div>

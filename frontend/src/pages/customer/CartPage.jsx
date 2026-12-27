@@ -92,8 +92,15 @@ function CartPage() {
                 <span>Select All <span className="font-medium text-slate-500">({cartCount} items)</span></span>
               </label>
               <div className="flex items-center gap-4">
-                {selectedItems.length > 0 && <button type="button" onClick={removeSelected} className="text-xs font-semibold text-slate-500 hover:text-red-600">Remove selected</button>}
-                <Link to="/medicines" className="text-xs font-bold text-[#1A56DB] hover:underline sm:text-sm">Continue Shopping <span aria-hidden="true">→</span></Link>
+                {selectedItems.length > 0 && (
+                  <button type="button" onClick={removeSelected} className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-red-600">
+                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3" />
+                    </svg>
+                    Remove selected
+                  </button>
+                )}
+                <Link to="/medicines" className="text-xs font-bold text-[#1A56DB] hover:underline sm:text-sm">Continue Shopping</Link>
               </div>
             </div>
 
@@ -150,7 +157,7 @@ function CartPage() {
             </div>
             <div className="mt-5 flex items-end justify-between border-t border-slate-100 pt-4"><span className="text-base font-extrabold text-slate-900">Total</span><span className="font-[var(--font-heading)] text-2xl font-extrabold text-slate-900">{formatPrice(total)}</span></div>
             <p className="mt-1 text-right text-[11px] text-slate-400">NPR · taxes as applicable</p>
-            <button type="button" disabled={!selectedItems.length} onClick={() => navigate('/checkout', { state: { cartItemIds: selectedItems.map((item) => item.id) } })} className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#0756A5] px-4 text-sm font-bold text-white shadow-sm transition hover:bg-[#064888] disabled:cursor-not-allowed disabled:bg-slate-300"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8H4v-8a2 2 0 0 1 2-2h1Zm2 0h6V7a3 3 0 0 0-6 0v3Z"/></svg>Proceed to Checkout <span aria-hidden="true">→</span></button>
+            <button type="button" disabled={!selectedItems.length} onClick={() => navigate('/checkout', { state: { cartItemIds: selectedItems.map((item) => item.id) } })} className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#1A56DB] px-4 text-sm font-bold text-white shadow-sm transition hover:bg-[#1548BE] disabled:cursor-not-allowed disabled:bg-slate-300"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8H4v-8a2 2 0 0 1 2-2h1Zm2 0h6V7a3 3 0 0 0-6 0v3Z"/></svg>Proceed to Checkout <span aria-hidden="true">→</span></button>
           </aside>}
         </div>
 
@@ -161,9 +168,19 @@ function CartPage() {
             <div className="mb-4 flex items-end justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#1A56DB]">Thoughtful additions</p><h2 id="recommended-title" className="mt-1 font-[var(--font-heading)] text-xl font-extrabold text-slate-900 sm:text-2xl">You may also like</h2></div><Link to="/medicines" className="shrink-0 text-xs font-bold text-[#1A56DB] hover:underline sm:text-sm">View all <span aria-hidden="true">→</span></Link></div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">{recommendations.map((product) => <ProductCard key={product.id} product={product} className="!w-full !min-w-0" />)}</div>
           </section>
-          <section className="relative mt-8 overflow-hidden rounded-2xl bg-[#EAF3FF] px-6 py-7 sm:px-10 sm:py-9">
-            <div className="absolute -right-10 -top-24 h-64 w-64 rounded-full border-[28px] border-white/60" aria-hidden="true" />
-            <div className="relative flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center"><div><p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#1A56DB]">More care, in one place</p><h2 className="mt-1 font-[var(--font-heading)] text-xl font-extrabold text-[#10234B] sm:text-2xl">Explore the Sanjeevani marketplace</h2><p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">Discover everyday essentials from verified pharmacies across Nepal.</p></div><Link to="/medicines" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#1A56DB] px-5 text-sm font-bold text-white shadow-sm hover:bg-blue-700">Explore medicines <span aria-hidden="true">→</span></Link></div>
+          <section className="relative isolate mt-8 flex aspect-[1608/608] w-full items-center overflow-hidden rounded-2xl border border-blue-100 bg-gradient-to-r from-[#EAF3FF] via-white to-[#EAF3FF]">
+            <img
+              src="/images/showcase-medicines.jpg"
+              alt="A pharmacist preparing a healthcare order in a pharmacy"
+              loading="lazy"
+              className="absolute inset-y-0 right-0 h-full w-[38%] object-contain object-right"
+            />
+            <div className="relative z-10 max-w-[65%] px-8 py-8">
+              <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#1A56DB]">More care, in one place</p>
+              <h2 className="mt-1 font-[var(--font-heading)] text-2xl font-extrabold text-[#10234B]">Explore the Sanjeevani marketplace</h2>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">Discover everyday essentials from verified pharmacies across Nepal.</p>
+              <Link to="/medicines" className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#1A56DB] px-5 text-sm font-bold text-white shadow-sm hover:bg-[#1548BE]">Explore medicines <span aria-hidden="true">→</span></Link>
+            </div>
           </section>
           <HealthArticles fullWidth />
         </>}

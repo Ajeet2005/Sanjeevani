@@ -106,7 +106,7 @@ export default function SpotlightProductFeature() {
 
   return (
     <section
-      className="w-full bg-[#fff9e6] border-y border-[#f1e7c7] py-6"
+      className="w-full bg-[#fff9e6] py-6"
       aria-label="Featured Product Spotlight"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
